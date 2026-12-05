@@ -226,6 +226,10 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .info{position:absolute;right:max(4vw,14px);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;max-width:min(300px,80vw)}
 .info summary{list-style:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #ffffff80;display:grid;place-items:center;font:700 16px Georgia,serif;font-style:italic;cursor:pointer;color:#fff;background:#ffffff14}
 .info summary::-webkit-details-marker{display:none}
+.tt{position:absolute;left:max(4vw,14px);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:24px;background:#000c;border:1px solid #ffffff2e;color:#fff;text-decoration:none;box-shadow:0 4px 12px #0007}
+.tt .tav{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#ffe15a,#f2b705 72%);display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 0 0 2px #25f4ee,2px 0 0 2px #fe2c55}
+.tt .tav svg{width:30px;height:auto;margin-top:2px}
+.tt .ttx{display:grid;line-height:1.1;text-align:left}.tt small{font-size:10px;opacity:.75}.tt b{font-size:13px}
 .info .by{display:inline-block;color:var(--y);font-size:14px;font-weight:800;margin-bottom:6px;text-decoration:none}
 .info p{margin:0;background:#000c;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4;text-align:left}
 @media (min-width:820px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(980px,92vw)}.cards.two{grid-template-columns:repeat(2,minmax(0,1fr));width:min(680px,92vw)}.card{flex-direction:column;align-items:flex-start;min-height:190px}}
@@ -300,7 +304,8 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
       <button class="card c2" id="btnSchool"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 8L4 18l20 10 16-8v12h4V18zM12 26v8c0 3.3 5.4 6 12 6s12-2.7 12-6v-8l-12 6z"/></svg></span><span class="ct"><b>Driving School</b><span id="schoolSub">7 missions on real traffic rules</span></span></button>
       <button class="card c3" id="btnQuiz"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 6a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm2 29h-4v-4h4zm4.1-13.3l-1.8 1.8c-1.4 1.5-2.3 2.6-2.3 5.5h-4v-1c0-2.2.9-4.2 2.3-5.7l2.5-2.5A3 3 0 0 0 27 18a3 3 0 0 0-6 0h-4a7 7 0 1 1 14 0c0 1.4-.6 2.7-1.6 3.7z"/></svg></span><span class="ct"><b>Rules Quiz</b><span>10 random questions each round, with answers</span></span></button>
     </div>
-    <details class="info"><summary aria-label="Credits">i</summary><p><a class="by" href="https://www.tiktok.com/@kamote.simulator" target="_blank" rel="noopener">Follow us on TikTok: @kamote.simulator</a><br>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap</a> contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</p></details>
+    <a class="tt" href="https://www.tiktok.com/@kamote.simulator" target="_blank" rel="noopener" aria-label="Follow @kamote.simulator on TikTok"><span class="tav" id="ttAv"></span><span class="ttx"><small>Follow sa TikTok</small><b>@kamote.simulator</b></span></a>
+    <details class="info"><summary aria-label="Credits">i</summary><p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap</a> contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</p></details>
     <p class="small" id="loadMsg"></p>
   </div>
   <div class="ov" id="ovMap" hidden>
@@ -1200,6 +1205,7 @@ function statPost(ev){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'ap
 statGet();setInterval(()=>{if(running&&!paused)statPost('ping');else if(!$('ovStart').hidden&&!document.hidden)statGet()},30000);
 
 // ================= game over + sharing =================
+setTimeout(()=>{try{$('ttAv').innerHTML=mascotSVG('')}catch(e){}},0);
 const PERSONAS={
   student:{name:'Student Driver',line:'Hawak sa manibela, dasal sa isip.',acc:'L'},
   jeep:{name:'Jeepney Regular',line:'Kabisado ang EDSA, hindi ang rules.',acc:'towel'},
