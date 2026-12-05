@@ -1705,7 +1705,7 @@ function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hid
   S.ev=gmode==='school'?{}:XWAY?{amb:rnd(50,80),stalled:rnd(35,60),phone:rnd(40,70)}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
   $('belt').hidden=false;$('phone').hidden=true;$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);W.next=gmode==='school'?1e9:rnd(100,200);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?(Math.random()<.15?'rainy':'sunny'):wxPref);if(WX==='rainy'&&gmode!=='school')W.next=rnd(30,50);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
-  say(gmode==='school'?'Seatbelt first!':'Welcome to EDSA!');hud();musicStart()}
+  if(gmode==='school')say('Seatbelt first!');hud();musicStart()}
 function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;$('pMenu').textContent=gmode==='school'?'Back to lessons':'Change road';for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false;if(ROADS[ROAD]&&realMode)RTAB=(ROADLIST.find(r=>r.id===ROAD)||{}).reg||'ncr';renderRoads();$('ovMap').scrollTop=0}
 $('mapBack').onclick=()=>{afterMap=null;hideAll();$('ovStart').hidden=false};
