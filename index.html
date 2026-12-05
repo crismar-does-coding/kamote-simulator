@@ -896,7 +896,7 @@ function update(dt){
     o.pz=o.z;o.z+=(S.spd-o.v)*dt;o.m.position.set(o.x,0,o.z);
     if(o.ai&&Math.sign(o.pz+1)!==Math.sign(o.z+1))passBy(o,S.spd-o.v);
     if(!o.dead&&!o.nocol&&Math.abs(o.x-S.x)<(1.8+o.w)/2*.85&&o.z+o.l/2>-4.2&&o.z-o.l/2<2.4){
-      if(o.t==='coin'){o.dead=1;if(gmode==='kamote'&&S.lives<3){S.lives++;sayC('🍠 +1 buhay!','good');sDing()}else S.pts+=50}
+      if(o.t==='coin'){o.dead=1;if(gmode==='kamote'&&S.lives<3){S.lives++;sayC('+1 🍠','good');sDing()}else S.pts+=50}
       else if(o.t==='flood'){if(!o.hit){o.hit=1;sayC('Baha! Slow down.','warn');sSplash()}S.flood=.5}
       else{const side=Math.min(o.z+o.l/2+4.2,2.4-o.z+o.l/2)>1.6,rel=side?S.spd:o.z<0?S.spd-o.v:o.v-S.spd;
         if(S.inv<=0&&(side?S.spd>2:rel>2.5))crash(o);if(running)block(o)}
