@@ -617,7 +617,7 @@ async function showNcap(info){clearInterval(ncapTimer);gifBlob=null;$('dlBtn').d
   $('ncapMsg').textContent='Making your GIF…';
   try{const {GIFEncoder,quantize,applyPalette}=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
     const gif=GIFEncoder(),c=document.createElement('canvas');c.width=320;c.height=300;const gg=c.getContext('2d');
-    const W=360,H=640,B=document.createElement('canvas');B.width=W;B.height=H;const bg=B.getContext('2d'),cd=info.card,summ=$('goText').textContent;
+    const W=360,H=640,B=document.createElement('canvas');B.width=W;B.height=H;const bg=B.getContext('2d'),cd=info.card,summ=cd?cd.short:'';
     let img=null;if(cd){img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mascotSVG(cd.per.acc));try{await img.decode()}catch(e){img=null}}
     for(let i=0;i<seq.length;i++){ncapFrame(gg,fr[seq[i]],i,info);let src=gg,w=320,h=300;
       if(cd){posterFrame(bg,W,H,c,cd,img,summ);src=bg;w=W;h=H}
@@ -1213,8 +1213,8 @@ async function over(t){if(gmode==='school'){running=false;musicStop();for(const 
   if(p>best){best=p;nb2='New high score! ';try{localStorage.setItem('kamoteBestEdsa',best)}catch(e){}}
   $('goTitle').textContent=rank;$('goText').textContent=`${WHY[t]||''} Caught on camera after ${km} km of EDSA. You scored ${p} points.`;renderLesson(t);
   {const n=S.viol.length;let fines=0;for(const v of S.viol)fines+=RULES[v]&&RULES[v].fine||0;
-   shareText=n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa ${km} km ng EDSA${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa ${km} km ng EDSA 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
-  const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
+   shareText=n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa EDSA${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa EDSA 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
+  const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,short:`${WHY[t]||''}${loc.near?' Caught near '+loc.near+'.':''} ${S.viol.length?`${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} pts).`:'Zero tickets!'}`,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
   $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}EDSA ${loc.area} southbound, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
 $('dlBtn').addEventListener('click',async()=>{if(!gifBlob)return;const msg=$('ncapMsg');
