@@ -807,7 +807,7 @@ function spawn(){
   if(r<.36)o=veh('car',rnd(9,14));else if(r<.45)o=veh('bus',rnd(7,11));else if(r<.54)o=Object.assign(veh('jeep',rnd(6,11)),{stopT:rnd(1,4),stopped:0});else if(r<.62)o=veh('moto',rnd(8,12));
   else if(r<.74+diff*.06)o={t:'works',w:3.2,l:4,v:0,m:works(),lane,x:LX[lane]};
   else if(WX==='rainy'&&r<.86)o={t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
-  else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
+  else if(gmode==='school')o=veh('car',rnd(9,14));else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
   add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
 }
 function overtaker(){const mine=laneOf(S.x),opts=[0,1,2,3].filter(l=>Math.abs(l-mine)===1&&!S.obs.some(o=>o.lane===l&&o.z>-8&&o.z<50));if(!opts.length)return;
@@ -1299,7 +1299,7 @@ $('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=sha
 
 function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
-  $('belt').hidden=false;$('phone').hidden=true;$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
+  $('belt').hidden=false;$('phone').hidden=true;$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?pick(['sunny','sunny','rainy']):wxPref);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
   say(gmode==='school'?'Seatbelt first!':'Welcome to EDSA!');hud();musicStart()}
 function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
