@@ -500,7 +500,7 @@ procGroups.push(...strip(15,22,40,building,()=>({s:1})),...strip(15,22,30,buildi
 // MRT piers and street lamps
 const NLAMP=[],LAMPM=new T.MeshStandardMaterial({color:0x2b2e33,emissive:0xffcf8a,emissiveIntensity:0,roughness:.5});NITE.push([LAMPM,3]);
 const GLOWT=cvs(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,220,160,1)');r.addColorStop(.25,'rgba(255,190,110,.5)');r.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
-const GLOWM=new T.SpriteMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}),POOLM=new T.MeshBasicMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}),POOLG=new T.PlaneGeometry(16,20).rotateX(-Math.PI/2);
+const GLOWM=new T.SpriteMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}),POOLM=new T.MeshBasicMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}),POOLG=new T.PlaneGeometry(16,20).rotateX(-Math.PI/2),TAILM=new T.SpriteMaterial({map:GLOWT,color:0xff2a1a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
 const piers=strip(12,30,40,(g,first)=>{if(!first)return;mk(BOX,CONC,2.2,9.4,2.2,-13,4.7,0,g);mk(BOX,CONC,8.6,1.2,2.6,-13,8.8,0,g)});
 strip(12,30,25,(g,first)=>{if(!first)return;for(const [x,s] of[[10.6,1],[-30.6,-1]]){mk(CYL,0x8a8f96,.25,10,.25,x,5,0,g,CHROME);mk(BOX,0x8a8f96,3,.15,.15,x-s*1.5,9.9,0,g,CHROME);mk(BOX,LAMPM,.9,.25,.45,x-s*3,9.8,0,g);const sp=new T.Sprite(GLOWM);sp.scale.set(5,5,1);sp.position.set(x-s*3,9.6,0);g.add(sp);const pl=new T.Mesh(POOLG,POOLM);pl.position.set(x-s*3.6,.03,0);g.add(pl);NLAMP.push(sp,pl)}});
 // MRT stations
@@ -648,7 +648,11 @@ function bake(kind,fn){if(VG[kind])return VG[kind];const B={};fn(B);for(const k 
 const AOT=cvs(64,64,(g)=>{const r=g.createRadialGradient(32,32,4,32,32,32);r.addColorStop(0,'rgba(0,0,0,.62)');r.addColorStop(.6,'rgba(0,0,0,.35)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),AOM=new T.MeshBasicMaterial({map:AOT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),AOG=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 function blob(p,w,l,x=0,z=0){const b=new T.Mesh(AOG,AOM);b.scale.set(w*1.25,1,l*1.12);b.position.set(x,.02,z);b.renderOrder=-1;p.add(b);return b}
 function inst(G,mats){const p=new T.Group();for(const k in G){const m=new T.Mesh(G[k],mats[k]||VM[k]||VM.trim);m.castShadow=k==='paint'||k==='rubber';m.receiveShadow=false;p.add(m)}
-  const bb=(G.paint||G.rubber).boundingBox||((G.paint||G.rubber).computeBoundingBox(),(G.paint||G.rubber).boundingBox);blob(p,bb.max.x-bb.min.x,bb.max.z-bb.min.z,(bb.max.x+bb.min.x)/2,(bb.max.z+bb.min.z)/2);return p}
+  const bb=(G.paint||G.rubber).boundingBox||((G.paint||G.rubber).computeBoundingBox(),(G.paint||G.rubber).boundingBox);blob(p,bb.max.x-bb.min.x,bb.max.z-bb.min.z,(bb.max.x+bb.min.x)/2,(bb.max.z+bb.min.z)/2);
+  if(NIGHT&&typeof GLOWM!=='undefined'){const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y,one=w<1.2,xs=one?[0]:[-(w/2-.28),w/2-.28];
+    for(const x of xs){const t=new T.Sprite(TAILM);t.scale.set(one?.9:1.3,one?.9:1.1,1);t.position.set(x,bb.min.y+h*(one?.55:.38),bb.max.z+.12);p.add(t);
+      const f=new T.Sprite(GLOWM);f.scale.set(one?1.8:2.4,one?1.8:2.4,1);f.position.set(x,bb.min.y+h*(one?.62:.34),bb.min.z-.15);p.add(f)}}
+  return p}
 const PLATES=[];function plateTex(){if(PLATES.length<10)PLATES.push(cvs(128,40,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#1f5fbf';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);g.fillStyle='#111';g.font='bold 22px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(plate(),w/2,23)}));return pick(PLATES)}
 function plateOn(p,x,y,z,w=.5,h=.16){const m=new T.Mesh(PLANE,MT({map:plateTex(),roughness:.4}));m.scale.set(w,h,1);m.position.set(x,y,z);p.add(m)}
 function sedanG(){return bake('sedan',B=>{const w=1.8;
@@ -936,9 +940,9 @@ function spawn(){
   let o;const veh=(t,v)=>{const b=vehicle(t);return{t,ai:1,w:b.w,l:b.l,m:b.m,v,cruise:v,lane,x:LX[lane]}};
   if(r<.36)o=veh('car',rnd(9,14));else if(r<.45)o=veh('bus',rnd(7,11));else if(r<.54)o=Object.assign(veh('jeep',rnd(6,11)),{stopT:rnd(1,4),stopped:0});else if(r<.62)o=veh('moto',rnd(8,12));
   else if(r<.69+diff*.04)o={t:'works',w:3.2,l:4,v:0,m:works(),lane,x:LX[lane]};
-  else if(WX==='rainy'&&r<.80)o=gmode==='kamote'&&Math.random()<.45?{t:'branch',w:3.2,l:1.4,v:0,m:branchModel(),lane,x:LX[lane]}:{t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
+  else if(WX==='rainy'&&r<.80)o=gmode==='kamote'&&Math.random()<.12?{t:'branch',w:3.2,l:1.4,v:0,m:branchModel(),lane,x:LX[lane]}:{t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
   else if(gmode==='school')o=veh('car',rnd(9,14));
-  else if(r<.87){const q=Math.random();if(q<.2)o=crosser('dog');else if(q<.3)o=crosser('cat');else if(q<.55)o=crosser('ped');else if(q<.8)o=trike(lane);else o=wrongRider()}
+  else if(r<.87){const q=Math.random();if(q<.07)o=crosser('dog');else if(q<.1)o=crosser('cat');else if(q<.42)o=crosser('ped');else if(q<.72)o=trike(lane);else o=wrongRider()}
   else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
   add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
 }
@@ -947,7 +951,7 @@ function overtaker(){const mine=laneOf(S.x),opts=[0,1,2,3].filter(l=>Math.abs(l-
   add({t:isMoto?'moto':'car',ai:1,w:b.w,l:b.l,m:b.m,v,cruise:v,lane,x:LX[lane]+(isMoto?rnd(-.5,.5):0),ot:1},40);
   if(isMoto)say(`Kamote rider on your ${LX[lane]<S.x?'left':'right'}!`);if(A&&Math.random()<.5)honk(.06,clamp((LX[lane]-S.x)/6,-1,1),.18,true,true)}
 function decor(dt){
-  S.onc-=dt;if(S.onc<=0){S.onc=rnd(high?.7:1.2,high?1.8:2.6);const t=pick(['car','car','car','car','bus','moto','jeep']),b=vehicle(t);b.m.rotation.y=Math.PI;if(NIGHT)for(const sx of[-.75,.75]){const g=new T.Sprite(GLOWM);g.scale.set(2.6,2.6,1);g.position.set(sx,1,-b.l/2-.2);b.m.add(g)}add({t,m:b.m,x:pick(OL),v:-rnd(10,18),l:b.l},-270,S.dec)}
+  S.onc-=dt;if(S.onc<=0){S.onc=rnd(high?.7:1.2,high?1.8:2.6);const t=pick(['car','car','car','car','bus','moto','jeep']),b=vehicle(t);b.m.rotation.y=Math.PI;add({t,m:b.m,x:pick(OL),v:-rnd(10,18),l:b.l},-270,S.dec)}
   S.bus-=dt;if(S.bus<=0){S.bus=rnd(6,14);const b=busModel(),v=rnd(10,15),z=S.spd>v?-270:45;add({t:'bus',m:b.m,x:BUSX,v,l:12},z,S.dec)}
   S.trainT-=dt;if(S.trainT<=0&&!S.dec.some(o=>o.t==='train')){S.trainT=rnd(14,26);const dir=Math.random()<.5,v=dir?16:-16,z=(S.spd-v)>0?-280:70;add({t:'train',m:trainModel(),x:dir?-11.5:-14.5,y:12.75,v,l:54},z,S.dec)}
   S.trainNear=0;
@@ -1014,7 +1018,7 @@ function update(dt){
       if(lead&&lead.v<o.v)o.v=Math.max(0,lead.v);
       if(lead&&(lead.t==='stalled'||lead.wreck)&&o.tl==null&&o.t!=='amb'){const nl=o.lane>0?o.lane-1:1;if(!S.obs.some(q=>q!==o&&q.lane===nl&&Math.abs(q.z-o.z)<12))o.tl=nl}
       if(S.enf&&S.enf.stop&&o.z>S.enf.z&&o.z-S.enf.z<o.l/2+5)o.v=0;
-      for(const q of S.obs)if(q.cross===1&&Math.abs(q.x-o.x)<2.2&&q.z<o.z&&o.z-q.z<o.l/2+7)o.v=0;
+      for(const q of S.obs){if(q.cross===1&&Math.abs(q.x-o.x)<2.2&&q.z<o.z&&o.z-q.z<o.l/2+7)o.v=0;if(q.t==='wrong'&&q.z<o.z&&o.z-q.z<o.l/2+9&&Math.abs(q.x-o.x)<(o.w+q.w)/2){o.v=Math.max(0,o.v-14*dt);if(!o.hk&&A&&o.z>-60){o.hk=1;honk(.05,clamp((o.x-S.x)/8,-1,1),.25,true,true)}}}
       if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=(o.brk||(lead&&o.v<o.cruise*.7))?3:NIGHT?1.3:.25;
       if(o.tl!=null){o.x+=(LX[o.tl]-o.x)*1.6*dt;if(Math.abs(LX[o.tl]-o.x)<.15){o.lane=o.tl;o.tl=null}}
       if(o.t==='moto'){o.x+=Math.sin(S.t*2+o.cruise)*.7*dt;o.m.rotation.z=Math.sin(S.t*2+o.cruise)*.08;o.lane=laneOf(o.x)}
@@ -1302,7 +1306,7 @@ function trike(){const p=new T.Group(),c=pick([0x1f6fd1,0xd62839,0x2a9d4b,0xfcd1
   const P=paintM(c,'matte');mk(BOX,P,1.0,1.05,1.7,.38,1.0,.05,p);mk(BOX,paintM(0xf2f2f2,'matte'),1.18,.08,2.1,.1,1.62,.05,p);mk(BOX,VM.glass,1.02,.4,.02,.38,1.2,-.81,p);mk(BOX,VM.open,.02,.55,1.1,.89,1.1,.05,p);
   for(const s of[-1,1])mk(BOX,VM.chrome,.04,.5,.04,.1+s*.55,1.38,.98,p);const w=new T.Mesh(TOR,VM.rubber);w.scale.set(.32,.32,.25);w.rotation.y=Math.PI/2;w.position.set(.85,.32,.2);p.add(w);
   mk(BOX,bl,.18,.1,.03,.8,.7,.92,p);p.userData.bl=bl;const v=rnd(5.5,7.5);return{t:'trike',ai:1,w:1.9,l:2.3,m:p,v,cruise:v,lane:3,x:LX[3]+.2}}
-function wrongRider(){const b=motoModel();b.m.rotation.y=Math.PI;return{t:'wrong',w:.8,l:1.9,m:b.m,v:-rnd(8,11),lane:-1,x:-5.75}}
+function wrongRider(){const b=motoModel(),v=-rnd(8,11);b.m.rotation.y=Math.PI;return{t:'wrong',w:.8,l:1.9,m:b.m,v,cruise:v,lane:-1,x:-5.75}}
 const BARK=cvs(128,256,(g,w,h)=>{g.fillStyle='#4a3826';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){const x=rnd(0,w);g.strokeStyle=pick(['#2e2318','#5c4732','#3a2c1e','#6b5640']);g.lineWidth=rnd(1,4);g.beginPath();g.moveTo(x,0);let y=0,xx=x;while(y<h){y+=rnd(10,30);xx+=rnd(-4,4);g.lineTo(xx,y)}g.stroke()}noise(g,w,h,1500,['#2a2016','#6b5844'],2)});BARK.wrapS=BARK.wrapT=T.RepeatWrapping;
 const LEAF=cvs(128,128,(g,w,h)=>{g.fillStyle='#2f5a24';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=pick(['#1f4419','#3b6e2c','#4d8236','#2a5020','#6a9a45','#173612']);g.save();g.translate(rnd(0,w),rnd(0,h));g.rotate(rnd(0,6.3));g.beginPath();g.ellipse(0,0,rnd(3,7),rnd(1.5,3),0,0,6.3);g.fill();g.restore()}});LEAF.wrapS=LEAF.wrapT=T.RepeatWrapping;
 const BRK=MT({map:BARK,bumpMap:BARK,bumpScale:.04,roughness:.95}),LFM=MT({map:LEAF,bumpMap:LEAF,bumpScale:.03,roughness:.8,color:0xdde8d4});
@@ -1349,7 +1353,12 @@ function eduTick(dt){
       if(an){const L=o.m.userData.legs;L.forEach((g,i)=>{const a=mv?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0)):0;g.rotation.x=a*.55;g.userData.kn.rotation.x=(i>1?-1:1)*Math.max(0,a)*.6});o.m.userData.tail.rotation.z=Math.sin(S.t*12)*.5}
       else{const st=o.h.up.rotation.x;walkPose(o.h,mv?ph:0,mv?(o.age==='lola'||o.age==='lolo'?.24:.42):0);o.h.up.rotation.x=st}
       if(o.pz<0&&o.z>=0&&!o.okd&&!o.hitd&&o.cross===1){o.okd=1;good(o.t==='dog'?'Nakaiwas ka sa aso':o.t==='cat'?'Nakaiwas ka sa pusa':'You let the pedestrian cross',o.t==='cat'?'dog':o.t)}}
-    if(o.t==='wrong'){o.m.rotation.z=Math.sin(S.t*3)*.06;if(!o.warn&&o.z>-130){o.warn=1;sayC('⚠️ Counterflow rider sa kaliwa!','warn');if(A)honk(.08,-.8,.3,true,true)}
+    if(o.t==='wrong'){let blk=null;for(const q of S.obs)if(q!==o&&!q.nocol&&!q.dead&&q.t!=='coin'&&q.t!=='flood'&&q.z>o.z-1&&q.z-q.l/2-o.z<13&&Math.abs(q.x-o.x)<(q.w+o.w)/2+.5&&(!blk||q.z<blk.z))blk=q;
+      const fitsL=blk&&(blk.x-blk.w/2)-(-7.05)>o.w+.15,tx=!blk?-5.75:fitsL?Math.max(-6.65,blk.x-blk.w/2-o.w/2-.2):blk.x+blk.w/2+o.w/2+.25;
+      const free=x=>!S.obs.some(q=>q!==o&&q!==blk&&!q.nocol&&q.t!=='coin'&&q.t!=='flood'&&Math.abs(q.z-o.z)<(q.l+o.l)/2+1.5&&Math.abs(q.x-x)<(q.w+o.w)/2+.1);
+      if(free(tx)){o.x+=clamp(tx-o.x,-3*dt,3*dt);o.v=o.cruise}else o.v=Math.min(o.v+12*dt,blk?Math.min(blk.v,0):0);
+      if(blk&&Math.abs(blk.x-o.x)<(blk.w+o.w)/2&&blk.z-blk.l/2-o.z<o.l/2+.6)o.v=Math.max(o.v,blk.v);
+      o.m.rotation.z=Math.sin(S.t*3)*.06+clamp(tx-o.x,-1,1)*.15;if(!o.warn&&o.z>-130){o.warn=1;sayC('⚠️ Counterflow rider sa kaliwa!','warn');if(A)honk(.08,-.8,.3,true,true)}
       if(o.pz<0&&o.z>=0&&!o.hitd&&!o.okd){o.okd=1;if(laneOf(S.x)!==0)good('Iniwasan mo ang counterflow','wrong')}}
     if(o.t==='trike'&&!o.said&&o.z>-90){o.said=1;sayC('Tricycle sa EDSA?! Ingat.','warn')}
     if(o.t==='enf'){const ud=o.m.userData;
