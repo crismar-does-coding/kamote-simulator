@@ -14,3 +14,14 @@ Three files, no build step:
 4. At your domain registrar, add the DNS records that Vercel shows on that page. Vercel turns on HTTPS by itself once DNS has propagated.
 
 Or, from this folder: `npx vercel --prod`, then add the domain as in step 3.
+
+## Player counter
+
+The homepage shows how many kamotes have played, how many are on EDSA now, and how many joined Driving School.
+It's served by `api/stats.js` (a Vercel Function) and stored in Upstash Redis:
+
+1. In the Vercel project, open **Storage** → **Create** → **Upstash for Redis** (free plan) and connect it to this project.
+   Vercel adds the `KV_REST_API_URL` and `KV_REST_API_TOKEN` environment variables for you.
+2. Redeploy. Until the database is connected, the counter simply stays hidden.
+
+Only a random ID kept in the player's browser is stored — no names, no IP addresses.

@@ -188,6 +188,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .cards{display:grid;gap:12px;width:min(420px,92vw);margin:6px 0}
 .pers{width:clamp(120px,36vw,170px);margin-bottom:-8px;animation:wob 1.6s ease-in-out infinite}.pers svg{width:100%;display:block;overflow:visible;filter:drop-shadow(3px 4px 0 #0007)}
 .rule .site{color:var(--y);font-weight:800;font-size:14px;text-decoration:none;margin-top:4px}
+.live{margin:-4px 0 2px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;font-size:13px}.live span{background:#ffffff1a;border:1px solid #ffffff26;border-radius:20px;padding:4px 10px;white-space:nowrap}.live b{color:var(--y)}.live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2bd94a;margin-right:5px;animation:blink 1.4s infinite}
 .pline{margin:-4px 0 0;font-style:italic;font-weight:700;color:#fff}
 .logo{display:flex;align-items:center;gap:4px;margin-bottom:-4px}
 .mascot{width:clamp(96px,26vw,150px);flex:none;overflow:visible;filter:drop-shadow(3px 4px 0 #0007)}
@@ -255,6 +256,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
       <h1><span class="k1">Kamote</span><span class="k2">Simulator</span></h1>
     </div>
     <p class="tag">Kaya mo bang mag-drive nang hindi kamote?</p>
+    <p class="live" id="live" hidden></p>
     <div class="cards">
       <button class="card c1" id="btnStart"><span class="ci"><svg viewBox="0 0 48 48"><path d="M10 30l4-11c.6-1.7 2.2-3 4-3h12c1.8 0 3.4 1.3 4 3l4 11v9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2H16v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2zm6.5-4h15l-2.6-7.4c-.2-.4-.5-.6-.9-.6H20c-.4 0-.7.2-.9.6zM15 34a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm18 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span><span class="ct"><b>Kamote Mode</b><span>Survive EDSA traffic. Get tickets and your own CCTV clip.</span></span></button>
       <button class="card c2" id="btnSchool"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 8L4 18l20 10 16-8v12h4V18zM12 26v8c0 3.3 5.4 6 12 6s12-2.7 12-6v-8l-12 6z"/></svg></span><span class="ct"><b>Driving School</b><span id="schoolSub">7 missions on real traffic rules</span></span></button>
@@ -1065,7 +1067,7 @@ function eduTick(dt){
 function hideAll(){['ovStart','ovMap','ovOver','ovPause','ovBrief','ovResult','ovQuiz'].forEach(id=>$(id).hidden=true)}
 function schoolSaved(){try{return Math.min(MISSIONS.length,+localStorage.getItem('kamoteSchool')||0)}catch(e){return 0}}
 function updateSchoolBtn(){const k=schoolSaved();$('schoolSub').textContent=k?`${k} of ${MISSIONS.length} missions passed · keep going`:`${MISSIONS.length} missions on real traffic rules`}
-function startSchool(i){mi=i;gmode='school';const m=MISSIONS[i];hideAll();$('bNum').textContent=`Mission ${i+1} of ${MISSIONS.length}`;$('bTitle').textContent=m.title;$('bText').textContent=m.brief;ruleCard($('bRule'),'The rule',RULES[m.rule]);$('ovBrief').hidden=false}
+function startSchool(i){mi=i;statPost('school');gmode='school';const m=MISSIONS[i];hideAll();$('bNum').textContent=`Mission ${i+1} of ${MISSIONS.length}`;$('bTitle').textContent=m.title;$('bText').textContent=m.brief;ruleCard($('bRule'),'The rule',RULES[m.rule]);$('ovBrief').hidden=false}
 $('bGo').onclick=()=>{gmode='school';start();S.lives=1;S.ev={...(MISSIONS[mi].ev||{})};$('misT').textContent=`Mission ${mi+1}: ${MISSIONS[mi].title}`};
 function showResult(pass,k){running=false;musicStop();for(const kk in keys)keys[kk]=0;$('phone').hidden=true;$('kam').classList.remove('on');const m=MISSIONS[mi];
   if(pass){try{if(mi+1>schoolSaved())localStorage.setItem('kamoteSchool',mi+1)}catch(e){}sDing()}
@@ -1093,6 +1095,19 @@ function renderLesson(t){const r=RULES[CRASH_RULE[t]||'lane'],cnt={};for(const v
   const sum=ks.length?'Tickets this run: '+ks.map(x=>{tot+=(RULES[x].fine||0)*cnt[x];return `${RULES[x].name} ×${cnt[x]}`}).join(' · ')+(tot?` · Real fines would total ₱${tot.toLocaleString('en-PH')}`:''):'No violations this run besides the crash.';
   ruleCard($('lesson'),'Lesson: '+r.name,r,sum);const w=document.createElement('a');w.className='site';w.href=GAME_URL;w.target='_blank';w.rel='noopener';w.textContent='Learn more and play again at kamotesimulator.com';$('lesson').append(w)}
 updateSchoolBtn();
+
+// ================= player counter (kamotesimulator.com/api/stats) =================
+const STATS=/(^|\.)kamotesimulator\.com$|vercel\.app$|^localhost$/.test(location.hostname)?'/api/stats':'https://kamotesimulator.com/api/stats';
+let KID='';try{KID=localStorage.getItem('kamoteId')||''}catch(e){}
+if(!/^[a-z0-9]{16}$/.test(KID)){KID=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem('kamoteId',KID)}catch(e){}}
+function showStats(j){if(!j||!j.players)return;const f=n=>n.toLocaleString('en-PH'),el=$('live');el.innerHTML='';
+  const add=h=>{const s=document.createElement('span');s.innerHTML=h;el.append(s)};
+  add(`🍠 <b>${f(j.players)}</b> ${j.players===1?'kamote has':'kamotes have'} played`);
+  if(j.online)add(`<i class="dot"></i><b>${f(j.online)}</b> on EDSA now`);
+  if(j.school)add(`🎓 <b>${f(j.school)}</b> in Driving School`);el.hidden=false}
+function statGet(){fetch(STATS).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}
+function statPost(ev){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev}),keepalive:true}).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}catch(e){}}
+statGet();setInterval(()=>{if(running&&!paused)statPost('ping');else if(!$('ovStart').hidden&&!document.hidden)statGet()},30000);
 
 // ================= game over + sharing =================
 const PERSONAS={
@@ -1169,7 +1184,7 @@ $('shBtn').addEventListener('click',async()=>{if(!gifBlob)return;const txt=share
     catch(e){msg.textContent=e&&e.code==='declined'?'Share cancelled.':'Sharing isn\'t available here. Long-press the GIF to save it.'}}
   else{const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.gif';document.body.appendChild(a);a.click();a.remove();msg.textContent='GIF saved and caption copied. Paste it when you post.'}});
 
-function start(){audioInit();reset();hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
+function start(){audioInit();statPost('start');reset();hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
   $('belt').hidden=false;$('phone').hidden=true;$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?pick(['sunny','cloudy']):wxPref==='random'?pick(['sunny','cloudy','rainy']):wxPref);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
