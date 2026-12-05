@@ -511,7 +511,7 @@ try{realMode=localStorage.getItem('kamoteMap')!=='endless'}catch(e){}
 function mergeInto(acc,geo,kind){const g=geo.index?geo.toNonIndexed():geo,pos=g.attributes.position.array,nor=g.attributes.normal.array,uv=g.attributes.uv.array;
   const groups=g.groups.length?g.groups:[{start:0,count:pos.length/3,materialIndex:1}];
   for(const gr of groups){const roof=gr.materialIndex===0,key=roof?'roof':kind,a=acc[key]||(acc[key]={p:[],n:[],u:[]}),sc=roof?1/20:1/12;
-    const shop=!roof&&kind.startsWith('shop');for(let i=gr.start;i<gr.start+gr.count;i++){a.p.push(pos[i*3],pos[i*3+1],pos[i*3+2]);a.n.push(nor[i*3],nor[i*3+1],nor[i*3+2]);if(shop)a.u.push(uv[i*2]/12,(1-uv[i*2+1])/4);else a.u.push(uv[i*2]*sc,uv[i*2+1]*sc)}}}
+    const shop=!roof&&kind.startsWith('shop');for(let i=gr.start;i<gr.start+gr.count;i++){a.p.push(pos[i*3],pos[i*3+1],pos[i*3+2]);a.n.push(nor[i*3],nor[i*3+1],nor[i*3+2]);if(shop)a.u.push((pos[i*3]*nor[i*3+2]-pos[i*3+2]*nor[i*3])/12,(1-uv[i*2+1])/4);else a.u.push(uv[i*2]*sc,uv[i*2+1]*sc)}}}
 const _pm=new T.Matrix4();function propInto(acc,geo,x,y,z,sx,sy,sz){const g=geo.toNonIndexed();_pm.makeScale(sx,sy,sz).setPosition(x,y,z);g.applyMatrix4(_pm);const a=acc.prop||(acc.prop={p:[],n:[],u:[]}),P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv.array;for(let i=0;i<P.length;i++)a.p.push(P[i]);for(let i=0;i<N.length;i++)a.n.push(N[i]);for(let i=0;i<U.length;i++)a.u.push(U[i]);g.dispose()}
 const SHOPN=['SARI-SARI','BOTIKA','LUGAWAN','MILK TEA','PAWNSHOP','BAKERY','KARINDERYA','GCASH · LOAD','HARDWARE','BARBERSHOP','LAUNDRY','SIOMAI','MINI MART','EYE CLINIC','DENTAL','REMITTANCE'];
 const SHOPC=['#d62839','#1f6fd1','#2a9d4b','#f2a900','#7b2cbf','#ef6f1a','#0b8f8f','#c2185b'];
@@ -590,6 +590,29 @@ function paintM(c,o){const k=c+(o||'');return PMC[k]||(PMC[k]=(()=>{const m=new 
 const VM={glass:M(0x121820,{roughness:.05,metalness:.75}),trim:M(0x1b1c20,{roughness:.6}),rubber:M(0x131313,{roughness:.95}),chrome:M(0xd8dce1,{roughness:.18,metalness:.9}),
   rim:M(0xa7acb3,{roughness:.3,metalness:.8}),head:M(0xf4f6f8,{emissive:0xfff1c8,emissiveIntensity:.55,roughness:.2}),open:M(0x0c0d10,{roughness:.9}),jeans:M(0x2c3e66,{roughness:.85}),skin:M(0x9c6b4a,{roughness:.8}),amber:M(0xff9a1a,{emissive:0xff8a00,emissiveIntensity:.35,roughness:.3})};
 const TOR=new T.TorusGeometry(.74,.26,8,18);
+// ---------- human figures (pedestrians, enforcer, riders) ----------
+VM.hair=M(0x1b1410,{roughness:.9});VM.shoe=M(0x1d1d1f,{roughness:.7});
+const SKINS=[0x8d5a3b,0x9c6b4a,0xb07a55,0x7a4b30,0xc28d65];
+function hmesh(par,geo,mat,key,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);m.castShadow=true;m.userData.key=key;par.add(m);return m}
+function buildHuman(o){const g=new T.Group(),skin=o.skin||M(pick(SKINS),{roughness:.75}),shirt=o.shirtM||M(o.shirt,{roughness:.8}),pants=o.pantsM||VM.jeans;
+  const hips=hmesh(g,BOX,pants,'jeans',0,.95,0,.32,.18,.21);
+  const up=new T.Group();up.position.set(0,.95,0);g.add(up);
+  hmesh(up,CYL,shirt,'shirt',0,.3,0,.36,.56,.24);hmesh(up,SPH,shirt,'shirt',0,.54,0,.42,.16,.25);
+  if(o.vest){const v=M(0xc6ff1a,{emissive:0x2a3a00,roughness:.6});hmesh(up,CYL,v,'vest',0,.33,0,.39,.4,.27);hmesh(up,BOX,VM.chrome,'chrome',0,.28,.137,.3,.04,.01);hmesh(up,BOX,VM.chrome,'chrome',0,.28,-.137,.3,.04,.01)}
+  hmesh(up,CYL,skin,'skin',0,.64,0,.1,.12,.1);
+  const head=new T.Group();head.position.set(0,.79,0);up.add(head);
+  hmesh(head,SPH,skin,'skin',0,0,0,.23,.27,.25);hmesh(head,SPH,skin,'skin',0,-.03,-.12,.06,.06,.06);
+  if(o.helmet){hmesh(head,SPH,o.helmet,'helmet',0,.03,0,.32,.32,.34);hmesh(head,BOX,VM.glass,'glass',0,.0,-.15,.22,.1,.05)}
+  else{hmesh(head,SPH,VM.hair,'hair',0,.06,.02,.245,.2,.26);if(o.cap){hmesh(head,CYL,o.cap,'cap',0,.13,0,.26,.09,.27);hmesh(head,BOX,o.cap,'cap',0,.1,-.14,.18,.02,.12)}}
+  const arm=s=>{const a=new T.Group();a.position.set(s*.21,.5,0);up.add(a);hmesh(a,CYL,shirt,'shirt',0,-.13,0,.1,.28,.1);
+    const el=new T.Group();el.position.set(0,-.28,0);a.add(el);hmesh(el,CYL,skin,'skin',0,-.13,0,.085,.27,.085);hmesh(el,SPH,skin,'skin',0,-.3,0,.09,.11,.07);a.userData.el=el;return a};
+  const leg=s=>{const l=new T.Group();l.position.set(s*.09,.9,0);g.add(l);hmesh(l,CYL,pants,'jeans',0,-.22,0,.15,.46,.15);
+    const kn=new T.Group();kn.position.set(0,-.45,0);l.add(kn);hmesh(kn,CYL,pants,'jeans',0,-.21,0,.12,.43,.12);hmesh(kn,BOX,VM.shoe,'shoe',0,-.45,-.05,.11,.08,.26);l.userData.kn=kn;return l};
+  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);return{g,up,head,armL:aL,armR:aR,legL:lL,legR:lR}}
+function person(shirt,vest){const h=buildHuman({shirt,vest,cap:vest?M(0x1d2c4a,{roughness:.6}):null,pantsM:vest?M(0x23314f,{roughness:.8}):null});return{g:h.g,arm:h.armR,h}}
+function walkPose(h,t){const a=Math.sin(t)*.5;h.legL.rotation.x=a;h.legR.rotation.x=-a;h.legL.userData.kn.rotation.x=Math.max(0,-a)*.8;h.legR.userData.kn.rotation.x=Math.max(0,a)*.8;h.armL.rotation.x=-a*.7;h.armR.rotation.x=a*.7}
+function bakeHuman(B,h,x,y,z){h.g.position.set(x,y,z);h.g.updateMatrixWorld(true);h.g.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);(B[m.userData.key]||(B[m.userData.key]=[])).push(g)})}
+
 const _m4=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_v=new T.Vector3(),_s=new T.Vector3();
 function part(B,key,geo,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){const g=geo.index?geo.toNonIndexed():geo.clone();_m4.compose(_v.set(x,y,z),_q.setFromEuler(_e.set(rx,ry,rz)),_s.set(sx,sy,sz));g.applyMatrix4(_m4);(B[key]||(B[key]=[])).push(g)}
 function prof(pts,w,b=.06){const s=new T.Shape();let first=true;for(const p of pts){if(p[0]==='a'){s.absarc(p[1],p[2],p[3],0,Math.PI,false)}else if(first){s.moveTo(p[0],p[1]);first=false}else s.lineTo(p[0],p[1])}
@@ -649,8 +672,9 @@ function motoG(){return bake('moto',B=>{
   for(const z of[-.68,.68])part(B,'rubber',TOR,0,.3,z,.3,.3,.12/.52,0,Math.PI/2,0),part(B,'rim',CYL,0,.3,z,.3,.1,.3,0,0,Math.PI/2);
   part(B,'paint',prof([[-0.72,.62],[-0.86,.84],[-0.3,.92],[0.32,1.0],[0.66,.86],[0.5,.62]],.32,.05),0,0,0);box(B,'trim',0,.46,.05,.26,.28,.5);box(B,'trim',0,.98,.32,.28,.08,.6);
   for(const s of[-1,1])box(B,'chrome',s*.08,.7,-.6,.04,.75,.05,-.3,0,0);box(B,'trim',0,1.12,-.42,.66,.05,.05);box(B,'chrome',0,.55,.55,.08,.08,.5);
-  box(B,'shirt',0,1.42,.1,.46,.62,.3,-.28,0,0);for(const s of[-1,1]){box(B,'shirt',s*.27,1.36,-.15,.12,.12,.48,.5,0,0);box(B,'skin',s*.3,1.2,-.38,.09,.09,.12);box(B,'jeans',s*.15,.98,.0,.15,.15,.55,.15,0,0);box(B,'jeans',s*.17,.66,-.22,.14,.5,.14,.25,0,0)}
-  part(B,'helmet',SPH,0,1.88,.02,.44,.44,.46);box(B,'glass',0,1.88,-.2,.3,.14,.06);box(B,'tail',0,.86,.93,.14,.07,.04);box(B,'head',0,.96,-.72,.14,.1,.05)})}
+  {const h=buildHuman({shirtM:VM.trim,helmet:VM.trim,skin:VM.skin});h.up.rotation.x=-.32;h.legL.rotation.x=h.legR.rotation.x=1.35;h.legL.position.x=-.16;h.legR.position.x=.16;h.legL.userData.kn.rotation.x=h.legR.userData.kn.rotation.x=-1.45;
+   h.armL.rotation.x=h.armR.rotation.x=.95;h.armL.rotation.z=-.15;h.armR.rotation.z=.15;h.armL.userData.el.rotation.x=h.armR.userData.el.rotation.x=.35;bakeHuman(B,h,0,.1,.3)}
+box(B,'tail',0,.86,.93,.14,.07,.04);box(B,'head',0,.96,-.72,.14,.1,.05)})}
 const MOTOBOX=new T.BoxGeometry(.6,.5,.5);
 const CARMATS=c=>({paint:paintM(c)});
 function carModel(kind){const bl=brakeMat();let c=kind==='taxi'?0xf4f4f4:pick(CARCOL);if(kind==='van')c=pick([0xf2f2f2,0xbfc3c7,0xf2f2f2]);
@@ -1194,12 +1218,12 @@ function stalledModel(){const b=carModel(pick(['sedan','suv','van'])),p=b.m,hz=n
   const red=new T.Mesh(triGeo,new T.MeshStandardMaterial({color:0xff2020,emissive:0xaa0000,emissiveIntensity:.7,side:T.DoubleSide}));red.scale.setScalar(1.7);red.position.set(0,.05,b.l/2+5.5);p.add(red);
   const yel=new T.Mesh(triGeo,new T.MeshStandardMaterial({color:0xffd21a,emissive:0x886600,emissiveIntensity:.5,side:T.DoubleSide}));yel.scale.setScalar(1.7);yel.position.set(0,.05,-b.l/2-4.5);p.add(yel);
   if(p.userData.bl)p.userData.bl.emissiveIntensity=.25;p.userData.hz=hz;return{m:p,w:b.w,l:b.l}}
-function person(shirt,vest){const g=new T.Group();for(const x of[-.12,.12])mk(BOX,0x2a2f3a,.18,.85,.2,x,.43,0,g);mk(BOX,shirt,.5,.62,.28,0,1.17,0,g);if(vest)mk(BOX,0xc6ff1a,.52,.4,.3,0,1.2,0,g,{emissive:0x334400});
+function personOld(shirt,vest){const g=new T.Group();for(const x of[-.12,.12])mk(BOX,0x2a2f3a,.18,.85,.2,x,.43,0,g);mk(BOX,shirt,.5,.62,.28,0,1.17,0,g);if(vest)mk(BOX,0xc6ff1a,.52,.4,.3,0,1.2,0,g,{emissive:0x334400});
   mk(SPH,0xc68a5e,.3,.32,.3,0,1.66,0,g);const arm=new T.Group();arm.position.set(.3,1.42,0);mk(BOX,shirt,.13,.6,.13,0,-.3,0,arm);g.add(arm);mk(BOX,shirt,.13,.6,.13,-.3,1.12,0,g);return{g,arm}}
 function enfModel(){const p=new T.Group();for(let x=-6.4;x<=6.5;x+=1.1)mk(BOX,0xf2f2ee,.55,.02,4,x,.015,0,p).castShadow=false;mk(BOX,0xf2f2ee,13.8,.02,.35,0,.015,3,p).castShadow=false;
   const e=person(0x2b4f8f,true);mk(CYL,0x1d2c4a,.34,.12,.34,0,1.86,0,e.g);e.g.position.set(-6.2,0,1.5);p.add(e.g);
   board(p,signTex('enfstop',256,128,'#ffffff',[['STOP',64,72,'#c8202f']]),.9,.45,-6.2,2.4,1.5,0);
-  const peds=[[8,0xd62839],[9.4,0xf2f2f2],[10.8,0x2a9d4b]].map(([x,c],i)=>{const q=person(c);q.g.position.set(x,0,-1+i*.8);q.g.rotation.y=-Math.PI/2;p.add(q.g);return{g:q.g,x}});
+  const peds=[[8,0xd62839],[9.4,0xf2f2f2],[10.8,0x2a9d4b]].map(([x,c],i)=>{const q=person(c);q.g.position.set(x,0,-1+i*.8);q.g.rotation.y=-Math.PI/2;p.add(q.g);return{g:q.g,x,h:q.h}});
   p.userData.arm=e.arm;p.userData.peds=peds;return p}
 function spawnAmb(){const lane=laneOf(S.x),v=Math.max(S.spd+8,16),o={t:'amb',ai:1,ot:1,w:1.95,l:5.2,m:ambModel(),v,cruise:v,lane,x:LX[lane],blockT:0};add(o,45);o.snd=siren();o.cleanup=()=>{o.snd&&o.snd.stop()};sayC('Ambulance behind you! Give way.','warn')}
 function spawnStalled(){const lane=Math.floor(Math.random()*4),b=stalledModel();add({t:'stalled',w:b.w,l:b.l,m:b.m,v:0,lane,x:LX[lane]},-190)}
@@ -1233,7 +1257,7 @@ function eduTick(dt){
       if(o.stop){ud.arm.rotation.z=Math.PI*.95;
         if(S.spd<1&&o.z>-35&&o.z<-2){o.waitT+=dt;if(o.waitT>2.8){o.stop=false;whistle();good('You stopped for the enforcer','enf')}}
         if(o.pz+3<-2.3&&o.z+3>=-2.3){o.stop=false;viol('enforcer')}
-        for(const p of ud.peds){p.x=Math.max(-6.6,p.x-1.15*dt);p.g.position.x=p.x;p.g.position.y=Math.abs(Math.sin(S.t*7+p.x))*.05}}
+        for(const p of ud.peds){const mv=p.x>-6.6;p.x=Math.max(-6.6,p.x-1.15*dt);p.g.position.x=p.x;if(p.h)walkPose(p.h,mv?S.t*7+p.x:0)}}
       else{ud.arm.rotation.z=Math.PI*.5+Math.sin(S.t*6)*.4;for(const p of ud.peds)p.g.visible=false}}
   }
   if(gmode==='school'&&!S.endT&&!S.passT){const m=MISSIONS[mi];let p='';
