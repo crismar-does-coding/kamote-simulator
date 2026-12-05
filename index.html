@@ -346,7 +346,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
   <div class="ov" id="ovPause" hidden>
     <h2>Paused</h2>
     <button class="big" id="btnResume">Keep driving</button>
-    <button class="ghost menu">Menu</button>
+    <button class="ghost menu" id="pMenu">Menu</button>
   </div>
   <div class="ov" id="ovOver" hidden>
     <button class="ib topl menu" aria-label="Back to menu"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
@@ -1463,7 +1463,7 @@ function showResult(pass,k){running=false;musicStop();for(const kk in keys)keys[
   ruleCard($('rRule'),pass?'Remember':'What went wrong: '+(RULES[k]||RULES.lane).name,pass?RULES[m.rule]:(RULES[k]||RULES.lane),pass&&mi+1>=MISSIONS.length?'You finished Driving School!':'');
   $('rNext').hidden=!pass||mi+1>=MISSIONS.length;$('rRetry').hidden=pass;$('ovResult').hidden=false;updateSchoolBtn()}
 $('rNext').onclick=()=>startSchool(mi+1);$('rRetry').onclick=()=>startSchool(mi);$('rQuiz').onclick=()=>startQuiz(3,'ovResult');
-function menu(){running=false;paused=false;musicStop();gmode='kamote';hideAll();$('mis').hidden=true;$('phone').hidden=true;$('belt').hidden=true;$('ovStart').hidden=false;updateSchoolBtn()}
+function menu(){const sch=gmode==='school';running=false;paused=false;musicStop();gmode='kamote';hideAll();$('mis').hidden=true;$('phone').hidden=true;$('belt').hidden=true;updateSchoolBtn();if(sch)showTrail();else $('ovStart').hidden=false}
 document.querySelectorAll('.menu').forEach(b=>b.addEventListener('click',menu));
 $('btnSchool').onclick=()=>startSchool(Math.min(schoolSaved(),MISSIONS.length-1));$('btnQuiz').onclick=()=>startQuiz(10,'ovStart');
 let QZ=null;
@@ -1593,7 +1593,7 @@ function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hid
   $('belt').hidden=false;$('phone').hidden=true;$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);W.next=gmode==='school'?1e9:rnd(100,200);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?(Math.random()<.15?'rainy':'sunny'):wxPref);if(WX==='rainy'&&gmode!=='school')W.next=rnd(30,50);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
   say(gmode==='school'?'Seatbelt first!':'Welcome to EDSA!');hud();musicStart()}
-function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
+function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;$('pMenu').textContent=gmode==='school'?'Back to lessons':'Menu';for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false}
 $('mapBack').onclick=()=>{afterMap=null;hideAll();$('ovStart').hidden=false};
 document.querySelectorAll('#ovMap [data-map]').forEach(b=>b.addEventListener('click',async()=>{const real=b.dataset.map==='real';try{localStorage.setItem('kamoteMap',real?'real':'endless')}catch(e){}
