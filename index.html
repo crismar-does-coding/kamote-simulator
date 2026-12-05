@@ -598,7 +598,7 @@ function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,
   const [bx,by,bw,bh]=f.box,red=f.hit&&k%4<2;g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=f.hit?(red?'#ff2a2a':'#ff8a8a'):'#3fe07f';g.strokeRect(bx,by+24,bw,bh);
   const lab=f.hit?'VIOLATION':'TRACKING '+info.plate;g.font='bold 10px monospace';const lw=g.measureText(lab).width+8;g.fillStyle=f.hit?'#ff2a2a':'#1f9d55';g.fillRect(bx,Math.max(24,by+24-14),lw,14);g.fillStyle='#fff';g.fillText(lab,bx+4,Math.max(24,by+24-14)+11);
   g.fillStyle='#141414';g.fillRect(0,264,320,36);g.fillStyle='#fff';g.font='bold 10.5px Arial';g.fillText(`PLATE ${info.plate}  ·  ${info.viol}`,6,279);
-  g.fillStyle='#fcd116';g.fillText(`FINE ${info.fine}`,6,294);g.save();g.textAlign='right';g.fillStyle='#fff';g.font='800 11px Rubik,Arial,sans-serif';g.fillText('kamotesimulator.com',314,294);g.restore()}
+  g.fillStyle='#fcd116';g.fillText(`FINE ${info.fine}`,6,294)}
 let ncapTimer=null,ncapUrl=null,DL=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
 function posterFrame(g,W,H,clip,cd,img,summ){
