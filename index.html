@@ -304,7 +304,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <p id="goText"></p>
     <div class="ncap"><canvas id="ncapC" width="320" height="300"></canvas><img id="ncapG" hidden alt="CCTV replay of your crash, No Contact Apprehension style"></div>
     <p class="small" id="ncapMsg">Pulling the CCTV footage…</p>
-    <details class="lbox" id="lessonBox"><summary><span class="bulb"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm2.9 11.3-.9.6V16h-4v-2.1l-.9-.6a5 5 0 1 1 5.8 0z"/></svg></span><span class="lt"><small>Tap to learn why</small><b id="lessonT">Lesson</b></span><span class="chev">▾</span></summary><div class="rule" id="lesson"></div></details>
+    <details class="lbox" id="lessonBox"><summary><span class="bulb"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm2.9 11.3-.9.6V16h-4v-2.1l-.9-.6a5 5 0 1 1 5.8 0z"/></svg></span><span class="lt"><b id="lessonT">Lesson</b></span><span class="chev">▾</span></summary><div class="rule" id="lesson"></div></details>
     <div class="acts"><button class="big alt shr" id="shBtn" disabled><svg viewBox="0 0 24 24"><path d="M12 2l-5 5 1.4 1.4L11 5.8V15h2V5.8l2.6 2.6L17 7zM5 11v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9h-2v9H7v-9z"/></svg>Share my clip</button><button class="dl" id="dlBtn" disabled aria-label="Download clip"><svg viewBox="0 0 24 24"><path d="M11 3v10.2l-3.6-3.6L6 11l6 6 6-6-1.4-1.4-3.6 3.6V3zM4 19v2h16v-2z"/></svg></button></div>
   </div>
   <div class="ov" id="ovBrief" hidden>
@@ -1187,7 +1187,8 @@ async function over(t){if(gmode==='school'){running=false;musicStop();for(const 
   const p=Math.floor(S.pts),km=(S.dist/1000).toFixed(2),per=pickPersona(p),rank=per.name;let nb2='';$('goMascot').innerHTML=mascotSVG(per.acc);$('goLine').textContent='"'+per.line+'"';
   if(p>best){best=p;nb2='New high score! ';try{localStorage.setItem('kamoteBestEdsa',best)}catch(e){}}
   $('goTitle').textContent=rank;$('goText').textContent=`${WHY[t]||''} Caught on camera after ${km} km of EDSA. You scored ${p} points.`;renderLesson(t);
-  shareText=`Na-rate akong "${rank}" ng KMDA 😅 ${p} pts sa ${km} km ng EDSA. Kaya mo bang mag-drive nang hindi kamote?`;
+  {const n=S.viol.length;let fines=0;for(const v of S.viol)fines+=RULES[v]&&RULES[v].fine||0;
+   shareText=n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa ${km} km ng EDSA${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa ${km} km ng EDSA 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
   const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
   $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}EDSA ${loc.area} southbound, after ${km} km. You scored ${p} points.`;
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
