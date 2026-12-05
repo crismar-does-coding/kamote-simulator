@@ -1003,11 +1003,16 @@ function update(dt){
   S.obs=S.obs.filter(o=>{const keep=!o.dead&&o.z<55&&o.z>-270;if(!keep){scene.remove(o.m);o.cleanup&&o.cleanup()}return keep});
 }
 
+const LOOK={y:0,t:0,drag:false,x0:0,t0:0,id:null};
+{const cv=renderer.domElement;
+  cv.addEventListener('pointerdown',e=>{if(!running||paused)return;LOOK.drag=true;LOOK.id=e.pointerId;LOOK.x0=e.clientX;LOOK.t0=LOOK.t;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!LOOK.drag||e.pointerId!==LOOK.id)return;LOOK.t=clamp(LOOK.t0+(e.clientX-LOOK.x0)/Math.max(240,GW)*2.6,-1.25,1.25)});
+  const end=e=>{if(e.pointerId!==LOOK.id)return;LOOK.drag=false;LOOK.id=null;LOOK.t=0};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>cv.addEventListener(ev,end))}
 function render(){
   if(realOn())osmUpdate();
   const sh=S.shake>0?S.shake*.5:0,bob=Math.sin(S.t*14)*.012*Math.min(1,S.spd/20);
   cam.position.set(S.x+(Math.random()-.5)*sh,1.75+bob+(Math.random()-.5)*sh,0);
-  cam.rotation.set(-.04,-S.steer*(.06+S.screech*.05),-S.steer*.03);
+  LOOK.y+=(LOOK.t-LOOK.y)*Math.min(1,(LOOK.drag?.35:.08));cam.rotation.set(-.04,-S.steer*(.06+S.screech*.05)+LOOK.y,-S.steer*.03);
   const f=baseFov+S.spd*.25;if(Math.abs(cam.fov-f)>.2){cam.fov=f;cam.updateProjectionMatrix()}
   hood.position.x=body.position.x=S.x;hood.visible=!(S.inv>0&&S.inv<5&&Math.floor(S.t*12)%2);
   $('wheel').style.transform=`rotate(${S.steer*70}deg)`;
