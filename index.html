@@ -944,7 +944,7 @@ function spawn(){
   else if(r<.69+diff*.04)o={t:'works',w:3.2,l:4,v:0,m:works(),lane,x:LX[lane]};
   else if(WX==='rainy'&&r<.80)o=gmode==='kamote'&&Math.random()<.12?{t:'branch',w:3.2,l:1.4,v:0,m:branchModel(),lane,x:LX[lane]}:{t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
   else if(gmode==='school')o=veh('car',rnd(9,14));
-  else if(r<.87){const q=Math.random();if(q<.07)o=crosser('dog');else if(q<.1)o=crosser('cat');else if(q<.42)o=crosser('ped');else if(q<.72)o=trike(lane);else o=wrongRider()}
+  else if(r<.87){const q=Math.random();if(q<.07)o=crosser('dog');else if(q<.1)o=crosser('cat');else if(q<.2&&S.dist-(S.kidAt??-1e9)>1500){o=crosser('ped');S.kidAt=S.dist}else if(q<.62)o=trike(lane);else o=wrongRider()}
   else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
   add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
 }
@@ -1354,7 +1354,7 @@ function eduTick(dt){
       if(o.cross===1){o.x+=o.dir*o.cv*(o.spook?1.8:1)*dt;if(Math.abs(o.x)>7.2){o.cross=2;o.m.visible=false;o.nocol=1}}
       const ph=an?S.t*14+o.cv*9:(o.wph=(o.wph||0)+dt*o.cv*(o.spook?1.8:1)*(o.age==='child'?4.6:o.age==='adult'?4.6:6)),mv=o.cross===1;
       if(an){const L=o.m.userData.legs;L.forEach((g,i)=>{const a=mv?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0)):0;g.rotation.x=a*.55;g.userData.kn.rotation.x=(i>1?-1:1)*Math.max(0,a)*.6});o.m.userData.tail.rotation.z=Math.sin(S.t*12)*.5}
-      else{const st=o.h.up.rotation.x;walkPose(o.h,mv?ph:0,mv?(o.age==='lola'||o.age==='lolo'?.24:o.age==='child'?.6:.42):0);o.h.up.rotation.x=st}
+      else{const st=o.h.up.rotation.x;walkPose(o.h,mv?ph:0,mv?(o.age==='lola'||o.age==='lolo'?.24:o.age==='child'?.6:.42):0);o.h.up.rotation.x=st;if(o.age==='child'&&mv){const r=o.dir>0,arm=r?o.h.armR:o.h.armL;arm.rotation.x=-.15;arm.rotation.z=(r?1:-1)*(1.75+Math.sin(S.t*3)*.08);arm.userData.el.rotation.x=0}else if(o.h){o.h.armR.rotation.z=o.h.armL.rotation.z=0}}
       if(o.pz<0&&o.z>=0&&!o.okd&&!o.hitd&&o.cross===1){o.okd=1;good(o.t==='dog'?'Nakaiwas ka sa aso':o.t==='cat'?'Nakaiwas ka sa pusa':'You let the kid cross',o.t==='cat'?'dog':o.t)}}
     if(o.t==='wrong'){let blk=null;for(const q of S.obs)if(q!==o&&!q.nocol&&!q.dead&&q.t!=='coin'&&q.t!=='flood'&&q.z>o.z-1&&q.z-q.l/2-o.z<13&&Math.abs(q.x-o.x)<(q.w+o.w)/2+.5&&(!blk||q.z<blk.z))blk=q;
       const fitsL=blk&&(blk.x-blk.w/2)-(-7.05)>o.w+.15,tx=!blk?-5.75:fitsL?Math.max(-6.65,blk.x-blk.w/2-o.w/2-.2):blk.x+blk.w/2+o.w/2+.25;
