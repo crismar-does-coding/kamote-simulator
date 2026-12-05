@@ -1154,7 +1154,7 @@ $('qNext').onclick=()=>{QZ.i++;if(QZ.i<QZ.list.length)return showQ();$('qText').
 $('qBack').onclick=()=>{hideAll();$(QZ&&QZ.back||'ovStart').hidden=false};
 function renderLesson(t){const r=RULES[CRASH_RULE[t]||'lane'],cnt={};for(const v of S.viol)cnt[v]=(cnt[v]||0)+1;const ks=Object.keys(cnt);let tot=0;
   const sum=ks.length?'Tickets this run: '+ks.map(x=>{tot+=(RULES[x].fine||0)*cnt[x];return `${RULES[x].name} ×${cnt[x]}`}).join(' · ')+(tot?` · Real fines would total ₱${tot.toLocaleString('en-PH')}`:''):'No violations this run besides the crash.';
-  ruleCard($('lesson'),'Lesson: '+r.name,r,sum);$('lesson').querySelector('b')?.remove();$('lessonT').textContent=r.name;$('lessonBox').open=false;const w=document.createElement('a');w.className='site';w.href=GAME_URL;w.target='_blank';w.rel='noopener';w.textContent='Learn more and play again at kamotesimulator.com';$('lesson').append(w)}
+  ruleCard($('lesson'),'Lesson: '+r.name,r,sum);$('lesson').querySelector('b')?.remove();$('lessonT').textContent=r.name;$('lessonBox').open=false}
 updateSchoolBtn();
 
 // ================= player counter (kamotesimulator.com/api/stats) =================
