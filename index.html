@@ -598,14 +598,31 @@ function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,
   g.fillStyle='#fcd116';g.fillText(`FINE ${info.fine}`,6,294);g.save();g.textAlign='right';g.fillStyle='#fff';g.font='800 11px Rubik,Arial,sans-serif';g.fillText('kamotesimulator.com',314,294);g.restore()}
 let ncapTimer=null,ncapUrl=null,gifBlob=null,DL=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+function posterFrame(g,W,H,clip,cd,img,summ){
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0d3a9e');gr.addColorStop(1,'#061a4a');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='#ce1126';g.fillRect(0,0,W,6);g.fillStyle='#fcd116';g.fillRect(0,6,W,3);
+  if(img)try{g.drawImage(img,W/2-58,16,116,90)}catch(e){}
+  g.textAlign='center';g.font='26px Bungee,Impact,sans-serif';g.fillStyle='#ce1126';g.fillText(cd.per.name.toUpperCase(),W/2+2,134);g.fillStyle='#fcd116';g.fillText(cd.per.name.toUpperCase(),W/2,132);
+  g.fillStyle='#fff';g.font='italic 700 13px Rubik,Arial,sans-serif';g.fillText('"'+cd.per.line+'"',W/2,152);
+  g.font='500 11.5px Rubik,Arial,sans-serif';g.fillStyle='#dfe6ff';wrapText(g,summ,W/2,172,W-30,14,3);
+  g.fillStyle='#111';g.fillRect(18,212,W-36,304);g.drawImage(clip,20,214,W-40,300);
+  const ly=528;g.fillStyle='#ffffff1c';g.fillRect(14,ly,W-28,78);g.fillStyle='#fcd116';g.fillRect(14,ly,4,78);
+  g.beginPath();g.arc(38,ly+20,12,0,7);g.fill();g.fillStyle='#111';g.font='bold 14px Arial';g.fillText('💡',38,ly+25);
+  g.textAlign='left';g.fillStyle='#fcd116';g.font='800 13px Rubik,Arial,sans-serif';g.fillText('Lesson: '+cd.lname,58,ly+24);
+  g.fillStyle='#fff';g.font='600 11.5px Rubik,Arial,sans-serif';wrapText(g,cd.lesson,26,ly+44,W-46,14,2);
+  g.textAlign='center';g.fillStyle='#fcd116';g.font='17px Bungee,Impact,sans-serif';g.fillText('kamotesimulator.com',W/2,630)}
 async function showNcap(info){clearInterval(ncapTimer);gifBlob=null;$('dlBtn').disabled=$('shBtn').disabled=true;const C=$('ncapC'),I=$('ncapG');C.hidden=false;I.hidden=true;if(ncapUrl){URL.revokeObjectURL(ncapUrl);ncapUrl=null}
   const fr=frames.slice(),seq=[...fr.map((_,i)=>i),...Array(12).fill(fr.length-1)];if(!fr.length){$('ncapMsg').textContent='No footage this time.';return}
   const g=C.getContext('2d');let k=0;ncapTimer=setInterval(()=>{ncapFrame(g,fr[seq[k%seq.length]],k,info);k++},100);
   $('ncapMsg').textContent='Making your GIF…';
   try{const {GIFEncoder,quantize,applyPalette}=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
     const gif=GIFEncoder(),c=document.createElement('canvas');c.width=320;c.height=300;const gg=c.getContext('2d');
-    for(let i=0;i<seq.length;i++){ncapFrame(gg,fr[seq[i]],i,info);const {data}=gg.getImageData(0,0,320,300),pal=quantize(data,128),idx=applyPalette(data,pal);gif.writeFrame(idx,320,300,{palette:pal,delay:100});if(i%4===3)await new Promise(r=>setTimeout(r))}
-    gif.finish();gifBlob=new Blob([gif.bytes()],{type:'image/gif'});ncapUrl=URL.createObjectURL(gifBlob);$('dlBtn').disabled=$('shBtn').disabled=false;I.src=ncapUrl;I.hidden=false;C.hidden=true;clearInterval(ncapTimer);
+    const W=360,H=640,B=document.createElement('canvas');B.width=W;B.height=H;const bg=B.getContext('2d'),cd=info.card,summ=$('goText').textContent;
+    let img=null;if(cd){img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mascotSVG(cd.per.acc));try{await img.decode()}catch(e){img=null}}
+    for(let i=0;i<seq.length;i++){ncapFrame(gg,fr[seq[i]],i,info);let src=gg,w=320,h=300;
+      if(cd){posterFrame(bg,W,H,c,cd,img,summ);src=bg;w=W;h=H}
+      const {data}=src.getImageData(0,0,w,h),pal=quantize(data,128),idx=applyPalette(data,pal);gif.writeFrame(idx,w,h,{palette:pal,delay:i===seq.length-1?2500:100});if(i%3===2)await new Promise(r=>setTimeout(r))}
+    gif.finish();gifBlob=new Blob([gif.bytes()],{type:'image/gif'});ncapUrl=URL.createObjectURL(gifBlob);$('dlBtn').disabled=$('shBtn').disabled=false;
     $('ncapMsg').textContent=''}
   catch(e){$('ncapMsg').textContent='Couldn\'t make the GIF file here. Screen-record the clip above to share it.'}}
 
@@ -1197,7 +1214,7 @@ async function over(t){if(gmode==='school'){running=false;musicStop();for(const 
   $('goTitle').textContent=rank;$('goText').textContent=`${WHY[t]||''} Caught on camera after ${km} km of EDSA. You scored ${p} points.`;renderLesson(t);
   {const n=S.viol.length;let fines=0;for(const v of S.viol)fines+=RULES[v]&&RULES[v].fine||0;
    shareText=n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa ${km} km ng EDSA${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa ${km} km ng EDSA 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
-  const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
+  const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
   $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}EDSA ${loc.area} southbound, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
 $('dlBtn').addEventListener('click',async()=>{if(!gifBlob)return;const msg=$('ncapMsg');
