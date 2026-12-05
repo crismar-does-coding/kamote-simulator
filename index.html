@@ -573,7 +573,7 @@ const mirrors=[['mC',0,1.95,.4,0,1.7,40,38,0],['mL',-1.2,1.25,-1.1,-3.6,.9,40,34
   const c=new T.PerspectiveCamera(fov,1.5,.1,130);if(side)c.layers.enable(1);return{el:$(id),cam:c,o:[x,y,z],l:[lx,ly,lz],r:null}});
 
 // ================= CCTV (No Contact Apprehension replay) =================
-const CW=320,CH=240,crt=new T.WebGLRenderTarget(CW,CH);crt.texture.encoding=T.sRGBEncoding;
+const CW=480,CH=360,crt=new T.WebGLRenderTarget(CW,CH);crt.texture.encoding=T.sRGBEncoding;
 const ccam=new T.PerspectiveCamera(48,CW/CH,.5,220);ccam.layers.enable(1);
 const pix=new Uint8Array(CW*CH*4),tv=new T.Vector3();let frames=[];
 function capture(){S.lastCap=S.t;ccam.position.set(S.x+2.4,7.5,15);ccam.lookAt(S.x,.5,-6);ccam.updateMatrixWorld();
@@ -582,11 +582,11 @@ function capture(){S.lastCap=S.t;ccam.position.set(S.x+2.4,7.5,15);ccam.lookAt(S
   for(let y=0;y<CH;y++){const sy=(CH-1-y)*CW*4,dy=y*CW*4;for(let x=0;x<CW*4;x+=4){const r=pix[sy+x],gg=pix[sy+x+1],b=pix[sy+x+2],l=.3*r+.59*gg+.11*b,n=(Math.random()-.5)*20;
     d[dy+x]=clamp(l*.7+r*.3+n,0,255);d[dy+x+1]=clamp(l*.7+gg*.3+n,0,255);d[dy+x+2]=clamp(l*.7+b*.3+n+8,0,255);d[dy+x+3]=255}}
   g.putImageData(id,0,0);
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of[-1,1])for(const h of[0,1.7])for(const z of[-2.4,2.6]){tv.set(S.x+a,h,z).project(ccam);const px=(tv.x+1)/2*CW,py=(1-tv.y)/2*CH;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of[-1,1])for(const h of[0,1.7])for(const z of[-2.4,2.6]){tv.set(S.x+a,h,z).project(ccam);const px=(tv.x+1)/2*320,py=(1-tv.y)/2*240;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
   frames.push({c,spd:Math.round(S.spd*3.6),t:Date.now(),box:[x0-4,y0-4,x1-x0+8,y1-y0+8],hit:!!S.endT||(S.inv>1.1&&S.inv<5)})}
 const VIOL={stalled:'Hit a stalled vehicle',amb:'Hit an ambulance',car:'Reckless driving: rear-ended a car',bus:'Reckless driving: hit a bus',jeep:'Reckless driving: rear-ended a jeepney',moto:'Sideswiped a motorcycle',works:'Drove into road works',barrier:'Hit the EDSA barrier',curb:'Drove onto the sidewalk'};
 const p2=n=>String(n).padStart(2,'0'),stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${Math.floor(d.getMilliseconds()/100)}`};
-function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,320,300);g.drawImage(f.c,0,24);
+function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,320,300);g.drawImage(f.c,0,24,320,240);
   g.fillStyle='rgba(0,0,0,.18)';for(let y=24;y<264;y+=3)g.fillRect(0,y,320,1);
   g.fillStyle='#141414';g.fillRect(0,0,320,24);g.textAlign='left';g.fillStyle='#fcd116';g.font='bold 11px Arial';g.fillText('KMDA',6,16);
   if(k%10<6){g.fillStyle='#ff2a2a';g.beginPath();g.arc(282,12,4,0,7);g.fill()}g.fillStyle='#fff';g.fillText('REC',289,16);
@@ -596,7 +596,7 @@ function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,
   const lab=f.hit?'VIOLATION':'TRACKING '+info.plate;g.font='bold 10px monospace';const lw=g.measureText(lab).width+8;g.fillStyle=f.hit?'#ff2a2a':'#1f9d55';g.fillRect(bx,Math.max(24,by+24-14),lw,14);g.fillStyle='#fff';g.fillText(lab,bx+4,Math.max(24,by+24-14)+11);
   g.fillStyle='#141414';g.fillRect(0,264,320,36);g.fillStyle='#fff';g.font='bold 10.5px Arial';g.fillText(`PLATE ${info.plate}  ·  ${info.viol}`,6,279);
   g.fillStyle='#fcd116';g.fillText(`FINE ${info.fine}`,6,294);g.save();g.textAlign='right';g.fillStyle='#fff';g.font='800 11px Rubik,Arial,sans-serif';g.fillText('kamotesimulator.com',314,294);g.restore()}
-let ncapTimer=null,ncapUrl=null,gifBlob=null,DL=null;
+let ncapTimer=null,ncapUrl=null,DL=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
 function posterFrame(g,W,H,clip,cd,img,summ){
   const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0d3a9e');gr.addColorStop(1,'#061a4a');g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -605,26 +605,41 @@ function posterFrame(g,W,H,clip,cd,img,summ){
   g.textAlign='center';g.font='26px Bungee,Impact,sans-serif';g.fillStyle='#ce1126';g.fillText(cd.per.name.toUpperCase(),W/2+2,134);g.fillStyle='#fcd116';g.fillText(cd.per.name.toUpperCase(),W/2,132);
   g.fillStyle='#fff';g.font='italic 700 13px Rubik,Arial,sans-serif';g.fillText('"'+cd.per.line+'"',W/2,152);
   g.font='500 11.5px Rubik,Arial,sans-serif';g.fillStyle='#dfe6ff';wrapText(g,summ,W/2,172,W-30,14,3);
-  g.fillStyle='#111';g.fillRect(18,212,W-36,304);g.drawImage(clip,20,214,W-40,300);
+  g.fillStyle='#111';g.fillRect(18,212,W-36,304);if(clip)g.drawImage(clip,20,214,W-40,300);
   const ly=528;g.fillStyle='#ffffff1c';g.fillRect(14,ly,W-28,78);g.fillStyle='#fcd116';g.fillRect(14,ly,4,78);
   g.beginPath();g.arc(38,ly+20,12,0,7);g.fill();g.fillStyle='#111';g.font='bold 14px Arial';g.fillText('💡',38,ly+25);
   g.textAlign='left';g.fillStyle='#fcd116';g.font='800 13px Rubik,Arial,sans-serif';g.fillText('Lesson: '+cd.lname,58,ly+24);
   g.fillStyle='#fff';g.font='600 11.5px Rubik,Arial,sans-serif';wrapText(g,cd.lesson,26,ly+44,W-46,14,2);
   g.textAlign='center';g.fillStyle='#fcd116';g.font='17px Bungee,Impact,sans-serif';g.fillText('kamotesimulator.com',W/2,630)}
-async function showNcap(info){clearInterval(ncapTimer);gifBlob=null;$('dlBtn').disabled=$('shBtn').disabled=true;const C=$('ncapC'),I=$('ncapG');C.hidden=false;I.hidden=true;if(ncapUrl){URL.revokeObjectURL(ncapUrl);ncapUrl=null}
+const HD=3;
+function hdCanvas(w,h,k=HD){const c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [c,g]}
+let shareBlob=null,shareExt='mp4';
+async function makeVideo(seq,fr,info,base){
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('no recorder');
+  const type=['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});if(!type)throw new Error('no type');
+  const [V,vg]=hdCanvas(360,640),[cl,cg]=hdCanvas(320,300);
+  const draw=i=>{ncapFrame(cg,fr[seq[i]],i,info);vg.drawImage(base,0,0,360,640);vg.fillStyle='#111';vg.fillRect(18,212,324,304);vg.drawImage(cl,20,214,320,300)};
+  draw(0);const st=V.captureStream(15),rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4500000}),chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>rec.onstop=r);rec.start(500);
+  const t0=performance.now(),FD=110,total=seq.length*FD+2500;
+  await new Promise(res=>{const tick=()=>{const el=performance.now()-t0;if(el>=total)return res();draw(Math.min(seq.length-1,Math.floor(el/FD)));$('ncapMsg').textContent=`Making your HD video… ${Math.min(99,Math.round(el/total*100))}%`;setTimeout(tick,66)};tick()});
+  rec.stop();st.getTracks().forEach(t=>t.stop());await done;
+  const blob=new Blob(chunks,{type:type.split(';')[0]});if(blob.size<20000)throw new Error('empty video');return blob}
+async function makeGif(seq,fr,info,cd,img,summ){
+  const {GIFEncoder,quantize,applyPalette}=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
+  const gif=GIFEncoder(),[c,gg]=hdCanvas(320,300,1),[B,bg]=hdCanvas(360,640,1);
+  for(let i=0;i<seq.length;i++){ncapFrame(gg,fr[seq[i]],i,info);let src=gg,w=320,h=300;if(cd){posterFrame(bg,360,640,c,cd,img,summ);src=bg;w=360;h=640}
+    const {data}=src.getImageData(0,0,w,h),pal=quantize(data,128),idx=applyPalette(data,pal);gif.writeFrame(idx,w,h,{palette:pal,delay:i===seq.length-1?2500:100});if(i%3===2)await new Promise(r=>setTimeout(r))}
+  gif.finish();return new Blob([gif.bytes()],{type:'image/gif'})}
+async function showNcap(info){clearInterval(ncapTimer);shareBlob=null;$('dlBtn').disabled=$('shBtn').disabled=true;const C=$('ncapC'),I=$('ncapG');C.hidden=false;I.hidden=true;if(ncapUrl){URL.revokeObjectURL(ncapUrl);ncapUrl=null}
   const fr=frames.slice(),seq=[...fr.map((_,i)=>i),...Array(12).fill(fr.length-1)];if(!fr.length){$('ncapMsg').textContent='No footage this time.';return}
-  const g=C.getContext('2d');let k=0;ncapTimer=setInterval(()=>{ncapFrame(g,fr[seq[k%seq.length]],k,info);k++},100);
-  $('ncapMsg').textContent='Making your GIF…';
-  try{const {GIFEncoder,quantize,applyPalette}=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
-    const gif=GIFEncoder(),c=document.createElement('canvas');c.width=320;c.height=300;const gg=c.getContext('2d');
-    const W=360,H=640,B=document.createElement('canvas');B.width=W;B.height=H;const bg=B.getContext('2d'),cd=info.card,summ=cd?cd.short:'';
-    let img=null;if(cd){img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mascotSVG(cd.per.acc));try{await img.decode()}catch(e){img=null}}
-    for(let i=0;i<seq.length;i++){ncapFrame(gg,fr[seq[i]],i,info);let src=gg,w=320,h=300;
-      if(cd){posterFrame(bg,W,H,c,cd,img,summ);src=bg;w=W;h=H}
-      const {data}=src.getImageData(0,0,w,h),pal=quantize(data,128),idx=applyPalette(data,pal);gif.writeFrame(idx,w,h,{palette:pal,delay:i===seq.length-1?2500:100});if(i%3===2)await new Promise(r=>setTimeout(r))}
-    gif.finish();gifBlob=new Blob([gif.bytes()],{type:'image/gif'});ncapUrl=URL.createObjectURL(gifBlob);$('dlBtn').disabled=$('shBtn').disabled=false;
-    $('ncapMsg').textContent=''}
-  catch(e){$('ncapMsg').textContent='Couldn\'t make the GIF file here. Screen-record the clip above to share it.'}}
+  C.width=960;C.height=900;const g=C.getContext('2d');g.setTransform(3,0,0,3,0,0);let k=0;ncapTimer=setInterval(()=>{ncapFrame(g,fr[seq[k%seq.length]],k,info);k++},100);
+  $('ncapMsg').textContent='Making your HD video…';const cd=info.card,summ=cd?cd.short:'';
+  let img=null;if(cd){img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mascotSVG(cd.per.acc));try{await img.decode()}catch(e){img=null}}
+  try{if(!cd)throw new Error('no card');const [base,bg]=hdCanvas(360,640);posterFrame(bg,360,640,null,cd,img,summ);shareBlob=await makeVideo(seq,fr,info,base);shareExt=shareBlob.type.includes('mp4')?'mp4':'webm'}
+  catch(e){try{$('ncapMsg').textContent='Making your clip…';shareBlob=await makeGif(seq,fr,info,cd,img,summ);shareExt='gif'}catch(e2){shareBlob=null}}
+  if(!shareBlob){$('ncapMsg').textContent='Couldn\'t make the clip here. Screen-record it to share.';return}
+  ncapUrl=URL.createObjectURL(shareBlob);$('dlBtn').disabled=$('shBtn').disabled=false;$('ncapMsg').textContent=''}
 
 // ================= quality =================
 let high=true;
@@ -1217,16 +1232,16 @@ async function over(t){if(gmode==='school'){running=false;musicStop();for(const 
   const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,short:`${WHY[t]||''}${loc.near?' Caught near '+loc.near+'.':''} ${S.viol.length?`${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} pts).`:'Zero tickets!'}`,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
   $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}EDSA ${loc.area} southbound, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
-$('dlBtn').addEventListener('click',async()=>{if(!gifBlob)return;const msg=$('ncapMsg');
-  if(!DL){const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.gif';document.body.appendChild(a);a.click();a.remove();msg.textContent='Saved! Now post it.';return}
-  try{await DL.save({filename:'KMDA-violation-'+S.plate.replace(/ /g,'')+'.gif',data:gifBlob});msg.textContent='Saved! Now post it.'}
+$('dlBtn').addEventListener('click',async()=>{if(!shareBlob)return;const msg=$('ncapMsg');
+  if(!DL){const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;document.body.appendChild(a);a.click();a.remove();msg.textContent='Saved! Now post it.';return}
+  try{await DL.save({filename:'KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt,data:shareBlob});msg.textContent='Saved! Now post it.'}
   catch(e){msg.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn\'t save here. Long-press the GIF instead.'}});
-$('shBtn').addEventListener('click',async()=>{if(!gifBlob)return;const txt=shareText+' '+GAME_URL,msg=$('ncapMsg');
+$('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=shareText+' '+GAME_URL,msg=$('ncapMsg');
   try{await navigator.clipboard.writeText(txt)}catch(e){}
-  try{const f=new File([gifBlob],'KMDA-violation.gif',{type:'image/gif'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
-  if(DL){try{await DL.save({filename:'KMDA-violation-'+S.plate.replace(/ /g,'')+'.gif',data:gifBlob});msg.textContent='Caption copied. Paste it when you post.'}
+  try{const f=new File([shareBlob],'KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt,{type:shareBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  if(DL){try{await DL.save({filename:'KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt,data:shareBlob});msg.textContent='Caption copied. Paste it when you post.'}
     catch(e){msg.textContent=e&&e.code==='declined'?'Share cancelled.':'Sharing isn\'t available here. Long-press the GIF to save it.'}}
-  else{const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.gif';document.body.appendChild(a);a.click();a.remove();msg.textContent='GIF saved and caption copied. Paste it when you post.'}});
+  else{const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;document.body.appendChild(a);a.click();a.remove();msg.textContent='GIF saved and caption copied. Paste it when you post.'}});
 
 function start(){audioInit();statPost('start');reset();hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
