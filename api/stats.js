@@ -1,7 +1,7 @@
 // Player counter for KamoteSimulator.
 // Storage: Upstash Redis (add it in Vercel → Storage → Upstash for Redis, connected to this project).
 // GET  /api/stats            -> { players, plays, online, school }
-// POST /api/stats {id, ev}   -> records an event, returns the same counts
+// POST /api/stats {id, ev}   -> records an event (writes only), returns {ok:true}
 //   ev: "start" (a drive began), "ping" (still driving), "school" (opened Driving School)
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -35,29 +35,30 @@ module.exports = async (req, res) => {
 
   try {
     const now = Date.now();
-    const cmds = [];
     if (req.method === 'POST') {
+      // Writes only: 1 command per ping, 3 per new drive. Counts are read by the cached GET.
       const { id, ev } = await readBody(req);
       if (typeof id !== 'string' || !/^[a-z0-9]{8,32}$/.test(id) || !['start', 'ping', 'school'].includes(ev)) {
         return res.status(400).json({ error: 'bad request' });
       }
+      const cmds = [];
       if (ev === 'start') cmds.push(['PFADD', 'ks:players', id], ['INCR', 'ks:plays']);
       if (ev === 'school') cmds.push(['PFADD', 'ks:school', id]);
       if (ev !== 'school') cmds.push(['ZADD', 'ks:online', String(now), id]);
-    } else if (req.method !== 'GET') {
-      return res.status(405).json({ error: 'method not allowed' });
+      await redis(cmds);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ ok: true });
     }
-    cmds.push(
+    if (req.method !== 'GET') return res.status(405).json({ error: 'method not allowed' });
+    // Cached at Vercel's CDN for 10 s, so this runs at most a few times a minute no matter how many players.
+    const [, players, plays, online, school] = await redis([
       ['ZREMRANGEBYSCORE', 'ks:online', '0', String(now - ONLINE_MS)],
       ['PFCOUNT', 'ks:players'],
       ['GET', 'ks:plays'],
       ['ZCARD', 'ks:online'],
       ['PFCOUNT', 'ks:school'],
-    );
-    const out = await redis(cmds);
-    const [players, plays, online, school] = out.slice(-4);
-    if (req.method === 'GET') res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=30');
-    else res.setHeader('Cache-Control', 'no-store');
+    ]);
+    res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=30');
     return res.status(200).json({ players: +players || 0, plays: +plays || 0, online: +online || 0, school: +school || 0 });
   } catch (e) {
     return res.status(502).json({ error: 'counter unavailable' });

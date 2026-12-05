@@ -575,13 +575,16 @@ const mirrors=[['mC',0,1.95,.4,0,1.7,40,38,0],['mL',-1.2,1.25,-1.1,-3.6,.9,40,34
 // ================= CCTV (No Contact Apprehension replay) =================
 const CW=480,CH=360,crt=new T.WebGLRenderTarget(CW,CH);crt.texture.encoding=T.sRGBEncoding;
 const ccam=new T.PerspectiveCamera(48,CW/CH,.5,220);ccam.layers.enable(1);
-const pix=new Uint8Array(CW*CH*4),tv=new T.Vector3();let frames=[];
+const pix=new Uint8Array(CW*CH*4),pimg=new ImageData(new Uint8ClampedArray(pix.buffer),CW,CH),tv=new T.Vector3();let frames=[];
+const ctmp=document.createElement('canvas');ctmp.width=CW;ctmp.height=CH;const ctg=ctmp.getContext('2d');
+const NOISE=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=CW/2;c.height=CH/2;const g=c.getContext('2d'),id=g.createImageData(c.width,c.height),d=id.data;for(let i=0;i<d.length;i+=4){const v=96+Math.random()*64;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}g.putImageData(id,0,0);return c});
 function capture(){S.lastCap=S.t;ccam.position.set(S.x+2.4,7.5,15);ccam.lookAt(S.x,.5,-6);ccam.updateMatrixWorld();
   const hv=hood.visible;hood.visible=false;renderer.setRenderTarget(crt);renderer.render(scene,ccam);renderer.readRenderTargetPixels(crt,0,0,CW,CH,pix);renderer.setRenderTarget(null);hood.visible=hv;
-  const old=frames.length>=42?frames.shift():null,c=old?old.c:document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d'),id=g.createImageData(CW,CH),d=id.data;
-  for(let y=0;y<CH;y++){const sy=(CH-1-y)*CW*4,dy=y*CW*4;for(let x=0;x<CW*4;x+=4){const r=pix[sy+x],gg=pix[sy+x+1],b=pix[sy+x+2],l=.3*r+.59*gg+.11*b,n=(Math.random()-.5)*20;
-    d[dy+x]=clamp(l*.7+r*.3+n,0,255);d[dy+x+1]=clamp(l*.7+gg*.3+n,0,255);d[dy+x+2]=clamp(l*.7+b*.3+n+8,0,255);d[dy+x+3]=255}}
-  g.putImageData(id,0,0);
+  const old=frames.length>=42?frames.shift():null,c=old?old.c:document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d');
+  ctg.putImageData(pimg,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,CW,CH);g.save();g.scale(1,-1);g.drawImage(ctmp,0,-CH);g.restore();
+  g.globalCompositeOperation='saturation';g.globalAlpha=.7;g.fillStyle='#808080';g.fillRect(0,0,CW,CH);
+  g.globalCompositeOperation='overlay';g.globalAlpha=.55;g.drawImage(NOISE[frames.length%4],0,0,CW,CH);
+  g.globalCompositeOperation='source-over';g.globalAlpha=.06;g.fillStyle='#3050ff';g.fillRect(0,0,CW,CH);g.globalAlpha=1;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of[-1,1])for(const h of[0,1.7])for(const z of[-2.4,2.6]){tv.set(S.x+a,h,z).project(ccam);const px=(tv.x+1)/2*320,py=(1-tv.y)/2*240;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
   frames.push({c,spd:Math.round(S.spd*3.6),t:Date.now(),box:[x0-4,y0-4,x1-x0+8,y1-y0+8],hit:!!S.endT||(S.inv>1.1&&S.inv<5)})}
 const VIOL={stalled:'Hit a stalled vehicle',amb:'Hit an ambulance',car:'Reckless driving: rear-ended a car',bus:'Reckless driving: hit a bus',jeep:'Reckless driving: rear-ended a jeepney',moto:'Sideswiped a motorcycle',works:'Drove into road works',barrier:'Hit the EDSA barrier',curb:'Drove onto the sidewalk'};
@@ -612,14 +615,15 @@ function posterFrame(g,W,H,clip,cd,img,summ){
   g.fillStyle='#fff';g.font='600 11.5px Rubik,Arial,sans-serif';wrapText(g,cd.lesson,26,ly+44,W-46,14,2);
   g.textAlign='center';g.fillStyle='#fcd116';g.font='17px Bungee,Impact,sans-serif';g.fillText('kamotesimulator.com',W/2,630)}
 const HD=3;
+function vidScale(){const m=navigator.deviceMemory,c=navigator.hardwareConcurrency;return (m&&m<=4)||(c&&c<=4)||!high?2:3}
 function hdCanvas(w,h,k=HD){const c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [c,g]}
 let shareBlob=null,shareExt='mp4';
 async function makeVideo(seq,fr,info,base){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('no recorder');
   const type=['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});if(!type)throw new Error('no type');
-  const [V,vg]=hdCanvas(360,640),[cl,cg]=hdCanvas(320,300);
+  const VK=vidScale(),[V,vg]=hdCanvas(360,640,VK),[cl,cg]=hdCanvas(320,300,VK);
   const draw=i=>{ncapFrame(cg,fr[seq[i]],i,info);vg.drawImage(base,0,0,360,640);vg.fillStyle='#111';vg.fillRect(18,212,324,304);vg.drawImage(cl,20,214,320,300)};
-  draw(0);const st=V.captureStream(15),rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4500000}),chunks=[];
+  draw(0);const st=V.captureStream(15),rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:VK===3?4500000:2500000}),chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>rec.onstop=r);rec.start(500);
   const t0=performance.now(),FD=110,total=seq.length*FD+2500;
   await new Promise(res=>{const tick=()=>{const el=performance.now()-t0;if(el>=total)return res();draw(Math.min(seq.length-1,Math.floor(el/FD)));$('ncapMsg').textContent=`Making your HD video… ${Math.min(99,Math.round(el/total*100))}%`;setTimeout(tick,66)};tick()});
@@ -891,7 +895,9 @@ function hud(){const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.endT,bb=$('bBr
   $('nS').setAttribute('transform',`rotate(${ang(Math.min(k,140),140)} 62 50)`);$('nT').setAttribute('transform',`rotate(${ang(S.rpm,8)} 158 50)`);$('dSpd').textContent=Math.round(k);$('dGear').textContent=S.gear||'N';
   $('hDst').textContent=(S.dist/1000).toFixed(2)+' km';$('wBelt').setAttribute('opacity',!S.belt&&Math.floor(S.t*2)%2?1:.15);$('iL').setAttribute('opacity',S.sig===-1&&S.sigOn?1:.12);$('iR').setAttribute('opacity',S.sig===1&&S.sigOn?1:.12);$('hPts').textContent=Math.floor(S.pts);{const hm=$('hMul');hm.hidden=S.mult<=1||gmode!=='kamote';hm.textContent='×'+S.mult}
   $('hLiv').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(3-Math.max(0,S.lives))}
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running&&!paused){update(dt);hud()}audioTick();weatherTick(dt);beltTick(dt);render();if(running&&!paused&&S.t-S.lastCap>=.1)capture();requestAnimationFrame(loop)}
+const PQ={t0:0,n:0,done:false};
+function perfTick(ts){if(PQ.done)return;if(!running||paused||!S||S.t<1.2){PQ.t0=0;return}if(!PQ.t0){PQ.t0=ts;PQ.n=0;return}PQ.n++;const el=ts-PQ.t0;if(el>=2500){PQ.done=true;const fps=PQ.n*1000/el;if(fps<40&&high)setQ(false)}}
+function loop(ts){perfTick(ts);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running&&!paused){update(dt);hud()}audioTick();weatherTick(dt);beltTick(dt);render();if(running&&!paused&&S.t-S.lastCap>=.1)capture();requestAnimationFrame(loop)}
 
 // ================= weather =================
 let wxPref='random',WX='sunny';
@@ -1161,7 +1167,7 @@ function showStats(j){if(!j||!j.players)return;const f=n=>n.toLocaleString('en-P
   if(j.online)add(`<i class="dot"></i><b>${f(j.online)}</b> on EDSA now`);
   if(j.school)add(`🎓 <b>${f(j.school)}</b> enrolled in Driving School`);el.hidden=false}
 function statGet(){fetch(STATS).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}
-function statPost(ev){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev}),keepalive:true}).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}catch(e){}}
+function statPost(ev){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev}),keepalive:true}).catch(()=>{})}catch(e){}}
 statGet();setInterval(()=>{if(running&&!paused)statPost('ping');else if(!$('ovStart').hidden&&!document.hidden)statGet()},30000);
 
 // ================= game over + sharing =================
