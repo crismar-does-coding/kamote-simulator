@@ -806,7 +806,7 @@ function update(dt){
   decor(dt);eduTick(dt);if(!running)return;
   for(const o of S.obs){
     if(o.ai){
-      if(o.t==='jeep'){if(!o.stopped){o.stopT-=dt;if(o.stopT<=0&&o.z>-120&&o.z<-25&&Math.random()<dt*.6){o.stopped=1;o.v=0;if(o.z>-90&&Math.abs(o.x-S.x)<6)sayC('Jeep ahead stopping: "Para po!"','warn')}}else if(Math.random()<dt*.12){o.stopped=0;o.v=10;o.stopT=rnd(4,8)}o.m.userData.bub.visible=false}
+      if(o.t==='jeep'){if(!o.stopped){o.stopT-=dt;if(o.stopT<=0&&o.z>-120&&o.z<-25&&Math.random()<dt*.6){o.stopped=1;o.v=0}}else if(Math.random()<dt*.12){o.stopped=0;o.v=10;o.stopT=rnd(4,8)}o.m.userData.bub.visible=false}
       else{if(!o.brk&&!o.ot&&o.z>-130&&o.z<-20&&Math.random()<dt*.07)o.brk=rnd(1.2,3);
         if(o.brk){o.brk=Math.max(0,o.brk-dt);o.v=Math.max(1.5,o.v-7*dt)}else o.v+=(o.cruise-o.v)*.5*dt;
         if(o.t!=='bus'&&o.t!=='moto'&&o.tl==null&&!o.ot&&o.z<-25&&Math.random()<dt*.035){const nl=o.lane+(Math.random()<.5?-1:1);if(nl>=0&&nl<4&&!S.obs.some(q=>q!==o&&q.lane===nl&&Math.abs(q.z-o.z)<14))o.tl=nl}}
