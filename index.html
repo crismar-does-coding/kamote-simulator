@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .loc b{display:block;font:400 14px Bungee,sans-serif;color:var(--y)}
 .stats{background:#000a;border-radius:12px;padding:6px 12px;font-size:14px;text-align:right;line-height:1.35}
 .stats b{font-weight:800;white-space:nowrap}
-.hearts{color:#ff4d5e;letter-spacing:2px;font-size:17px}
+.hearts{display:flex;gap:2px;justify-content:flex-end;height:22px}.hearts svg{width:22px;height:22px}.hearts .lost{opacity:.22;filter:grayscale(1)}
 .kamote{position:absolute;top:calc(var(--st) + clamp(128px,28vw,170px));left:50%;transform:translateX(-50%) scale(.8);background:var(--r);color:var(--y);font:400 14px Bungee,sans-serif;padding:6px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .kamote.on{opacity:1;transform:translateX(-50%) scale(1)}
 .toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 2px);width:min(44vw,300px);display:grid;justify-items:center;gap:4px;pointer-events:none;z-index:2}
@@ -91,7 +91,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
       <div id="ptsRow">Points <b id="hPts">0</b><i id="hMul" hidden></i></div><div><i id="hLap" hidden>Lap 2</i></div>
       <div id="tixRow" hidden>Tickets <b id="hTix">0</b></div>
       <div><b id="hDst">0.00 km</b></div>
-      <div class="hearts" id="hLiv">♥♥♥</div>
+      <div class="hearts" id="hLiv"></div>
     </div>
   </div>
   <div class="kamote" id="kam">KAMOTE MODE x2</div>
@@ -246,6 +246,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .ib svg{width:24px;height:24px;fill:currentColor}.ib.topl{left:max(4vw,12px)}.ib.topr{right:max(4vw,12px)}
 .startat{opacity:1;display:flex;gap:8px;align-items:center}.startat[hidden]{display:none}.startat select{font:600 15px Rubik,sans-serif;min-height:40px;border-radius:10px;padding:0 10px;background:#ffffff1a;color:#fff;border:1px solid #ffffff40}.startat option{color:#111}
 #ovOver,#ovResult{padding-top:72px}
+
 .again.topl{left:max(4vw,12px);right:auto;background:#ffffff26;color:#fff;box-shadow:none}
 .again{position:absolute;top:calc(var(--st) + 10px);right:max(4vw,12px);min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--y);color:#111;font:800 15px Rubik,sans-serif;box-shadow:0 4px 0 #a8870a;cursor:pointer}
 .big:disabled{opacity:.45;cursor:default}
@@ -259,7 +260,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .qopts .ok{background:#1c8a3c;border-color:#1c8a3c}.qopts .no{background:#ce1126;border-color:#ce1126}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #ovOver{padding-bottom:0}
-#ovOver .pers{width:clamp(84px,24vw,130px)}#ovOver h2{font-size:clamp(26px,7.5vw,44px)}#ovOver #goText{font-size:14px;margin:0;max-width:440px}
+#ovOver{gap:8px;padding-top:max(14px,var(--st))}#ovOver .pers{width:clamp(64px,18vw,104px);margin:0 0 -6px}#ovOver h2{font-size:clamp(24px,7vw,40px)}#ovOver .pline{font-size:14px;margin:-2px 0 0}#ovOver #goText{font-size:13px;line-height:1.35;margin:0;max-width:440px}#ovOver .ncap canvas,#ovOver .ncap img{width:min(300px,74vw)}
 .lbox{width:min(380px,90vw);text-align:left}
 .lbox summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;background:#ffffff14;border:1px solid #ffffff22;border-radius:14px;padding:8px 12px}
 .lbox summary::-webkit-details-marker{display:none}
@@ -612,7 +613,7 @@ function capture(){S.lastCap=S.t;ccam.position.set(S.x+2.4,7.5,15);ccam.lookAt(S
   g.globalCompositeOperation='overlay';g.globalAlpha=.55;g.drawImage(NOISE[frames.length%4],0,0,CW,CH);
   g.globalCompositeOperation='source-over';g.globalAlpha=.06;g.fillStyle='#3050ff';g.fillRect(0,0,CW,CH);g.globalAlpha=1;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of[-1,1])for(const h of[0,1.7])for(const z of[-2.4,2.6]){tv.set(S.x+a,h,z).project(ccam);const px=(tv.x+1)/2*320,py=(1-tv.y)/2*240;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
-  frames.push({c,spd:Math.round(S.spd*3.6),t:Date.now(),box:[x0-4,y0-4,x1-x0+8,y1-y0+8],hit:!!S.endT||(S.inv>1.1&&S.inv<5)})}
+  frames.push({c,spd:Math.round(Math.abs(S.spd*3.6)),t:Date.now(),box:[x0-4,y0-4,x1-x0+8,y1-y0+8],hit:!!S.endT||(S.inv>1.1&&S.inv<5)})}
 const VIOL={stalled:'Hit a stalled vehicle',amb:'Hit an ambulance',car:'Reckless driving: rear-ended a car',bus:'Reckless driving: hit a bus',jeep:'Reckless driving: rear-ended a jeepney',moto:'Sideswiped a motorcycle',works:'Drove into road works',barrier:'Hit the EDSA barrier',curb:'Drove onto the sidewalk'};
 const p2=n=>String(n).padStart(2,'0'),stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${Math.floor(d.getMilliseconds()/100)}`};
 function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,320,300);g.drawImage(f.c,0,24,320,240);
@@ -887,7 +888,7 @@ function update(dt){
     o.pz=o.z;o.z+=(S.spd-o.v)*dt;o.m.position.set(o.x,0,o.z);
     if(o.ai&&Math.sign(o.pz+1)!==Math.sign(o.z+1))passBy(o,S.spd-o.v);
     if(!o.dead&&!o.nocol&&Math.abs(o.x-S.x)<(1.8+o.w)/2*.85&&o.z+o.l/2>-4.2&&o.z-o.l/2<2.4){
-      if(o.t==='coin'){o.dead=1;S.pts+=50}
+      if(o.t==='coin'){o.dead=1;if(gmode==='kamote'&&S.lives<3){S.lives++;sayC('🍠 +1 buhay!','good');sDing()}else S.pts+=50}
       else if(o.t==='flood'){if(!o.hit){o.hit=1;sayC('Baha! Slow down.','warn');sSplash()}S.flood=.5}
       else{const side=Math.min(o.z+o.l/2+4.2,2.4-o.z+o.l/2)>1.6,rel=side?S.spd:o.z<0?S.spd-o.v:o.v-S.spd;
         if(S.inv<=0&&(side?S.spd>2:rel>2.5))crash(o);if(running)block(o)}
@@ -921,7 +922,8 @@ game.addEventListener('scroll',()=>{if(game.scrollTop||game.scrollLeft){game.scr
 function hud(){const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.endT,bb=$('bBrk');if(bb.dataset.rv!==String(rv)){bb.dataset.rv=rv;bb.innerHTML=rv?'Reverse<small>hold</small>':'Brake'}}
   $('nS').setAttribute('transform',`rotate(${ang(Math.min(k,140),140)} 62 50)`);$('nT').setAttribute('transform',`rotate(${ang(S.rpm,8)} 158 50)`);$('dSpd').textContent=Math.round(k);$('dGear').textContent=S.gear||'N';
   $('hDst').textContent=(S.dist/1000).toFixed(2)+' km';$('wBelt').setAttribute('opacity',!S.belt&&Math.floor(S.t*2)%2?1:.15);$('iL').setAttribute('opacity',S.sig===-1&&S.sigOn?1:.12);$('iR').setAttribute('opacity',S.sig===1&&S.sigOn?1:.12);$('hPts').textContent=Math.floor(S.pts);{const hm=$('hMul');hm.hidden=S.mult<=1||gmode!=='kamote';hm.textContent='×'+S.mult}
-  $('hLiv').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(3-Math.max(0,S.lives))}
+  {const n=Math.max(0,S.lives);if(S.livShown!==n){S.livShown=n;const el=$('hLiv');el.innerHTML='';for(let i=0;i<3;i++){const sp=document.createElement('span');sp.className=i<n?'':'lost';sp.innerHTML=KLIFE;el.append(sp)}el.setAttribute('aria-label',n+' lives left')}}}
+const KLIFE='<svg viewBox="0 0 24 24"><path d="M10 3.2c.8-1.4 1.4-2 2.2-1.7-.5.6-.8 1.1-.8 1.8.8-1 1.8-1.3 2.6-.9-1.1.4-1.7 1.1-1.8 1.8z" fill="#3fae4f"/><path d="M5.8 7.4C8.2 4.4 14.4 4.2 17 7.1c2.4 2.7 2.4 6.9.5 9.3-2.4 2.9-8.3 3.5-11.5 1.1C3 15.4 3.4 10.3 5.8 7.4z" fill="#b0568a"/><path d="M7.6 8.2c1.9-1.9 5.9-2.4 8.5-.8" stroke="#d48ab0" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
 const PQ={t0:0,n:0,done:false};
 function perfTick(ts){if(PQ.done)return;if(!running||paused||!S||S.t<1.2){PQ.t0=0;return}if(!PQ.t0){PQ.t0=ts;PQ.n=0;return}PQ.n++;const el=ts-PQ.t0;if(el>=2500){PQ.done=true;const fps=PQ.n*1000/el;if(fps<40&&high)setQ(false)}}
 function loop(ts){perfTick(ts);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running&&!paused){update(dt);hud()}audioTick();weatherTick(dt);beltTick(dt);render();if(running&&!paused&&S.t-S.lastCap>=.1)capture();requestAnimationFrame(loop)}
