@@ -2,7 +2,7 @@
 // Storage: Upstash Redis (add it in Vercel → Storage → Upstash for Redis, connected to this project).
 // GET  /api/stats            -> { players, plays, online, school }
 // POST /api/stats {id, ev}   -> records an event (writes only), returns {ok:true}
-//   ev: "start" (a drive began), "ping" (still driving), "school" (opened Driving School)
+//   ev: "start" (a drive began), "ping" (still driving), "school" (opened Driving School), "grad" (finished all missions)
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -38,28 +38,30 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       // Writes only: 1 command per ping, 3 per new drive. Counts are read by the cached GET.
       const { id, ev } = await readBody(req);
-      if (typeof id !== 'string' || !/^[a-z0-9]{8,32}$/.test(id) || !['start', 'ping', 'school'].includes(ev)) {
+      if (typeof id !== 'string' || !/^[a-z0-9]{8,32}$/.test(id) || !['start', 'ping', 'school', 'grad'].includes(ev)) {
         return res.status(400).json({ error: 'bad request' });
       }
       const cmds = [];
       if (ev === 'start') cmds.push(['PFADD', 'ks:players', id], ['INCR', 'ks:plays']);
       if (ev === 'school') cmds.push(['PFADD', 'ks:school', id]);
-      if (ev !== 'school') cmds.push(['ZADD', 'ks:online', String(now), id]);
+      if (ev === 'grad') cmds.push(['PFADD', 'ks:grad', id]);
+      if (ev === 'start' || ev === 'ping') cmds.push(['ZADD', 'ks:online', String(now), id]);
       await redis(cmds);
       res.setHeader('Cache-Control', 'no-store');
       return res.status(200).json({ ok: true });
     }
     if (req.method !== 'GET') return res.status(405).json({ error: 'method not allowed' });
     // Cached at Vercel's CDN for 10 s, so this runs at most a few times a minute no matter how many players.
-    const [, players, plays, online, school] = await redis([
+    const [, players, plays, online, school, grad] = await redis([
       ['ZREMRANGEBYSCORE', 'ks:online', '0', String(now - ONLINE_MS)],
       ['PFCOUNT', 'ks:players'],
       ['GET', 'ks:plays'],
       ['ZCARD', 'ks:online'],
       ['PFCOUNT', 'ks:school'],
+      ['PFCOUNT', 'ks:grad'],
     ]);
     res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=30');
-    return res.status(200).json({ players: +players || 0, plays: +plays || 0, online: +online || 0, school: +school || 0 });
+    return res.status(200).json({ players: +players || 0, plays: +plays || 0, online: +online || 0, school: +school || 0, grad: +grad || 0 });
   } catch (e) {
     return res.status(502).json({ error: 'counter unavailable' });
   }
