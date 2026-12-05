@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 #hLap{font-style:normal;font-weight:800;font-size:12px;padding:1px 8px;border-radius:8px;background:repeating-linear-gradient(45deg,#fff 0 6px,#111 6px 12px);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 #hMul{font-style:normal;font-weight:800;font-size:12px;margin-left:6px;padding:1px 6px;border-radius:8px;background:#2bd94a;color:#062}#ptsRow.up #hMul{display:inline-block;animation:bump .4s}
 @keyframes bump{50%{transform:scale(1.6);color:#ffb020}}
-.pillar{position:absolute;top:0;height:60%;width:12vw;max-width:90px;will-change:transform;background:linear-gradient(90deg,#0e0f12,#1d1f24);pointer-events:none}
+.pillar{position:absolute;top:0;height:60%;width:12vw;max-width:90px;will-change:opacity;background:linear-gradient(90deg,#0e0f12,#1d1f24);pointer-events:none}
 .pillar.l{left:0;clip-path:polygon(0 0,100% 0,0 100%)}
 .pillar.r{right:0;clip-path:polygon(0 0,100% 0,100% 100%)}
 @media (max-width:520px){.pillar{width:7vw;height:46%;opacity:.92}}
@@ -720,7 +720,7 @@ function capture(){S.lastCap=S.t;ccam.position.set(S.x+2.4,7.5,15);ccam.lookAt(S
   g.globalCompositeOperation='source-over';g.globalAlpha=.06;g.fillStyle='#3050ff';g.fillRect(0,0,CW,CH);g.globalAlpha=1;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of[-1,1])for(const h of[0,1.7])for(const z of[-2.4,2.6]){tv.set(S.x+a,h,z).project(ccam);const px=(tv.x+1)/2*320,py=(1-tv.y)/2*240;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
   frames.push({c,spd:Math.round(Math.abs(S.spd*3.6)),t:Date.now(),box:[x0-4,y0-4,x1-x0+8,y1-y0+8],hit:!!S.endT||(S.inv>1.1&&S.inv<5)})}
-const VIOL={stalled:'Hit a stalled vehicle',amb:'Hit an ambulance',car:'Reckless driving: rear-ended a car',bus:'Reckless driving: hit a bus',jeep:'Reckless driving: rear-ended a jeepney',moto:'Sideswiped a motorcycle',works:'Drove into road works',barrier:'Hit the EDSA barrier',curb:'Drove onto the sidewalk'};
+const VIOL={dog:'Hit a stray dog',ped:'Hit a pedestrian',trike:'Rear-ended a tricycle',wrong:'Head-on with a counterflow rider',branch:'Hit a fallen branch',stalled:'Hit a stalled vehicle',amb:'Hit an ambulance',car:'Reckless driving: rear-ended a car',bus:'Reckless driving: hit a bus',jeep:'Reckless driving: rear-ended a jeepney',moto:'Sideswiped a motorcycle',works:'Drove into road works',barrier:'Hit the EDSA barrier',curb:'Drove onto the sidewalk'};
 const p2=n=>String(n).padStart(2,'0'),stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${Math.floor(d.getMilliseconds()/100)}`};
 function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,320,300);g.drawImage(f.c,0,24,320,240);
   g.fillStyle='rgba(0,0,0,.18)';for(let y=24;y<264;y+=3)g.fillRect(0,y,320,1);
@@ -911,9 +911,11 @@ function spawn(){
   let lane=Math.floor(Math.random()*4);if(S.obs.some(o=>o.lane===lane&&o.z<-150))lane=(lane+1+Math.floor(Math.random()*3))%4;
   let o;const veh=(t,v)=>{const b=vehicle(t);return{t,ai:1,w:b.w,l:b.l,m:b.m,v,cruise:v,lane,x:LX[lane]}};
   if(r<.36)o=veh('car',rnd(9,14));else if(r<.45)o=veh('bus',rnd(7,11));else if(r<.54)o=Object.assign(veh('jeep',rnd(6,11)),{stopT:rnd(1,4),stopped:0});else if(r<.62)o=veh('moto',rnd(8,12));
-  else if(r<.74+diff*.06)o={t:'works',w:3.2,l:4,v:0,m:works(),lane,x:LX[lane]};
-  else if(WX==='rainy'&&r<.86)o={t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
-  else if(gmode==='school')o=veh('car',rnd(9,14));else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
+  else if(r<.69+diff*.04)o={t:'works',w:3.2,l:4,v:0,m:works(),lane,x:LX[lane]};
+  else if(WX==='rainy'&&r<.80)o=gmode==='kamote'&&Math.random()<.45?{t:'branch',w:3.2,l:1.4,v:0,m:branchModel(),lane,x:LX[lane]}:{t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
+  else if(gmode==='school')o=veh('car',rnd(9,14));
+  else if(r<.87){const q=Math.random();if(q<.3)o=crosser('dog');else if(q<.55)o=crosser('ped');else if(q<.8)o=trike(lane);else o=wrongRider()}
+  else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
   add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
 }
 function overtaker(){const mine=laneOf(S.x),opts=[0,1,2,3].filter(l=>Math.abs(l-mine)===1&&!S.obs.some(o=>o.lane===l&&o.z>-8&&o.z<50));if(!opts.length)return;
@@ -930,11 +932,12 @@ function decor(dt){
   S.honkT-=dt;if(S.honkT<=0){S.honkT=rnd(1.5,5);if(A&&running)honk(rnd(.015,.045),rnd(-1,1),rnd(.12,.3),Math.random()<.5,Math.random()<.5,true)}
 }
 
-const CRASH={stalled:['You hit the stalled car!','Didn\'t see the warning triangle?'],amb:['You hit the ambulance!','Of all vehicles...'],car:['Rear-ended a car!','Bumper to bumper, literally.'],bus:['You hit the bus!','The bus always wins.'],jeep:['Rear-ended a jeepney!','You hit the jeep!'],moto:['You clipped a kamote rider!','Watch your mirrors!'],works:['You plowed into the road works!','Men working... were.']};
+const CRASH={stalled:['You hit the stalled car!','Didn\'t see the warning triangle?'],amb:['You hit the ambulance!','Of all vehicles...'],car:['Rear-ended a car!','Bumper to bumper, literally.'],bus:['You hit the bus!','The bus always wins.'],jeep:['Rear-ended a jeepney!','You hit the jeep!'],moto:['You clipped a kamote rider!','Watch your mirrors!'],works:['You plowed into the road works!','Men working... were.'],dog:['Muntik na ang aso! It ran off, buti na lang.','Brake for the aspin!'],ped:['You bumped a pedestrian! They\'re OK, you\'re not.','Pedestrians first!'],trike:['You rear-ended a tricycle!','Tricycle sa EDSA, ikaw pa ang nabangga.'],wrong:['Head-on with a counterflow rider!','Kamote vs kamote.'],branch:['You hit a fallen branch!','Bagyo leftovers.']};
 function block(o){const lim=(1.8+o.w)/2*.85,fz=o.z+o.l/2+4.2,bz=2.4-(o.z-o.l/2),lx=lim-Math.abs(o.x-S.x);
   if(lx<Math.min(fz,bz)&&lx<.9){S.x+=(S.x>=o.x?1:-1)*(lx+.02);S.steer*=.2;return}
   if(o.z<0){o.z-=fz-.01;if(S.spd>o.v)S.spd=Math.min(o.v,Math.max(0,o.v))}else{o.z+=bz+.01;if(S.spd<o.v)S.spd=o.v}}
-function crash(o){if(S.inv>0)return;S.lives--;S.inv=1.8;S.spd*=.2;S.shake=.4;say(pick(CRASH[o.t]));
+function crash(o){if(S.inv>0)return;S.lives--;S.inv=1.8;S.spd*=.2;S.shake=.4;say(pick(CRASH[o.t]));o.hitd=1;
+  if(o.t==='dog'||o.t==='ped'){o.nocol=1;o.spook=1;o.cross=1;sCrash();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);if(navigator.vibrate)try{navigator.vibrate(150)}catch(e){}if(S.lives<=0)endRun(o.t);return}
   sCrash();
   $('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);if(navigator.vibrate)try{navigator.vibrate(150)}catch(e){}
   if(o.t==='moto'||o.t==='works'||o.t==='stalled'||!o.m){o.wreck=1;o.ai=0;o.v=0}else{o.wreck=1;o.ai=0;o.v=0;o.m.rotation.y=rnd(-.25,.25);if(o.z<-1){S.spd=Math.min(S.spd,0);if(!S.revHint){S.revHint=1;setTimeout(()=>running&&sayC(matchMedia('(pointer:fine)').matches?'Stop, release ↓, then hold ↓ to reverse':'Stop, release Brake, then hold it to reverse','warn'),1700)}}if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=3}
@@ -987,6 +990,7 @@ function update(dt){
       if(lead&&lead.v<o.v)o.v=Math.max(0,lead.v);
       if(lead&&(lead.t==='stalled'||lead.wreck)&&o.tl==null&&o.t!=='amb'){const nl=o.lane>0?o.lane-1:1;if(!S.obs.some(q=>q!==o&&q.lane===nl&&Math.abs(q.z-o.z)<12))o.tl=nl}
       if(S.enf&&S.enf.stop&&o.z>S.enf.z&&o.z-S.enf.z<o.l/2+5)o.v=0;
+      for(const q of S.obs)if(q.cross===1&&Math.abs(q.x-o.x)<2.2&&q.z<o.z&&o.z-q.z<o.l/2+7)o.v=0;
       if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=(o.brk||(lead&&o.v<o.cruise*.7))?3:.25;
       if(o.tl!=null){o.x+=(LX[o.tl]-o.x)*1.6*dt;if(Math.abs(LX[o.tl]-o.x)<.15){o.lane=o.tl;o.tl=null}}
       if(o.t==='moto'){o.x+=Math.sin(S.t*2+o.cruise)*.7*dt;o.m.rotation.z=Math.sin(S.t*2+o.cruise)*.08;o.lane=laneOf(o.x)}
@@ -1014,7 +1018,7 @@ function render(){
   if(realOn())osmUpdate();
   const sh=S.shake>0?S.shake*.5:0,bob=Math.sin(S.t*14)*.012*Math.min(1,S.spd/20);
   cam.position.set(S.x+(Math.random()-.5)*sh,1.75+bob+(Math.random()-.5)*sh,0);
-  LOOK.y+=(LOOK.t-LOOK.y)*Math.min(1,(LOOK.drag?.35:.08));{const px=LOOK.y*GW*.55;if(Math.abs(px-(LOOK.px||0))>.5){LOOK.px=px;PL[0].style.transform=PL[1].style.transform=`translateX(${px.toFixed(1)}px)`}}
+  LOOK.y+=(LOOK.t-LOOK.y)*Math.min(1,(LOOK.drag?.35:.08));{const f=Math.max(0,1-Math.abs(LOOK.y)*3).toFixed(2);if(f!==LOOK.pf){LOOK.pf=f;PL.forEach(e=>{e.style.visibility=f>0?'':'hidden';e.style.opacity=f>0?f*(innerWidth<=520?.92:1):0})}}
   if(Math.abs(LOOK.y)>.55&&S.spd>5){LOOK.away=(LOOK.away||0)+1/60;if(LOOK.away>1.6&&!LOOK.warned){LOOK.warned=1;sayC('👀 Eyes on the road!','warn')}}else{LOOK.away=0;if(Math.abs(LOOK.y)<.2)LOOK.warned=0}cam.rotation.set(-.04,-S.steer*(.06+S.screech*.05)+LOOK.y,-S.steer*.03);
   const f=baseFov+S.spd*.25;if(Math.abs(cam.fov-f)>.2){cam.fov=f;cam.updateProjectionMatrix()}
   hood.position.x=body.position.x=S.x;hood.visible=!(S.inv>0&&S.inv<5&&Math.floor(S.t*12)%2);
@@ -1092,8 +1096,12 @@ const RULES={
   rear:{name:'Rear-end collision',what:'Keep a 2–3 second gap and watch for brake lights. Jeepneys and buses stop suddenly to load passengers.',law:'Defensive-driving rule: keep a safe following distance.'},
   side:{name:'Sideswipe',what:'Before changing lanes: signal, check your mirrors and blind spot, then move.',law:'RA 4136 requires a proper signal before changing direction.'},
   works:{name:'Crashing into road works',what:'Slow down at road work signs and merge early into an open lane.',law:'Follow the temporary signs and barriers at work zones.'},
+  animal:{name:'Hitting an animal',what:'Stray dogs and cats dart out without warning. Watch the road edges, slow down and be ready to brake, never swerve hard.',law:'Defensive-driving rule: scan the sides of the road, not just the car ahead.'},
+  ped:{name:'Hitting a pedestrian',what:'People cross EDSA outside crosswalks. When you see someone at the edge, slow down and let them cross.',law:'RA 4136 requires drivers to yield to pedestrians, and reckless driving that injures a person is a crime.'},
+  counter:{name:'Head-on with a counterflow rider',what:'Wrong-way riders often use the lane beside the barrier. When warned, move right and slow down.',law:'Counterflowing is a traffic violation under MMDA rules and RA 4136. You can\'t control them, only your own space.'},
+  debris:{name:'Hitting road debris',what:'After heavy rain, watch for fallen branches and debris. Slow down early and change lanes with a signal.',law:'Defensive-driving rule: adjust your speed to road and weather conditions.'},
   lane:{name:'Losing control',what:'Steer smoothly, keep your speed down and stay within your lane.',law:'RA 4136 penalizes reckless driving.'}};
-const CRASH_RULE={car:'rear',bus:'rear',jeep:'rear',moto:'side',works:'works',barrier:'lane',curb:'lane',stalled:'stalled',amb:'side'};
+const CRASH_RULE={dog:'animal',ped:'ped',trike:'rear',wrong:'counter',branch:'debris',car:'rear',bus:'rear',jeep:'rear',moto:'side',works:'works',barrier:'lane',curb:'lane',stalled:'stalled',amb:'side'};
 const MISSIONS=[
   {id:'belt',title:'Buckle up, keep to 60',brief:'Fasten your seatbelt first, then drive 600 m without going over 60 km/h.',rule:'belt'},
   {id:'signal',title:'Signal every lane change',brief:'Change lanes 3 times. Tap the signal for the direction you are going before you steer.',rule:'signal'},
@@ -1190,7 +1198,7 @@ function fullLoop(){const clean=!S.viol.length,b=clean?10000:5000;S.pts+=b;
   sayC(`👑 Buong EDSA, isang ikot! EDSA Legend +${b.toLocaleString('en-PH')}`,'good');
   [0,.12,.24,.36,.6].forEach((dl,i)=>tone({type:'square',f0:[523,659,784,1046,1318][i],dur:i===4?.7:.12,gain:.07,delay:dl}));
   const h=$('hLap');h.textContent='👑 Legend';h.hidden=false}
-const GOOD={amb:150,enf:100,stalled:100,phone:100};
+const GOOD={amb:150,enf:100,stalled:100,phone:100,dog:80,ped:100,wrong:80};
 function good(t,k){S.pts+=GOOD[k]||40;sayC(t,'good');sDing();if(k)S.evDone.add(k)}
 function ruleCard(el,title,r,extra){el.innerHTML='';const b=document.createElement('b');b.textContent=title;const w=document.createElement('span');w.textContent=r.what;const l=document.createElement('small');l.textContent=r.law+(r.fine?` Fine: ₱${r.fine.toLocaleString('en-PH')}.`:'');el.append(b,w,l);if(extra){const x=document.createElement('small');x.textContent=extra;el.append(x)}}
 
@@ -1240,6 +1248,25 @@ function enfModel(){const p=new T.Group();for(let x=-6.4;x<=6.5;x+=1.1)mk(BOX,0x
 function spawnAmb(){const lane=laneOf(S.x),v=Math.max(S.spd+8,16),o={t:'amb',ai:1,ot:1,w:1.95,l:5.2,m:ambModel(),v,cruise:v,lane,x:LX[lane],blockT:0};add(o,45);o.snd=siren();o.cleanup=()=>{o.snd&&o.snd.stop()};sayC('Ambulance behind you! Give way.','warn')}
 function spawnStalled(){const lane=Math.floor(Math.random()*4),b=stalledModel();add({t:'stalled',w:b.w,l:b.l,m:b.m,v:0,lane,x:LX[lane]},-190)}
 function spawnEnf(){if(S.enf)return;const o=add({t:'enf',nocol:1,w:0,l:8,v:0,m:enfModel(),lane:-1,x:0,stop:true,waitT:0},-200);S.enf=o;o.cleanup=()=>{if(S.enf===o)S.enf=null}}
+// --- obstacle pack: aso, jaywalker, tricycle, counterflow rider, fallen branch ---
+function dogModel(){const p=new T.Group(),c=pick([0xb88a4a,0x3a2a1e,0xd9c4a0,0x8a5a2b]),fur={roughness:.95};
+  mk(SPH,c,.34,.32,.78,0,.5,0,p,fur);const hd=new T.Group();hd.position.set(0,.68,-.42);p.add(hd);mk(SPH,c,.26,.24,.28,0,0,0,hd,fur);mk(SPH,c,.13,.11,.2,0,-.04,-.17,hd,fur);mk(SPH,0x111111,.05,.04,.04,0,-.02,-.27,hd);
+  for(const s of[-1,1]){const e=mk(CONE,c,.08,.14,.05,s*.09,.15,.02,hd,fur);e.rotation.z=s*-.3}
+  const legs=[];for(const [x,z] of[[-.1,-.26],[.1,-.26],[-.1,.26],[.1,.26]]){const g=new T.Group();g.position.set(x,.42,z);p.add(g);mk(CYL,c,.07,.42,.07,0,-.21,0,g,fur);legs.push(g)}
+  const tl=new T.Group();tl.position.set(0,.6,.38);p.add(tl);const t=mk(CYL,c,.05,.32,.05,0,.14,.06,tl,fur);t.rotation.x=.6;
+  p.userData.legs=legs;p.userData.tail=tl;return p}
+function crosser(k){const dog=k==='dog',fromR=dog?Math.random()<.6:Math.random()<.35,x=fromR?6.6:-6.6;let m,h=null;
+  if(dog){m=dogModel()}else{const q=person(pick([0xd62839,0xf2f2f2,0x2a9d4b,0xfcd116,0x1f6fd1,0x7b2cbf]));m=q.g;h=q.h}
+  m.rotation.y=fromR?Math.PI/2:-Math.PI/2;if(dog)m.rotation.y+=Math.PI;
+  return{t:k,w:dog?.5:.55,l:dog?.9:.5,v:0,m,h,lane:-1,x,dir:fromR?-1:1,cv:dog?rnd(3.2,4.2):rnd(1.3,1.7),cross:0}}
+function trike(){const p=new T.Group(),c=pick([0x1f6fd1,0xd62839,0x2a9d4b,0xfcd116,0x7b2cbf]),bl=brakeMat();const mo=inst(motoG(),{paint:paintM(0x111111),shirt:paintM(pick([0xf2f2f2,0x222222]),'matte'),helmet:paintM(0x111111),tail:bl});mo.position.x=-.45;p.add(mo);
+  const P=paintM(c,'matte');mk(BOX,P,1.0,1.05,1.7,.38,1.0,.05,p);mk(BOX,paintM(0xf2f2f2,'matte'),1.18,.08,2.1,.1,1.62,.05,p);mk(BOX,VM.glass,1.02,.4,.02,.38,1.2,-.81,p);mk(BOX,VM.open,.02,.55,1.1,.89,1.1,.05,p);
+  for(const s of[-1,1])mk(BOX,VM.chrome,.04,.5,.04,.1+s*.55,1.38,.98,p);const w=new T.Mesh(TOR,VM.rubber);w.scale.set(.32,.32,.25);w.rotation.y=Math.PI/2;w.position.set(.85,.32,.2);p.add(w);
+  mk(BOX,bl,.18,.1,.03,.8,.7,.92,p);p.userData.bl=bl;const v=rnd(5.5,7.5);return{t:'trike',ai:1,w:1.9,l:2.3,m:p,v,cruise:v,lane:3,x:LX[3]+.2}}
+function wrongRider(){const b=motoModel();b.m.rotation.y=Math.PI;return{t:'wrong',w:.8,l:1.9,m:b.m,v:-rnd(8,11),lane:-1,x:-5.75}}
+function branchModel(){const p=new T.Group(),br=0x4a3320;const t=mk(CYL,br,.28,3.6,.28,0,.22,0,p,{roughness:1});t.rotation.z=Math.PI/2;t.rotation.y=.25;
+  for(const [x,z,r] of[[-1.2,.3,.4],[.6,-.35,-.5],[1.3,.25,.6]]){const b=mk(CYL,br,.1,1.2,.1,x,.45,z,p,{roughness:1});b.rotation.z=r;b.rotation.x=.4}
+  for(const [x,y,z,s] of[[1.6,.55,.1,.9],[1.1,.4,-.6,.7],[-1.5,.45,.5,.75],[.2,.5,.45,.6],[-.6,.35,-.5,.55]])mk(SPH,pick([0x2f6b2a,0x3d7d33,0x285c24]),s*1.2,s*.8,s,x,y,z,p,{roughness:.95});return p}
 function fire(e){if(e==='amb')spawnAmb();else if(e==='stalled')spawnStalled();else if(e==='enf')spawnEnf();else if(e==='phone')phoneEvent()}
 
 // --- per-frame rule checks ---
@@ -1264,6 +1291,17 @@ function eduTick(dt){
       const on=Math.floor(S.t*6)%2;o.m.userData.lr.emissiveIntensity=on?3:.2;o.m.userData.lb.emissiveIntensity=on?.2:3;
       if(o.snd&&A){const d=Math.hypot(o.x-S.x,o.z),v=clamp(1-d/130,0,1),t=A.ctx.currentTime;o.snd.g.gain.setTargetAtTime(v*v*.2,t,.1);if(o.snd.p)o.snd.p.pan.setTargetAtTime(clamp((o.x-S.x)/8,-1,1),t,.1)}}
     if(o.t==='stalled'){o.m.userData.hz.emissiveIntensity=Math.floor(S.t*2.5)%2?3:.15;if(o.pz<0&&o.z>=0&&!o.okd){o.okd=1;if(laneOf(S.x)!==o.lane)good('Passed the stalled car safely','stalled')}}
+    if(o.t==='dog'||o.t==='ped'){const go=o.cross===1||(o.cross===0&&o.z>-200&&-o.z/Math.max(S.spd,4)<(o.t==='dog'?2.6:4.2));
+      if(go&&o.cross===0){o.cross=1;if(o.t==='dog'&&A)tone({type:'square',f0:520,f1:380,dur:.12,gain:.05,lp:1500});sayC(o.t==='dog'?'🐕 Aso sa kalsada!':'🚶 May tumatawid!','warn')}
+      if(o.cross===1){o.x+=o.dir*o.cv*(o.spook?1.8:1)*dt;if(Math.abs(o.x)>7.2){o.cross=2;o.m.visible=false;o.nocol=1}}
+      const ph=S.t*(o.t==='dog'?14:7)+o.cv*9,mv=o.cross===1;
+      if(o.t==='dog'){const L=o.m.userData.legs;L.forEach((g,i)=>g.rotation.x=mv?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.6:0);o.m.userData.tail.rotation.z=Math.sin(S.t*12)*.5}
+      else walkPose(o.h,mv?ph:0);
+      if(o.pz<0&&o.z>=0&&!o.okd&&!o.hitd&&o.cross===1){o.okd=1;good(o.t==='dog'?'Nakaiwas ka sa aso':'You let the pedestrian cross',o.t)}}
+    if(o.t==='wrong'){o.m.rotation.z=Math.sin(S.t*3)*.06;if(!o.warn&&o.z>-130){o.warn=1;sayC('⚠️ Counterflow rider sa kaliwa!','warn');if(A)honk(.08,-.8,.3,true,true)}
+      if(o.pz<0&&o.z>=0&&!o.hitd&&!o.okd){o.okd=1;if(laneOf(S.x)!==0)good('Iniwasan mo ang counterflow','wrong')}}
+    if(o.t==='trike'&&!o.said&&o.z>-90){o.said=1;sayC('Tricycle sa EDSA?! Ingat.','warn')}
+    if(o.t==='branch'&&!o.said&&o.z>-110){o.said=1;sayC('🌳 Natumbang sanga sa unahan!','warn')}
     if(o.t==='enf'){const ud=o.m.userData;
       if(!o.wh&&o.z>-110){o.wh=1;whistle();if(gmode==='school')sayC('Enforcer ahead: STOP','warn')}
       if(o.stop){ud.arm.rotation.z=Math.PI*.95;
@@ -1382,7 +1420,7 @@ async function endCard(gg,c){const img=new Image();img.src='data:image/svg+xml;c
   gg.fillStyle='#fcd116';gg.font='15px Bungee,Impact,sans-serif';gg.fillText('kamotesimulator.com',160,292)}
 
 const rankOf=p=>p>=2500?'Certified Kamote':p>=1500?'EDSA Survivor':p>=800?'Busway Bandit':p>=300?'Jeepney Regular':'Student Driver';
-const WHY={stalled:'You crashed into a stalled car.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
+const WHY={dog:'You hit a stray dog (it ran off, okay lang siya).',ped:'You bumped a jaywalker.',trike:'You rear-ended a tricycle on EDSA.',wrong:'A counterflow rider got you head-on.',branch:'You hit a fallen branch.',stalled:'You crashed into a stalled car.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
 let shareText='';
 function scoreCard(p,km,rank){const c=document.createElement('canvas');c.width=c.height=720;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,720);gr.addColorStop(0,'#0d3a9e');gr.addColorStop(1,'#061a4a');g.fillStyle=gr;g.fillRect(0,0,720,720);
