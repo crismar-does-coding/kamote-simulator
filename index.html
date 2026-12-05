@@ -500,7 +500,9 @@ procGroups.push(...strip(15,22,40,building,()=>({s:1})),...strip(15,22,30,buildi
 // MRT piers and street lamps
 const NLAMP=[],LAMPM=new T.MeshStandardMaterial({color:0x2b2e33,emissive:0xffcf8a,emissiveIntensity:0,roughness:.5});NITE.push([LAMPM,3]);
 const GLOWT=cvs(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,220,160,1)');r.addColorStop(.25,'rgba(255,190,110,.5)');r.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
-const GLOWM=new T.SpriteMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}),POOLM=new T.MeshBasicMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}),POOLG=new T.PlaneGeometry(16,20).rotateX(-Math.PI/2),TAILM=new T.SpriteMaterial({map:GLOWT,color:0xff2a1a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+const GLOWM=new T.SpriteMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}),POOLM=new T.MeshBasicMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}),POOLG=new T.PlaneGeometry(16,20).rotateX(-Math.PI/2),LAMPT=cvs(64,32,g=>{const r=g.createRadialGradient(32,16,0,32,16,30);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.85)');r.addColorStop(.4,'rgba(255,255,255,.18)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,32)}),
+  TAILT=cvs(64,32,g=>{const r=g.createRadialGradient(32,16,0,32,16,30);r.addColorStop(0,'rgba(255,70,50,1)');r.addColorStop(.22,'rgba(235,20,10,.9)');r.addColorStop(.5,'rgba(200,0,0,.28)');r.addColorStop(1,'rgba(160,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,32)}),
+  TAILM=new T.SpriteMaterial({map:TAILT,transparent:true,depthWrite:false,opacity:.95}),HEADM=new T.SpriteMaterial({map:LAMPT,color:0xfff2d8,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
 const piers=strip(12,30,40,(g,first)=>{if(!first)return;mk(BOX,CONC,2.2,9.4,2.2,-13,4.7,0,g);mk(BOX,CONC,8.6,1.2,2.6,-13,8.8,0,g)});
 strip(12,30,25,(g,first)=>{if(!first)return;for(const [x,s] of[[10.6,1],[-30.6,-1]]){mk(CYL,0x8a8f96,.25,10,.25,x,5,0,g,CHROME);mk(BOX,0x8a8f96,3,.15,.15,x-s*1.5,9.9,0,g,CHROME);mk(BOX,LAMPM,.9,.25,.45,x-s*3,9.8,0,g);const sp=new T.Sprite(GLOWM);sp.scale.set(5,5,1);sp.position.set(x-s*3,9.6,0);g.add(sp);const pl=new T.Mesh(POOLG,POOLM);pl.position.set(x-s*3.6,.03,0);g.add(pl);NLAMP.push(sp,pl)}});
 // MRT stations
@@ -649,9 +651,9 @@ const AOT=cvs(64,64,(g)=>{const r=g.createRadialGradient(32,32,4,32,32,32);r.add
 function blob(p,w,l,x=0,z=0){const b=new T.Mesh(AOG,AOM);b.scale.set(w*1.25,1,l*1.12);b.position.set(x,.02,z);b.renderOrder=-1;p.add(b);return b}
 function inst(G,mats){const p=new T.Group();for(const k in G){const m=new T.Mesh(G[k],mats[k]||VM[k]||VM.trim);m.castShadow=k==='paint'||k==='rubber';m.receiveShadow=false;p.add(m)}
   const bb=(G.paint||G.rubber).boundingBox||((G.paint||G.rubber).computeBoundingBox(),(G.paint||G.rubber).boundingBox);blob(p,bb.max.x-bb.min.x,bb.max.z-bb.min.z,(bb.max.x+bb.min.x)/2,(bb.max.z+bb.min.z)/2);
-  if(NIGHT&&typeof GLOWM!=='undefined'){const w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y,one=w<1.2,xs=one?[0]:[-(w/2-.28),w/2-.28];
-    for(const x of xs){const t=new T.Sprite(TAILM);t.scale.set(one?.9:1.3,one?.9:1.1,1);t.position.set(x,bb.min.y+h*(one?.55:.38),bb.max.z+.12);p.add(t);
-      const f=new T.Sprite(GLOWM);f.scale.set(one?1.8:2.4,one?1.8:2.4,1);f.position.set(x,bb.min.y+h*(one?.62:.34),bb.min.z-.15);p.add(f)}}
+  if(NIGHT&&typeof GLOWM!=='undefined'){const lamp=(geo,mat,sc,dz)=>{if(!geo)return;geo.boundingBox||geo.computeBoundingBox();const b=geo.boundingBox,w=b.max.x-b.min.x,y=(b.min.y+b.max.y)/2,z=dz>0?b.max.z+dz:b.min.z+dz,xs=w<.5?[(b.min.x+b.max.x)/2]:[b.min.x+Math.min(.12,w/4),b.max.x-Math.min(.12,w/4)];
+      for(const x of xs){const sp=new T.Sprite(mat);sp.scale.set(sc[0],sc[1],1);sp.position.set(x,y,z);p.add(sp)}};
+    lamp(G.tail,TAILM,[.62,.34],.05);lamp(G.head,HEADM,[1.1,.7],-.08)}
   return p}
 const PLATES=[];function plateTex(){if(PLATES.length<10)PLATES.push(cvs(128,40,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#1f5fbf';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);g.fillStyle='#111';g.font='bold 22px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(plate(),w/2,23)}));return pick(PLATES)}
 function plateOn(p,x,y,z,w=.5,h=.16){const m=new T.Mesh(PLANE,MT({map:plateTex(),roughness:.4}));m.scale.set(w,h,1);m.position.set(x,y,z);p.add(m)}
