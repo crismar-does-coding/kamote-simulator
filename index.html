@@ -425,7 +425,7 @@ Object.assign(sun.shadow.camera,{left:-60,right:60,top:75,bottom:-75,near:5,far:
 
 // ================= shared parts =================
 let NIGHT=false;
-const HL=new T.SpotLight(0xfff4e0,0,85,.55,.65,1.2);HL.position.set(0,-.4,-.5);HL.target.position.set(0,-1.6,-14);cam.add(HL,HL.target);scene.add(cam);
+const HL=new T.SpotLight(0xfff4e0,0,85,.55,.65,1.2);HL.position.set(0,-.4,-.5);HL.target.position.set(0,-1.6,-14);cam.add(HL,HL.target);scene.add(cam);HL.visible=false;
 const BOX=new T.BoxGeometry(1,1,1),CYL=new T.CylinderGeometry(.5,.5,1,16),SPH=new T.SphereGeometry(.5,14,10),CONE=new T.ConeGeometry(.5,1,14),PLANE=new T.PlaneGeometry(1,1);
 const mats={},allMats=[];
 function M(c,o={}){const k=c+JSON.stringify(o);if(!mats[k]){mats[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0,side:T.DoubleSide},o));allMats.push(mats[k])}return mats[k]}
@@ -493,6 +493,7 @@ function facadeEM(k){const rm=facadeRM(k).image,c=document.createElement('canvas
   for(let i=0;i<a.length;i+=4){const px=(i/4)%c.width,py=Math.floor(i/4/c.width),cell=(px>>5)+'_'+(py>>5);if(on[cell]==null)on[cell]=Math.random()<.42?pick([[255,214,150],[255,236,196],[210,230,255],[255,200,120]]):0;const L=src[i+1]<100&&on[cell];a[i]=L?L[0]:0;a[i+1]=L?L[1]:0;a[i+2]=L?L[2]:0;a[i+3]=255}
   g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 const NITE=[];const FM={};const fmat=k=>FM[k]||(FM[k]=(()=>{const rm=facadeRM(k),m=MT({map:facade(k),roughness:1,metalness:1,roughnessMap:rm,metalnessMap:rm,envMapIntensity:1.25,emissive:0xffffff,emissiveMap:facadeEM(k),emissiveIntensity:NIGHT?1.1:0});NITE.push([m,1.1]);return m})());
+['old','pink','condo','mint','glass','office'].forEach(fmat);
 function bgeo(w,h,d){const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv,dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*dims[f][0]/12,uv.getY(j)*dims[f][1]/12)}return g}
 const SHOPS=[['BOTIKA NI JUAN','#2a9d4b','#fff'],['LUGAW EXPRESS','#fcd116','#c8202f'],['SANGLAAN · PAWNSHOP','#c8202f','#fff'],['PANADERIA · Pandesal','#8a5a2b','#fff'],['MONEY CHANGER','#0d3a9e','#fcd116'],['24/7 MART','#ef6f1a','#fff'],['KARINDERYA NI ALING NENA','#1f6fd1','#fff'],['CELLPHONE REPAIR','#111','#3fe07f'],['HARDWARE & PAINTS','#7b2cbf','#fff'],['SILOG HOUSE','#e4002b','#fcd116'],['DENTAL CLINIC','#ffffff','#1f6fd1'],['MILK TEA','#f2e3c6','#6b3a2a']];
 const ADS=[['LECHON NI ALING NENA','Crispy since 1987','#c8202f','#fcd116'],['HALO-HALO ₱50','Pampalamig sa init!','#7b2cbf','#fff'],['DRIVE SAFE','Huwag maging kamote','#0d3a9e','#fcd116'],['BUKO PIE','Pasalubong stop','#2a9d4b','#fff'],['CONDO NEAR MRT','₱12k/month · Move-in ready','#111','#fcd116'],['MEGA SALE','Up to 70% off this weekend','#e4002b','#fff'],['KAMOTESIMULATOR','Can you survive EDSA?','#fcd116','#0d3a9e'],['SIOPAO KING','Steamed fresh, 24 hours','#f2f2f2','#c8202f']];
@@ -853,7 +854,7 @@ let GW=1,GH=1;
 function fit(){GW=game.clientWidth;GH=game.clientHeight;renderer.setSize(GW,GH,false);cam.aspect=GW/GH;baseFov=GW<GH?76:60;cam.fov=baseFov;cam.setViewOffset(GW,GH,0,GH*.14,GW,GH);cam.updateProjectionMatrix();
   {const st=$('strap'),dh=document.querySelector('.dash').offsetHeight,x1=-14,y1=GH*.34,x2=GW*.6,y2=GH-dh+6;Object.assign(st.style,{left:x1+'px',top:y1+'px',width:Math.hypot(x2-x1,y2-y1)+'px',transform:`rotate(${Math.atan2(y2-y1,x2-x1)}rad)`})}
   const g=game.getBoundingClientRect();for(const m of mirrors){const r=m.el.getBoundingClientRect(),b=5;m.r={x:r.left-g.left+b,y:g.bottom-r.bottom+b,w:r.width-2*b,h:r.height-2*b}}}
-function setQ(h){high=h;renderer.setPixelRatio(h?Math.min(2,window.devicePixelRatio||1):Math.min(1,window.devicePixelRatio||1));renderer.shadowMap.enabled=h;sun.castShadow=h;allMats.forEach(m=>m.needsUpdate=true);
+function setQ(h){high=h;renderer.setPixelRatio(h?Math.min(2,window.devicePixelRatio||1):Math.min(1.5,window.devicePixelRatio||1));renderer.shadowMap.enabled=h;sun.castShadow=h;allMats.forEach(m=>m.needsUpdate=true);
   for(const m of mirrors){m.cam.far=h?130:70;m.cam.updateProjectionMatrix()}
   document.querySelectorAll('.gfx').forEach(b=>b.textContent='Graphics: '+(h?'High':'Low'));try{localStorage.setItem('kamoteGfx',h?'high':'low')}catch(e){}fit()}
 const ro=new ResizeObserver(fit);ro.observe(game);
@@ -1134,7 +1135,7 @@ function hud(){const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.revLock&&!S.en
 const BRK_HTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11 8.5h2v4.5h-2zM11 14.3h2v2h-2z"/><path d="M4.6 6.5a9 9 0 0 0 0 11M19.4 6.5a9 9 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Brake</span>',REV_HTML='<svg viewBox="0 0 24 24"><path d="M10 6L4 12l6 6v-4h9v-4h-9z"/></svg><span>Reverse</span><small>hold</small>';
 const KLIFE='<svg viewBox="0 0 24 24"><path d="M10 3.2c.8-1.4 1.4-2 2.2-1.7-.5.6-.8 1.1-.8 1.8.8-1 1.8-1.3 2.6-.9-1.1.4-1.7 1.1-1.8 1.8z" fill="#3fae4f"/><path d="M5.8 7.4C8.2 4.4 14.4 4.2 17 7.1c2.4 2.7 2.4 6.9.5 9.3-2.4 2.9-8.3 3.5-11.5 1.1C3 15.4 3.4 10.3 5.8 7.4z" fill="#b0568a"/><path d="M7.6 8.2c1.9-1.9 5.9-2.4 8.5-.8" stroke="#d48ab0" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
 const PQ={t0:0,n:0,done:false};
-function perfTick(ts){if(PQ.done)return;if(!running||paused||!S||S.t<1.2){PQ.t0=0;return}if(!PQ.t0){PQ.t0=ts;PQ.n=0;return}PQ.n++;const el=ts-PQ.t0;if(el>=2500){PQ.done=true;const fps=PQ.n*1000/el;if(fps<40&&high)setQ(false)}}
+function perfTick(ts){if(PQ.done)return;if(!running||paused||!S||S.t<5){PQ.t0=0;return}if(!PQ.t0){PQ.t0=ts;PQ.n=0;return}PQ.n++;const el=ts-PQ.t0;if(el>=4000){PQ.done=true;const fps=PQ.n*1000/el;if(fps<30&&high)setQ(false)}}
 function loop(ts){perfTick(ts);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running&&!paused){update(dt);hud()}audioTick();weatherTick(dt);beltTick(dt);render();if(running&&!paused&&S.t-S.lastCap>=.1)capture();requestAnimationFrame(loop)}
 
 // ================= weather =================
@@ -1155,7 +1156,7 @@ const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc2ccd6,tr
 function flood(){const p=new T.Group();mk(CYL,M(0x56636a,{transparent:true,opacity:.85,roughness:.02,metalness:.55}),7,.05,6,0,.04,0,p).castShadow=false;mk(CYL,M(0x6a5f4a,{transparent:true,opacity:.35}),7.6,.03,6.6,0,.02,0,p).castShadow=false;return p}
 function sSplash(){nb({type:'lowpass',f0:2200,f1:300,dur:1,gain:.5,q:.4})}
 const WXN={sunny:{fog:0x10151f,near:30,far:200,sun:.2,hemi:.24,exp:1.1,rough:.55,road:0xd0d4da},rainy:{fog:0x0e121a,near:16,far:140,sun:.06,hemi:.12,exp:1.05,rough:.18,road:0xa6acb4}};
-function setNight(n){NIGHT=n;scene.environment=n?SKYD.nenv:SKYD.env;for(const [m,v] of NITE)m.emissiveIntensity=n?v:0;for(const o of NLAMP)o.visible=n;HL.intensity=n?4.2:0;
+function setNight(n){NIGHT=n;scene.environment=n?SKYD.nenv:SKYD.env;for(const [m,v] of NITE)m.emissiveIntensity=n?v:0;for(const o of NLAMP)o.visible=n;HL.intensity=n?4.2:0;HL.visible=n;
   sun.color.set(n?0x9fb4ff:0xfff0d6);VM.head.emissiveIntensity=n?3.2:.55;if(sunSpr)sunSpr.visible=!n;blendWeather(W.k)}
 const isNightClock=()=>{const h=new Date().getHours();return h>=18||h<6};
 const W={k:0,target:0,next:1e9},_fc=new T.Color(),_fr=new T.Color(),_rc=new T.Color();
