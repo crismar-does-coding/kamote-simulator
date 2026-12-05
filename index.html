@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .ctl button{width:clamp(62px,17vw,84px);height:clamp(62px,17vw,84px);border:0;border-radius:18px;background:#ffffff1f;color:#fff;font:800 15px Rubik,sans-serif;box-shadow:0 5px 0 #000a,inset 0 1px 0 #fff3;touch-action:none;cursor:pointer;display:grid;place-items:center}
 .ctl button svg{width:36px;height:36px;fill:currentColor}
 .ctl .gas{background:#1c8a3cdd;height:clamp(84px,22vw,110px)}
-.ctl .brk{background:#ce1126dd}
+.ctl .brk{background:#ce1126dd;display:grid;place-content:center;line-height:1.1}.ctl .brk small{font-size:11px;opacity:.85;font-weight:600}
 .ctl button.on{transform:translateY(4px);box-shadow:0 1px 0 #000a;filter:brightness(1.3)}
 #horn{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:clamp(66px,16vw,90px);height:clamp(66px,16vw,90px);border-radius:50%;border:4px solid #3a3d44;background:radial-gradient(circle at 40% 35%,#ffe36b,#e0b400);color:#111;font:400 13px Bungee,sans-serif;box-shadow:0 5px 0 #000a;touch-action:none;cursor:pointer}
 #horn.on{transform:translateX(-50%) translateY(4px)}
@@ -141,7 +141,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .mis b{display:block;color:var(--y);font:400 13px Bungee,sans-serif}
 .toast.bad{color:#ff5a5a}.toast.good{color:#6dff95}.toast.warn{color:#ffb020}
 </style>
-  <div class="kb">↑ Gas · ↓ Brake · ← → Steer · Q / E Signal · Space Horn · hold B Seatbelt · P Pause · M Sound</div>
+  <div class="kb">↑ Gas · ↓ Brake / Reverse · ← → Steer · Q / E Signal · Space Horn · hold B Seatbelt · P Pause · M Sound</div>
   <div id="strap"></div>
   <div class="dash"></div>
   <div class="cluster"><svg viewBox="0 0 220 86">
@@ -167,7 +167,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
   <div class="sig"><button id="sigL" aria-label="Left turn signal"><svg viewBox="0 0 24 24"><path d="M10 5L3 12l7 7v-4h11V9H10z"/></svg>Signal</button><button id="sigR" aria-label="Right turn signal">Signal<svg viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4H3V9h11z"/></svg></button></div>
   <button id="belt" hidden aria-label="Hold to fasten seatbelt"><span class="bring"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.4"/><path d="M7 22v-8.5C7 10 9 8.5 12 8.5s5 1.5 5 5V22h-2.4v-6.5L9.4 22z"/><path d="M8 9.5l9 9" stroke="#ce1126" stroke-width="2.2"/></svg></span><span id="beltTxt">Hold to buckle up</span></button>
   <div class="ctl r">
-    <button data-k="B" class="brk">Brake</button>
+    <button data-k="B" class="brk" id="bBrk">Brake</button>
     <button data-k="G" class="gas">Gas</button>
   </div>
 
@@ -835,7 +835,7 @@ function ticks(g,cx,max,step,lab,red){let h='';for(let v=0;v<=max+1e-6;v+=step){
   h+=`<line x1="${cx+Math.cos(a)*r1}" y1="${50+Math.sin(a)*r1}" x2="${cx+Math.cos(a)*31}" y2="${50+Math.sin(a)*31}" stroke="${red&&v>=red?'#ff3b30':'#dfe6f2'}" stroke-width="${maj?1.6:.8}"/>`;
   if(maj)h+=`<text x="${cx+Math.cos(a)*19}" y="${50+Math.sin(a)*19+2.5}" fill="#dfe6f2" font-size="7" font-family="Rubik,sans-serif" text-anchor="middle">${v}</text>`}$(g).innerHTML=h}
 ticks('tS',62,140,10,20);ticks('tT',158,8,.5,1,6.5);
-function hud(){const k=Math.abs(S.spd*3.6);
+function hud(){const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.endT,bb=$('bBrk');if(bb.dataset.rv!==String(rv)){bb.dataset.rv=rv;bb.innerHTML=rv?'Reverse<small>hold</small>':'Brake'}}
   $('nS').setAttribute('transform',`rotate(${ang(Math.min(k,140),140)} 62 50)`);$('nT').setAttribute('transform',`rotate(${ang(S.rpm,8)} 158 50)`);$('dSpd').textContent=Math.round(k);$('dGear').textContent=S.gear||'N';
   $('hDst').textContent=(S.dist/1000).toFixed(2)+' km';$('wBelt').setAttribute('opacity',!S.belt&&Math.floor(S.t*2)%2?1:.15);$('iL').setAttribute('opacity',S.sig===-1&&S.sigOn?1:.12);$('iR').setAttribute('opacity',S.sig===1&&S.sigOn?1:.12);$('hPts').textContent=Math.floor(S.pts);
   $('hLiv').textContent='♥'.repeat(Math.max(0,S.lives))+'♡'.repeat(3-Math.max(0,S.lives))}
@@ -847,7 +847,7 @@ const skyTex=(a,b,c)=>cvs(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,
 const SKY={sunny:scene.background,cloudy:skyTex('#7f8e9c','#b7c0c8','#d6dadc'),rainy:skyTex('#454d56','#79828a','#979fa5')};
 const WXS={sunny:{fog:0xd2d8da,near:70,far:270,sun:1.55,hemi:.45,exp:.9,rough:.9,road:0xffffff,clouds:0},
   cloudy:{fog:0xc4cacf,near:55,far:230,sun:.5,hemi:.8,exp:.95,rough:.85,road:0xf0f0f0,clouds:.85},
-  rainy:{fog:0x8f979e,near:20,far:150,sun:.2,hemi:.72,exp:.85,rough:.25,road:0xb3b8be,clouds:1}};
+  rainy:{fog:0x8f979e,near:20,far:150,sun:.2,hemi:.72,exp:.85,rough:.25,road:0xb3b8be,clouds:0}};
 const cloudTex=cvs(128,64,g=>{for(let i=0;i<16;i++){const x=rnd(20,108),y=rnd(24,44),r=rnd(12,24),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,64)}});
 const cloudMat=new T.SpriteMaterial({map:cloudTex,fog:false,transparent:true,opacity:0,depthWrite:false});
 for(let i=0;i<18;i++){const c=new T.Sprite(cloudMat);c.scale.set(rnd(90,170),rnd(30,55),1);c.position.set(rnd(-280,280),rnd(55,100),rnd(-380,-240));scene.add(c)}
@@ -862,7 +862,7 @@ function applyWeather(w){WX=w;const c=WXS[w];scene.background=SKY[w];scene.fog.c
   road.material.roughness=c.rough;road.material.metalness=w==='rainy'?.18:0;road.material.color.set(c.road);if(sunSpr)sunSpr.visible=w==='sunny';
   cloudMat.opacity=c.clouds;cloudMat.color.set(w==='rainy'?0x858c94:0xe2e6ea);rain.visible=w==='rainy';$('rainFx').hidden=w!=='rainy';
   document.querySelectorAll('[data-wx]').forEach(b=>b.classList.toggle('sel',b.dataset.wx===wxPref))}
-document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{wxPref=b.dataset.wx;try{localStorage.setItem('kamoteWx',wxPref)}catch(e){}applyWeather(wxPref==='random'?pick(['sunny','cloudy','rainy']):wxPref)}));
+document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{wxPref=b.dataset.wx;try{localStorage.setItem('kamoteWx',wxPref)}catch(e){}applyWeather(wxPref==='random'?pick(['sunny','sunny','rainy']):wxPref)}));
 let thT=rnd(12,30);
 function weatherTick(dt){const on=running&&!paused;
   if(rain.visible&&!paused){const fall=24*dt,dz=(S?S.spd:0)*dt;for(let i=0;i<RN;i++){const j=i*6;rainPos[j+1]-=fall;rainPos[j+4]-=fall;rainPos[j+2]+=dz;rainPos[j+5]+=dz;if(rainPos[j+4]<0||rainPos[j+2]>14)resetDrop(i,false)}rainGeo.attributes.position.needsUpdate=true;if(S)rain.position.x=S.x}
@@ -1187,7 +1187,7 @@ $('shBtn').addEventListener('click',async()=>{if(!gifBlob)return;const txt=share
 function start(){audioInit();statPost('start');reset();hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
   $('belt').hidden=false;$('phone').hidden=true;$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
-  applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?pick(['sunny','cloudy']):wxPref==='random'?pick(['sunny','cloudy','rainy']):wxPref);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
+  applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?pick(['sunny','sunny','rainy']):wxPref);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
   say(gmode==='school'?'Seatbelt first!':'Welcome to EDSA!');hud();musicStart()}
 function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false}
