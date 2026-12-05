@@ -392,11 +392,17 @@ Object.assign(sun.shadow.camera,{left:-60,right:60,top:75,bottom:-75,near:5,far:
     else{const t=Math.min(1,-el*6);r=L(205,96,t);gg=L(210,94,t);b=L(208,88,t)}
     a[i]=r;a[i+1]=gg;a[i+2]=b;a[i+3]=255}}g.putImageData(im,0,0);
   for(let k=0;k<70;k++){const x=rnd(0,w),y=rnd(h*.33,h*.47),rw=rnd(30,110),rh=rw*rnd(.25,.45);for(let q=0;q<7;q++){const cx=x+rnd(-rw,rw)*.6,cy=y+rnd(-rh,rh)*.4,rr=rnd(rh*.6,rh*1.3),gr=g.createRadialGradient(cx,cy,0,cx,cy,rr);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(cx-rr,cy-rr,rr*2,rr*2)}}});
- eq.mapping=T.EquirectangularReflectionMapping;scene.background=eq;const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(eq).texture;pm.dispose()}
+ eq.mapping=T.EquirectangularReflectionMapping;scene.background=eq;const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(eq).texture;
+ const nq=cvs(1024,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#03050c');gr.addColorStop(.38,'#0b1224');gr.addColorStop(.49,'#2a2a3a');gr.addColorStop(.5,'#3a3030');gr.addColorStop(.52,'#121318');gr.addColorStop(1,'#0a0a0c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+   for(let i=0;i<500;i++){const y=rnd(0,h*.44),a=Math.min(1,(h*.46-y)/(h*.2));g.fillStyle=`rgba(255,255,255,${(rnd(.2,.9)*a).toFixed(2)})`;g.fillRect(rnd(0,w),y,rnd(.6,1.6),rnd(.6,1.6))}
+   const mx=w*.42,my=h*.2,mg=g.createRadialGradient(mx,my,0,mx,my,60);mg.addColorStop(0,'rgba(200,215,255,.35)');mg.addColorStop(1,'rgba(200,215,255,0)');g.fillStyle=mg;g.fillRect(mx-60,my-60,120,120);g.fillStyle='#eef2ff';g.beginPath();g.arc(mx,my,7,0,6.3);g.fill()});
+ nq.mapping=T.EquirectangularReflectionMapping;window.SKYD={bg:eq,env:scene.environment,nbg:nq,nenv:pm.fromEquirectangular(nq).texture};pm.dispose()}
 {const gt=cvs(128,128,(g)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fffdf0');gr.addColorStop(.12,'#fff6d0');gr.addColorStop(.3,'rgba(255,240,190,.35)');gr.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)});
  const s=new T.Sprite(new T.SpriteMaterial({map:gt,fog:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s.scale.set(100,100,1);s.position.set(-120,190,-300);scene.add(s);sunSpr=s}
 
 // ================= shared parts =================
+let NIGHT=false;
+const HL=new T.SpotLight(0xfff4e0,0,85,.55,.65,1.2);HL.position.set(0,-.4,-.5);HL.target.position.set(0,-1.6,-14);cam.add(HL,HL.target);scene.add(cam);
 const BOX=new T.BoxGeometry(1,1,1),CYL=new T.CylinderGeometry(.5,.5,1,16),SPH=new T.SphereGeometry(.5,14,10),CONE=new T.ConeGeometry(.5,1,14),PLANE=new T.PlaneGeometry(1,1);
 const mats={},allMats=[];
 function M(c,o={}){const k=c+JSON.stringify(o);if(!mats[k]){mats[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0,side:T.DoubleSide},o));allMats.push(mats[k])}return mats[k]}
@@ -459,7 +465,10 @@ function facade(k){if(FAC[k])return FAC[k];const t=cvs(256,256,(g,w,h)=>{
 });t.wrapS=t.wrapT=T.RepeatWrapping;return FAC[k]=t}
 function facadeRM(k){const src=facade(k).image,c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
   for(let i=0;i<a.length;i+=4){const r=a[i],G=a[i+1],b=a[i+2],l=(r*.3+G*.59+b*.11)/255,win=k==='glass'?l<.62:(l<.42&&b>=r-4);a[i]=0;a[i+1]=win?28:235;a[i+2]=win?(k==='glass'?190:150):0;a[i+3]=255}g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
-const FM={};const fmat=k=>FM[k]||(FM[k]=(()=>{const rm=facadeRM(k);return MT({map:facade(k),roughness:1,metalness:1,roughnessMap:rm,metalnessMap:rm,envMapIntensity:1.25})})());
+function facadeEM(k){const rm=facadeRM(k).image,c=document.createElement('canvas');c.width=rm.width;c.height=rm.height;const g=c.getContext('2d'),d=g.createImageData(c.width,c.height),a=d.data,src=rm.getContext('2d').getImageData(0,0,c.width,c.height).data,on={};
+  for(let i=0;i<a.length;i+=4){const px=(i/4)%c.width,py=Math.floor(i/4/c.width),cell=(px>>5)+'_'+(py>>5);if(on[cell]==null)on[cell]=Math.random()<.42?pick([[255,214,150],[255,236,196],[210,230,255],[255,200,120]]):0;const L=src[i+1]<100&&on[cell];a[i]=L?L[0]:0;a[i+1]=L?L[1]:0;a[i+2]=L?L[2]:0;a[i+3]=255}
+  g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+const NITE=[];const FM={};const fmat=k=>FM[k]||(FM[k]=(()=>{const rm=facadeRM(k),m=MT({map:facade(k),roughness:1,metalness:1,roughnessMap:rm,metalnessMap:rm,envMapIntensity:1.25,emissive:0xffffff,emissiveMap:facadeEM(k),emissiveIntensity:NIGHT?1.1:0});NITE.push([m,1.1]);return m})());
 function bgeo(w,h,d){const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv,dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*dims[f][0]/12,uv.getY(j)*dims[f][1]/12)}return g}
 const SHOPS=[['BOTIKA NI JUAN','#2a9d4b','#fff'],['LUGAW EXPRESS','#fcd116','#c8202f'],['SANGLAAN · PAWNSHOP','#c8202f','#fff'],['PANADERIA · Pandesal','#8a5a2b','#fff'],['MONEY CHANGER','#0d3a9e','#fcd116'],['24/7 MART','#ef6f1a','#fff'],['KARINDERYA NI ALING NENA','#1f6fd1','#fff'],['CELLPHONE REPAIR','#111','#3fe07f'],['HARDWARE & PAINTS','#7b2cbf','#fff'],['SILOG HOUSE','#e4002b','#fcd116'],['DENTAL CLINIC','#ffffff','#1f6fd1'],['MILK TEA','#f2e3c6','#6b3a2a']];
 const ADS=[['LECHON NI ALING NENA','Crispy since 1987','#c8202f','#fcd116'],['HALO-HALO ₱50','Pampalamig sa init!','#7b2cbf','#fff'],['DRIVE SAFE','Huwag maging kamote','#0d3a9e','#fcd116'],['BUKO PIE','Pasalubong stop','#2a9d4b','#fff'],['CONDO NEAR MRT','₱12k/month · Move-in ready','#111','#fcd116'],['MEGA SALE','Up to 70% off this weekend','#e4002b','#fff'],['KAMOTESIMULATOR','Can you survive EDSA?','#fcd116','#0d3a9e'],['SIOPAO KING','Steamed fresh, 24 hours','#f2f2f2','#c8202f']];
@@ -489,8 +498,11 @@ function strip(n,sp,z0,build,ud,lim){const arr=[];for(let i=0;i<n;i++){const g=n
 const procGroups=[];
 procGroups.push(...strip(15,22,40,building,()=>({s:1})),...strip(15,22,30,building,()=>({s:-1})));
 // MRT piers and street lamps
+const NLAMP=[],LAMPM=new T.MeshStandardMaterial({color:0x2b2e33,emissive:0xffcf8a,emissiveIntensity:0,roughness:.5});NITE.push([LAMPM,3]);
+const GLOWT=cvs(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,220,160,1)');r.addColorStop(.25,'rgba(255,190,110,.5)');r.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+const GLOWM=new T.SpriteMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}),POOLM=new T.MeshBasicMaterial({map:GLOWT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.5}),POOLG=new T.PlaneGeometry(16,20).rotateX(-Math.PI/2);
 const piers=strip(12,30,40,(g,first)=>{if(!first)return;mk(BOX,CONC,2.2,9.4,2.2,-13,4.7,0,g);mk(BOX,CONC,8.6,1.2,2.6,-13,8.8,0,g)});
-strip(12,30,25,(g,first)=>{if(!first)return;for(const [x,s] of[[10.6,1],[-30.6,-1]]){mk(CYL,0x8a8f96,.25,10,.25,x,5,0,g,CHROME);mk(BOX,0x8a8f96,3,.15,.15,x-s*1.5,9.9,0,g,CHROME);mk(BOX,0x2b2e33,.9,.25,.45,x-s*3,9.8,0,g)}});
+strip(12,30,25,(g,first)=>{if(!first)return;for(const [x,s] of[[10.6,1],[-30.6,-1]]){mk(CYL,0x8a8f96,.25,10,.25,x,5,0,g,CHROME);mk(BOX,0x8a8f96,3,.15,.15,x-s*1.5,9.9,0,g,CHROME);mk(BOX,LAMPM,.9,.25,.45,x-s*3,9.8,0,g);const sp=new T.Sprite(GLOWM);sp.scale.set(5,5,1);sp.position.set(x-s*3,9.6,0);g.add(sp);const pl=new T.Mesh(POOLG,POOLM);pl.position.set(x-s*3.6,.03,0);g.add(pl);NLAMP.push(sp,pl)}});
 // MRT stations
 const ST=['North Avenue','Quezon Avenue','GMA-Kamuning','Araneta Center-Cubao','Santolan-Annapolis','Ortigas','Shaw Boulevard','Boni','Guadalupe','Buendia','Ayala','Magallanes','Taft Avenue'];
 const STREETS=['Timog Ave','Kamuning Rd','Aurora Blvd','Ortigas Ave','Shaw Blvd','Pioneer St','Kalayaan Ave','Buendia Ave','Ayala Ave','Boni Ave','Santolan Rd','Quezon Ave'];
@@ -529,7 +541,7 @@ const SM={},shopMat=k=>SM[k]||(SM[k]=(()=>{const n=+k.slice(4),t=cvs(512,170,(g,
     for(let k=0;k<8;k++){g.fillStyle=k%2?'#f4f4f4':c;g.beginPath();g.moveTo(x0+k*sw/8,52);g.lineTo(x0+(k+1)*sw/8,52);g.lineTo(x0+(k+1)*sw/8-2,70);g.lineTo(x0+k*sw/8-2,70);g.fill()}
     const gr=g.createLinearGradient(0,72,0,h);gr.addColorStop(0,'#6f8396');gr.addColorStop(1,'#26323d');g.fillStyle=gr;g.fillRect(x0+4,74,sw-8,h-78);
     g.fillStyle='#fff5cf55';g.fillRect(x0+10,82,sw*.35,h-96);g.fillStyle='#2a2b2f';for(let m=1;m<4;m++)g.fillRect(x0+4+m*(sw-8)/4-2,74,4,h-78);
-    g.fillStyle='#1a1b1e';g.fillRect(x0+sw*.62,96,sw*.22,h-96)}});t.wrapS=t.wrapT=T.RepeatWrapping;return MT({map:t,roughness:.6})})());
+    g.fillStyle='#1a1b1e';g.fillRect(x0+sw*.62,96,sw*.22,h-96)}});t.wrapS=t.wrapT=T.RepeatWrapping;const m=MT({map:t,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:NIGHT?.55:0});NITE.push([m,.55]);return m})());
 const PROP=M(0x9a9893,{roughness:.9});
 function osmLabel(g,name,f,h,s0){const right=f[0]>0;let edge=right?1e9:-1e9;for(let i=0;i<f.length;i+=2)edge=right?Math.min(edge,f[i]):Math.max(edge,f[i]);
   const ss=[];for(let i=0;i<f.length;i+=2)if(Math.abs(f[i]-edge)<4)ss.push(f[i+1]);const sm=ss.reduce((a,b)=>a+b,0)/ss.length,y=Math.min(h-2,10);if(y<3)return;
@@ -935,7 +947,7 @@ function overtaker(){const mine=laneOf(S.x),opts=[0,1,2,3].filter(l=>Math.abs(l-
   add({t:isMoto?'moto':'car',ai:1,w:b.w,l:b.l,m:b.m,v,cruise:v,lane,x:LX[lane]+(isMoto?rnd(-.5,.5):0),ot:1},40);
   if(isMoto)say(`Kamote rider on your ${LX[lane]<S.x?'left':'right'}!`);if(A&&Math.random()<.5)honk(.06,clamp((LX[lane]-S.x)/6,-1,1),.18,true,true)}
 function decor(dt){
-  S.onc-=dt;if(S.onc<=0){S.onc=rnd(high?.7:1.2,high?1.8:2.6);const t=pick(['car','car','car','car','bus','moto','jeep']),b=vehicle(t);b.m.rotation.y=Math.PI;add({t,m:b.m,x:pick(OL),v:-rnd(10,18),l:b.l},-270,S.dec)}
+  S.onc-=dt;if(S.onc<=0){S.onc=rnd(high?.7:1.2,high?1.8:2.6);const t=pick(['car','car','car','car','bus','moto','jeep']),b=vehicle(t);b.m.rotation.y=Math.PI;if(NIGHT)for(const sx of[-.75,.75]){const g=new T.Sprite(GLOWM);g.scale.set(2.6,2.6,1);g.position.set(sx,1,-b.l/2-.2);b.m.add(g)}add({t,m:b.m,x:pick(OL),v:-rnd(10,18),l:b.l},-270,S.dec)}
   S.bus-=dt;if(S.bus<=0){S.bus=rnd(6,14);const b=busModel(),v=rnd(10,15),z=S.spd>v?-270:45;add({t:'bus',m:b.m,x:BUSX,v,l:12},z,S.dec)}
   S.trainT-=dt;if(S.trainT<=0&&!S.dec.some(o=>o.t==='train')){S.trainT=rnd(14,26);const dir=Math.random()<.5,v=dir?16:-16,z=(S.spd-v)>0?-280:70;add({t:'train',m:trainModel(),x:dir?-11.5:-14.5,y:12.75,v,l:54},z,S.dec)}
   S.trainNear=0;
@@ -1003,7 +1015,7 @@ function update(dt){
       if(lead&&(lead.t==='stalled'||lead.wreck)&&o.tl==null&&o.t!=='amb'){const nl=o.lane>0?o.lane-1:1;if(!S.obs.some(q=>q!==o&&q.lane===nl&&Math.abs(q.z-o.z)<12))o.tl=nl}
       if(S.enf&&S.enf.stop&&o.z>S.enf.z&&o.z-S.enf.z<o.l/2+5)o.v=0;
       for(const q of S.obs)if(q.cross===1&&Math.abs(q.x-o.x)<2.2&&q.z<o.z&&o.z-q.z<o.l/2+7)o.v=0;
-      if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=(o.brk||(lead&&o.v<o.cruise*.7))?3:.25;
+      if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=(o.brk||(lead&&o.v<o.cruise*.7))?3:NIGHT?1.3:.25;
       if(o.tl!=null){o.x+=(LX[o.tl]-o.x)*1.6*dt;if(Math.abs(LX[o.tl]-o.x)<.15){o.lane=o.tl;o.tl=null}}
       if(o.t==='moto'){o.x+=Math.sin(S.t*2+o.cruise)*.7*dt;o.m.rotation.z=Math.sin(S.t*2+o.cruise)*.08;o.lane=laneOf(o.x)}
     }
@@ -1061,7 +1073,7 @@ function loop(ts){perfTick(ts);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
 // ================= weather =================
 let wxPref='random',WX='sunny';
 const skyTex=(a,b,c)=>cvs(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,a);gr.addColorStop(.6,b);gr.addColorStop(1,c);g.fillStyle=gr;g.fillRect(0,0,w,h)});
-const SKY={sunny:scene.background,cloudy:skyTex('#7f8e9c','#b7c0c8','#d6dadc'),rainy:skyTex('#454d56','#79828a','#979fa5')};
+const SKY={rainyN:skyTex('#07090d','#121722','#1a1f28'),sunny:scene.background,cloudy:skyTex('#7f8e9c','#b7c0c8','#d6dadc'),rainy:skyTex('#454d56','#79828a','#979fa5')};
 const WXS={sunny:{fog:0xd2d8da,near:70,far:270,sun:1.55,hemi:.45,exp:.9,rough:.9,road:0xffffff,clouds:0},
   cloudy:{fog:0xc4cacf,near:55,far:230,sun:.5,hemi:.8,exp:.95,rough:.85,road:0xf0f0f0,clouds:.85},
   rainy:{fog:0x8f979e,near:20,far:150,sun:.2,hemi:.72,exp:.85,rough:.25,road:0xb3b8be,clouds:0}};
@@ -1075,17 +1087,21 @@ const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc2ccd6,tr
 {const d=$('drops');for(let i=0;i<46;i++){const e=document.createElement('span'),z=rnd(4,11);e.className='drop';Object.assign(e.style,{left:rnd(4,96)+'%',top:rnd(4,58)+'%',width:z+'px',height:z*1.15+'px',animationDelay:rnd(0,4)+'s',animationDuration:rnd(2.2,4.8)+'s'});d.appendChild(e)}}
 function flood(){const p=new T.Group();mk(CYL,M(0x56636a,{transparent:true,opacity:.85,roughness:.02,metalness:.55}),7,.05,6,0,.04,0,p).castShadow=false;mk(CYL,M(0x6a5f4a,{transparent:true,opacity:.35}),7.6,.03,6.6,0,.02,0,p).castShadow=false;return p}
 function sSplash(){nb({type:'lowpass',f0:2200,f1:300,dur:1,gain:.5,q:.4})}
+const WXN={sunny:{fog:0x10151f,near:30,far:200,sun:.2,hemi:.24,exp:1.1,rough:.55,road:0xd0d4da},rainy:{fog:0x0e121a,near:16,far:140,sun:.06,hemi:.12,exp:1.05,rough:.18,road:0xa6acb4}};
+function setNight(n){NIGHT=n;scene.environment=n?SKYD.nenv:SKYD.env;for(const [m,v] of NITE)m.emissiveIntensity=n?v:0;for(const o of NLAMP)o.visible=n;HL.intensity=n?4.2:0;
+  sun.color.set(n?0x9fb4ff:0xfff0d6);VM.head.emissiveIntensity=n?3.2:.55;if(sunSpr)sunSpr.visible=!n;blendWeather(W.k)}
+const isNightClock=()=>{const h=new Date().getHours();return h>=18||h<6};
 const W={k:0,target:0,next:1e9},_fc=new T.Color(),_fr=new T.Color(),_rc=new T.Color();
-function blendWeather(k){const a=WXS.sunny,b=WXS.rainy,L=(x,y)=>x+(y-x)*k;WX=k>=.5?'rainy':'sunny';
-  scene.background=SKY[WX];scene.fog.color.copy(_fc.set(a.fog).lerp(_fr.set(b.fog),k));scene.fog.near=L(a.near,b.near);scene.fog.far=L(a.far,b.far);sun.intensity=L(a.sun,b.sun);hemi.intensity=L(a.hemi,b.hemi);renderer.toneMappingExposure=L(a.exp,b.exp);
-  road.material.roughness=L(a.rough,b.rough);road.material.metalness=.18*k;road.material.color.copy(_rc.set(a.road).lerp(_fr.set(b.road),k));if(sunSpr)sunSpr.visible=k<.4;
+function blendWeather(k){const X=NIGHT?WXN:WXS,a=X.sunny,b=X.rainy,L=(x,y)=>x+(y-x)*k;WX=k>=.5?'rainy':'sunny';
+  scene.background=NIGHT?(WX==='rainy'?SKY.rainyN:SKYD.nbg):SKY[WX];scene.fog.color.copy(_fc.set(a.fog).lerp(_fr.set(b.fog),k));scene.fog.near=L(a.near,b.near);scene.fog.far=L(a.far,b.far);sun.intensity=L(a.sun,b.sun);hemi.intensity=L(a.hemi,b.hemi);renderer.toneMappingExposure=L(a.exp,b.exp);
+  road.material.roughness=L(a.rough,b.rough);road.material.metalness=.18*k;road.material.color.copy(_rc.set(a.road).lerp(_fr.set(b.road),k));if(sunSpr)sunSpr.visible=k<.4&&!NIGHT;
   cloudMat.opacity=0;rain.visible=k>.12;rain.material.opacity=.45*Math.min(1,k*1.4);const fx=$('rainFx');fx.hidden=k<.12;fx.style.opacity=Math.min(1,k*1.3).toFixed(2);
   document.querySelectorAll('[data-wx]').forEach(b2=>b2.classList.toggle('sel',b2.dataset.wx===wxPref))}
 function applyWeather(w){W.k=W.target=w==='rainy'?1:0;blendWeather(W.k)}
 document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{wxPref=b.dataset.wx;try{localStorage.setItem('kamoteWx',wxPref)}catch(e){}applyWeather(wxPref==='random'?pick(['sunny','sunny','rainy']):wxPref)}));
 let thT=rnd(12,30);
 function weatherTick(dt){const on=running&&!paused;
-  if(on&&gmode!=='school'){W.next-=dt;if(W.next<=0){W.target=W.target?0:1;W.next=rnd(45,100);sayC(W.target?'🌧️ Umuulan na. Bagalan mo at lumayo sa harap.':'☀️ Tumila na ang ulan.','warn')}}
+  if(on&&gmode!=='school'){W.next-=dt;if(W.next<=0){if(W.target){W.target=0;W.next=rnd(150,280);sayC('☀️ Tumila na ang ulan.','warn')}else if(Math.random()<.45){W.target=1;W.next=rnd(35,60);sayC('🌧️ Umuulan na. Bagalan mo at lumayo sa harap.','warn')}else W.next=rnd(90,180)}}
   if(W.k!==W.target){W.k=W.target>W.k?Math.min(W.target,W.k+dt/7):Math.max(W.target,W.k-dt/7);blendWeather(W.k)}
   if(rain.visible&&!paused){const fall=24*dt,dz=(S?S.spd:0)*dt;for(let i=0;i<RN;i++){const j=i*6;rainPos[j+1]-=fall;rainPos[j+4]-=fall;rainPos[j+2]+=dz;rainPos[j+5]+=dz;if(rainPos[j+4]<0||rainPos[j+2]>14)resetDrop(i,false)}rainGeo.attributes.position.needsUpdate=true;if(S)rain.position.x=S.x}
   if(A){if(!A.rainG){const c=A.ctx,s=c.createBufferSource();s.buffer=A.white;s.loop=true;const hp=A.filt('highpass',1100,.5),lp=A.filt('lowpass',7500,.5),g=c.createGain();g.gain.value=0;s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(A.sfx);s.start(0,.6);A.rainG=g}
@@ -1492,7 +1508,7 @@ $('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=sha
 function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
   $('belt').hidden=false;$('phone').hidden=true;$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
-  W.next=gmode==='school'?1e9:rnd(35,80);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?pick(['sunny','sunny','rainy']):wxPref);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
+  {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);W.next=gmode==='school'?1e9:rnd(100,200);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?(Math.random()<.15?'rainy':'sunny'):wxPref);if(WX==='rainy'&&gmode!=='school')W.next=rnd(30,50);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
   say(gmode==='school'?'Seatbelt first!':'Welcome to EDSA!');hud();musicStart()}
 function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false}
