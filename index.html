@@ -767,7 +767,7 @@ let S,running=false,paused=false,last=performance.now();
 const keys={L:0,R:0,G:0,B:0};
 let best=0;try{best=+localStorage.getItem('kamoteBestEdsa')||0}catch(e){}
 function reset(){if(S){for(const o of S.obs){scene.remove(o.m);o.cleanup&&o.cleanup()}for(const o of S.dec)scene.remove(o.m)}
-  frames=[];S={laps:0,clean:0,mult:1,lost:0,viol:[],evDone:new Set(),ev:{},belt:false,beltT:0,beltV:0,spdT:0,spdF:0,sig:0,sigAge:0,sigOn:false,sigCancel:0,sigOK:0,lane:2,tailT:0,tailCD:0,hornCD:0,phone:null,enf:null,passT:0,failK:'',plate:plate(),lastCap:0,endT:0,endWhy:'',x:LX[2],spd:10,dist:0,pts:0,lives:3,inv:0,obs:[],dec:[],next:30,otk:6,onc:0,bus:4,trainT:6,horn:0,shake:0,flood:0,t:0,steer:0,rpm:.9,screech:0,trainNear:0,honkT:3}}
+  frames=[];S={laps:0,loop:0,clean:0,mult:1,lost:0,viol:[],evDone:new Set(),ev:{},belt:false,beltT:0,beltV:0,spdT:0,spdF:0,sig:0,sigAge:0,sigOn:false,sigCancel:0,sigOK:0,lane:2,tailT:0,tailCD:0,hornCD:0,phone:null,enf:null,passT:0,failK:'',plate:plate(),lastCap:0,endT:0,endWhy:'',x:LX[2],spd:10,dist:0,pts:0,lives:3,inv:0,obs:[],dec:[],next:30,otk:6,onc:0,bus:4,trainT:6,horn:0,shake:0,flood:0,t:0,steer:0,rpm:.9,screech:0,trainNear:0,honkT:3}}
 reset();
 const laneOf=x=>x<-3.5?0:x<0?1:x<3.5?2:3;
 function say(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),1600);while($('toasts').children.length>2)$('toasts').lastChild.remove()}
@@ -834,7 +834,7 @@ function update(dt){
   if(Math.abs(S.x)>=6.1){const left=S.x<0;S.x=left?-6.1:6.1;if(S.inv<=0&&S.spd>2){sideHit(left);if(!running)return}}
   const k=Math.max(0,S.spd*3.6);
   S.screech=clamp(Math.abs(S.steer)*(k-45)/45,0,1);if(keys.B&&k>55)S.screech=Math.max(S.screech,.7);
-  const d=S.spd*dt;S.dist+=d;if(gmode==='kamote'&&realOn()){const lap=Math.floor((S.dist+OSM_START)/OSM.L);if(lap>S.laps){S.laps=lap;finishEDSA()}}if(d>0){S.clean+=d;const m=Math.min(3,1+.5*Math.floor(S.clean/500));if(m!==S.mult){if(m>S.mult){const r=$('ptsRow');r.classList.remove('up');void r.offsetWidth;r.classList.add('up')}S.mult=m}S.pts+=d/2*S.mult}
+  const d=S.spd*dt;S.dist+=d;if(gmode==='kamote'&&realOn()){const lap=Math.floor((S.dist+OSM_START)/OSM.L);if(lap>S.laps){S.laps=lap;finishEDSA()}if(!S.loop&&S.dist>=OSM.L){S.loop=1;fullLoop()}}if(d>0){S.clean+=d;const m=Math.min(3,1+.5*Math.floor(S.clean/500));if(m!==S.mult){if(m>S.mult){const r=$('ptsRow');r.classList.remove('up');void r.offsetWidth;r.classList.add('up')}S.mult=m}S.pts+=d/2*S.mult}
   const gear=Math.max(1,Math.min(5,1+Math.floor(k/28)));S.rpm=Math.min(7.8,k<1?.9:1.2+((k-(gear-1)*28)/28)*4.2+(keys.G?.6:0));S.gear=S.spd<-.2?'R':k<1?'N':gear;
   S.inv=Math.max(0,S.inv-dt);S.horn=Math.max(0,S.horn-dt);S.shake=Math.max(0,S.shake-dt);$('horn').classList.toggle('cool',S.horn>0);
   rtex.offset.y+=d/TILE;stex.offset.y+=d/2;btex.offset.x+=d/8;
@@ -1035,10 +1035,14 @@ function viol(k){if(!S||S.endT)return;S.viol.push(k);
   S.pts=Math.max(0,S.pts-25);sayC('VIOLATION: '+RULES[k].name,'bad');sBuzz();
   if(gmode==='school'){S.failK=k;S.endT=1;S.endWhy='__viol';S.inv=99}}
 function finishEDSA(){const clean=!S.viol.length,b=clean?2000:1000;S.pts+=b;
-  sayC(`🏁 Natapos mo ang EDSA! +${b.toLocaleString('en-PH')}${clean?' (zero tickets ×2)':''}`,'good');
+  sayC(`🏁 Naabot mo ang dulo ng EDSA! +${b.toLocaleString('en-PH')}${clean?' (zero tickets ×2)':''}`,'good');
   setTimeout(()=>running&&sayC(`Lap ${S.laps+1}: back to Monumento. Mas matrapik na!`,'warn'),2600);
   [0,.15,.3,.5].forEach((dl,i)=>tone({type:'square',f0:[523,659,784,1046][i],dur:i===3?.5:.14,gain:.07,delay:dl}));
   const h=$('hLap');h.textContent='Lap '+(S.laps+1);h.hidden=false}
+function fullLoop(){const clean=!S.viol.length,b=clean?10000:5000;S.pts+=b;
+  sayC(`👑 Buong EDSA, isang ikot! EDSA Legend +${b.toLocaleString('en-PH')}`,'good');
+  [0,.12,.24,.36,.6].forEach((dl,i)=>tone({type:'square',f0:[523,659,784,1046,1318][i],dur:i===4?.7:.12,gain:.07,delay:dl}));
+  const h=$('hLap');h.textContent='👑 Legend';h.hidden=false}
 const GOOD={amb:150,enf:100,stalled:100,phone:100};
 function good(t,k){S.pts+=GOOD[k]||40;sayC(t,'good');sDing();if(k)S.evDone.add(k)}
 function ruleCard(el,title,r,extra){el.innerHTML='';const b=document.createElement('b');b.textContent=title;const w=document.createElement('span');w.textContent=r.what;const l=document.createElement('small');l.textContent=r.law+(r.fine?` Fine: ₱${r.fine.toLocaleString('en-PH')}.`:'');el.append(b,w,l);if(extra){const x=document.createElement('small');x.textContent=extra;el.append(x)}}
@@ -1187,10 +1191,12 @@ const PERSONAS={
   horn:{name:'Busina Boss',line:'Beep beep! Pero walang emergency.',acc:'horn'},
   phone:{name:'Seen-zone Driver',line:'Mas importante ang chat kaysa sa kalsada.',acc:'phone'},
   dikit:{name:'Dikit Master',line:'Ang dikit mo naman. Ex ka ba ng nasa harap?',acc:'magnet'},
-  finisher:{name:'EDSA Finisher',line:'Natapos ang buong EDSA nang buhay. Alamat ka.',acc:'flag'},
+  legend:{name:'EDSA Legend',line:'Isang buong ikot ng EDSA. Ikaw na ang hari ng kalsada.',acc:'legend'},
+  finisher:{name:'EDSA Finisher',line:'Naabot ang dulo ng EDSA nang buhay.',acc:'flag'},
   saint:{name:'EDSA Saint',line:'Zero tickets. Sana all.',acc:'halo'},
   cert:{name:'Certified Kamote',line:'Official na. May certificate ka pa.',acc:'cert'}};
 function pickPersona(p){const c={};for(const v of S.viol)c[v]=(c[v]||0)+1;
+  if(S.loop)return PERSONAS.legend;
   if(S.laps)return PERSONAS.finisher;
   if(S.viol.length>=6)return PERSONAS.cert;
   if(!S.viol.length&&p>=1200)return PERSONAS.saint;
@@ -1207,6 +1213,7 @@ function mascotSVG(acc){const eyes='<circle cx="72" cy="58" r="15" fill="#fff"/>
     horn:'<path d="M128 78l28-18v40l-28-14z" fill="#fcd116" stroke="#b8860b" stroke-width="2"/><circle cx="124" cy="82" r="8" fill="#ce1126"/><path d="M162 66c6 6 6 20 0 26M170 58c10 10 10 32 0 42" stroke="#fcd116" stroke-width="4" fill="none" stroke-linecap="round"/>',
     phone:'<rect x="116" y="60" width="26" height="44" rx="5" fill="#222"/><rect x="119" y="64" width="20" height="34" rx="2" fill="#7fd4ff"/><path d="M122 70h14M122 76h10M122 82h12" stroke="#1f6fd1" stroke-width="2"/><ellipse cx="118" cy="98" rx="8" ry="6" fill="#a8507e"/><circle cx="146" cy="56" r="8" fill="#ce1126"/><text x="146" y="60" font-family="Arial" font-weight="900" font-size="11" fill="#fff" text-anchor="middle">99</text>',
     magnet:'<path d="M138 70a14 14 0 1 1 0 28h-8v-8h8a6 6 0 0 0 0-12h-8v-8z" fill="#ce1126"/><rect x="126" y="70" width="8" height="8" fill="#ccc"/><rect x="126" y="90" width="8" height="8" fill="#ccc"/><path d="M158 74l8-4M160 86h9M158 96l8 4" stroke="#fcd116" stroke-width="3" stroke-linecap="round"/>',
+    legend:'<path d="M56 34l6-24 14 14 12-20 12 20 14-14 6 24z" fill="#fcd116" stroke="#b8860b" stroke-width="2"/><circle cx="88" cy="22" r="4" fill="#ce1126"/><circle cx="66" cy="26" r="3" fill="#2bd94a"/><circle cx="110" cy="26" r="3" fill="#2bd94a"/><path d="M118 78h28v8c0 10-6 16-14 16s-14-6-14-16zM118 82h-6c0 8 4 10 8 10M146 82h6c0 8-4 10-8 10" fill="#fcd116" stroke="#b8860b" stroke-width="2"/><rect x="128" y="102" width="8" height="8" fill="#b8860b"/><rect x="122" y="110" width="20" height="6" rx="2" fill="#7a5500"/><ellipse cx="116" cy="98" rx="8" ry="6" fill="#a8507e"/><path d="M20 30l4 8 8 2-8 2-4 8-4-8-8-2 8-2zM160 20l3 6 6 2-6 2-3 6-3-6-6-2 6-2zM28 96l3 6 6 2-6 2-3 6-3-6-6-2 6-2z" fill="#fcd116"/>',
     flag:'<path d="M132 12v100" stroke="#ddd" stroke-width="4" stroke-linecap="round"/><g transform="translate(134 12)"><rect width="40" height="28" fill="#fff"/><path d="M0 0h10v7H0zM20 0h10v7H20zM10 7h10v7H10zM30 7h10v7H30zM0 14h10v7H0zM20 14h10v7H20zM10 21h10v7H10zM30 21h10v7H30z" fill="#111"/></g><ellipse cx="130" cy="96" rx="8" ry="6" fill="#a8507e"/><path d="M14 40l3 6 6 2-6 2-3 6-3-6-6-2 6-2zM30 14l2 4 4 1-4 1-2 4-2-4-4-1 4-1z" fill="#fcd116"/>',
     halo:'<ellipse cx="88" cy="8" rx="30" ry="8" fill="none" stroke="#fcd116" stroke-width="5"/><path d="M26 70c-14-6-20-20-14-30 8 6 14 4 20 12zM150 70c14-6 20-20 14-30-8 6-14 4-20 12z" fill="#fff" stroke="#ddd"/><path d="M20 30l3 6 6 2-6 2-3 6-3-6-6-2 6-2zM156 26l3 6 6 2-6 2-3 6-3-6-6-2 6-2z" fill="#fcd116"/>',
     cert:'<path d="M56 34l6-24 14 14 12-20 12 20 14-14 6 24z" fill="#fcd116" stroke="#b8860b" stroke-width="2"/><circle cx="88" cy="22" r="4" fill="#ce1126"/><path d="M120 96l-6 26 10-6 6 10 4-26z" fill="#ce1126"/><path d="M134 96l6 26-10-6-6 10-4-26z" fill="#1f6fd1"/><circle cx="127" cy="94" r="14" fill="#fcd116" stroke="#b8860b" stroke-width="3"/><text x="127" y="99" font-family="Arial" font-weight="900" font-size="13" fill="#7a5500" text-anchor="middle">#1</text><path d="M20 30l4 8 8 2-8 2-4 8-4-8-8-2 8-2zM160 20l3 6 6 2-6 2-3 6-3-6-6-2 6-2z" fill="#fcd116"/>'};
@@ -1243,7 +1250,7 @@ async function over(t){if(gmode==='school'){running=false;musicStop();for(const 
   if(p>best){best=p;nb2='New high score! ';try{localStorage.setItem('kamoteBestEdsa',best)}catch(e){}}
   $('goTitle').textContent=rank;$('goText').textContent=`${WHY[t]||''} Caught on camera after ${km} km of EDSA. You scored ${p} points.`;renderLesson(t);
   {const n=S.viol.length;let fines=0;for(const v of S.viol)fines+=RULES[v]&&RULES[v].fine||0;
-   shareText=S.laps?`Natapos ko ang buong EDSA! 🏁 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa EDSA${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa EDSA 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
+   shareText=S.loop?`Na-ikot ko ang buong EDSA (23.7 km)! 👑 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:S.laps?`Naabot ko ang dulo ng EDSA! 🏁 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa EDSA${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa EDSA 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
   const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,short:`${WHY[t]||''}${loc.near?' Caught near '+loc.near+'.':''} ${S.viol.length?`${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} pts).`:'Zero tickets!'}`,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
   $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}EDSA ${loc.area} southbound, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
