@@ -264,6 +264,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .acts .shr{flex:1;max-width:320px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;min-height:58px}.acts .shr svg{width:24px;height:24px;fill:currentColor}
 .acts .dl{flex:none;width:58px;height:58px;border-radius:14px;border:0;background:#ffffff26;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 5px 0 #0007}.acts .dl svg{width:26px;height:26px;fill:currentColor}
 .acts button:disabled{opacity:.55}
+.acts .shr.busy{opacity:1;background:linear-gradient(90deg,#2a9d4b calc(var(--prog,0) * 100%),#1f4a2c 0);color:#dff5e5;font-size:17px;box-shadow:0 5px 0 #17602d}.acts .shr.busy svg{display:none}
 .mus{display:grid;gap:8px;justify-items:center}.seg{display:flex;border-radius:12px;overflow:hidden;border:1px solid #ffffff40}.seg button{min-height:44px;padding:0 14px;border:0;background:#ffffff14;color:#fff;font:600 14px Rubik,sans-serif;cursor:pointer}.seg button.sel{background:var(--y);color:#111}.pick{display:inline-flex;align-items:center}
 .ncap [hidden]{display:none!important}
 .ncap canvas,.ncap img{width:min(320px,80vw);display:block;border-radius:10px;box-shadow:0 8px 24px #0009;border:3px solid #222;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
@@ -324,7 +325,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <div class="ncap"><canvas id="ncapC" width="320" height="300"></canvas><img id="ncapG" hidden alt="CCTV replay of your crash, No Contact Apprehension style"></div>
     <p class="small" id="ncapMsg">Pulling the CCTV footage…</p>
     <details class="lbox" id="lessonBox"><summary><span class="bulb"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm2.9 11.3-.9.6V16h-4v-2.1l-.9-.6a5 5 0 1 1 5.8 0z"/></svg></span><span class="lt"><b id="lessonT">Lesson</b></span><span class="chev">▾</span></summary><div class="rule" id="lesson"></div></details>
-    <div class="acts"><button class="big alt shr" id="shBtn" disabled><svg viewBox="0 0 24 24"><path d="M12 2l-5 5 1.4 1.4L11 5.8V15h2V5.8l2.6 2.6L17 7zM5 11v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9h-2v9H7v-9z"/></svg>Share my clip</button><button class="dl" id="dlBtn" disabled aria-label="Download clip"><svg viewBox="0 0 24 24"><path d="M11 3v10.2l-3.6-3.6L6 11l6 6 6-6-1.4-1.4-3.6 3.6V3zM4 19v2h16v-2z"/></svg></button></div>
+    <div class="acts"><button class="big alt shr" id="shBtn" disabled><svg viewBox="0 0 24 24"><path d="M12 2l-5 5 1.4 1.4L11 5.8V15h2V5.8l2.6 2.6L17 7zM5 11v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9h-2v9H7v-9z"/></svg><span id="shLbl">Share my clip</span></button><button class="dl" id="dlBtn" disabled aria-label="Download clip"><svg viewBox="0 0 24 24"><path d="M11 3v10.2l-3.6-3.6L6 11l6 6 6-6-1.4-1.4-3.6 3.6V3zM4 19v2h16v-2z"/></svg></button></div>
   </div>
   <div class="ov" id="ovBrief" hidden>
     <p class="small" id="bNum"></p><h2 id="bTitle"></h2><p id="bText"></p><div class="rule" id="bRule"></div>
@@ -643,7 +644,7 @@ async function makeVideo(seq,fr,info,base){
   draw(0);const st=V.captureStream(15),rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:VK===3?4500000:2500000}),chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>rec.onstop=r);rec.start(500);
   const t0=performance.now(),FD=110,total=seq.length*FD+2500;
-  await new Promise(res=>{const tick=()=>{const el=performance.now()-t0;if(el>=total)return res();draw(Math.min(seq.length-1,Math.floor(el/FD)));$('ncapMsg').textContent=`Making your HD video… ${Math.min(99,Math.round(el/total*100))}%`;setTimeout(tick,66)};tick()});
+  await new Promise(res=>{const tick=()=>{const el=performance.now()-t0;if(el>=total)return res();draw(Math.min(seq.length-1,Math.floor(el/FD)));shProg(el/total);setTimeout(tick,66)};tick()});
   rec.stop();st.getTracks().forEach(t=>t.stop());await done;
   const blob=new Blob(chunks,{type:type.split(';')[0]});if(blob.size<20000)throw new Error('empty video');return blob}
 async function makeGif(seq,fr,info,cd,img,summ){
@@ -652,15 +653,16 @@ async function makeGif(seq,fr,info,cd,img,summ){
   for(let i=0;i<seq.length;i++){ncapFrame(gg,fr[seq[i]],i,info);let src=gg,w=320,h=300;if(cd){posterFrame(bg,360,640,c,cd,img,summ);src=bg;w=360;h=640}
     const {data}=src.getImageData(0,0,w,h),pal=quantize(data,128),idx=applyPalette(data,pal);gif.writeFrame(idx,w,h,{palette:pal,delay:i===seq.length-1?2500:100});if(i%3===2)await new Promise(r=>setTimeout(r))}
   gif.finish();return new Blob([gif.bytes()],{type:'image/gif'})}
+function shProg(p){const b=$('shBtn'),l=$('shLbl');if(p==null){b.classList.remove('busy');b.style.removeProperty('--prog');l.textContent='Share my clip';return}b.classList.add('busy');b.style.setProperty('--prog',Math.min(.99,p).toFixed(3));l.textContent=`Preparing clip… ${Math.min(99,Math.round(p*100))}%`}
 async function showNcap(info){clearInterval(ncapTimer);shareBlob=null;$('dlBtn').disabled=$('shBtn').disabled=true;const C=$('ncapC'),I=$('ncapG');C.hidden=false;I.hidden=true;if(ncapUrl){URL.revokeObjectURL(ncapUrl);ncapUrl=null}
   const fr=frames.slice(),seq=[...fr.map((_,i)=>i),...Array(12).fill(fr.length-1)];if(!fr.length){$('ncapMsg').textContent='No footage this time.';return}
   C.width=960;C.height=900;const g=C.getContext('2d');g.setTransform(3,0,0,3,0,0);let k=0;ncapTimer=setInterval(()=>{ncapFrame(g,fr[seq[k%seq.length]],k,info);k++},100);
-  $('ncapMsg').textContent='Making your HD video…';const cd=info.card,summ=cd?cd.short:'';
+  shProg(0);$('ncapMsg').textContent='';const cd=info.card,summ=cd?cd.short:'';
   let img=null;if(cd){img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mascotSVG(cd.per.acc));try{await img.decode()}catch(e){img=null}}
   try{if(!cd)throw new Error('no card');const [base,bg]=hdCanvas(360,640);posterFrame(bg,360,640,null,cd,img,summ);shareBlob=await makeVideo(seq,fr,info,base);shareExt=shareBlob.type.includes('mp4')?'mp4':'webm'}
-  catch(e){try{$('ncapMsg').textContent='Making your clip…';shareBlob=await makeGif(seq,fr,info,cd,img,summ);shareExt='gif'}catch(e2){shareBlob=null}}
-  if(!shareBlob){$('ncapMsg').textContent='Couldn\'t make the clip here. Screen-record it to share.';return}
-  ncapUrl=URL.createObjectURL(shareBlob);$('dlBtn').disabled=$('shBtn').disabled=false;$('ncapMsg').textContent=''}
+  catch(e){try{shProg(.5);shareBlob=await makeGif(seq,fr,info,cd,img,summ);shareExt='gif'}catch(e2){shareBlob=null}}
+  if(!shareBlob){shProg(null);$('shBtn').disabled=true;$('ncapMsg').textContent='Couldn\'t make the clip here. Screen-record it to share.';return}
+  ncapUrl=URL.createObjectURL(shareBlob);$('dlBtn').disabled=$('shBtn').disabled=false;$('ncapMsg').textContent='';shProg(null)}
 
 // ================= quality =================
 let high=true;
