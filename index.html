@@ -565,7 +565,7 @@ function works(){const p=new T.Group();const SM=MT({map:stripeTex,roughness:.6})
   for(const x of[-1.1,0,1.1]){mk(BOX,SM,1.05,.9,.25,x,.65,0,p);for(const dx of[-.4,.4])mk(BOX,0x333333,.08,.25,.4,x+dx,.12,0,p)}
   for(const [x,z] of[[-1.3,-1.2],[-.4,-2],[.6,-2.6],[1.3,-1.4]]){mk(CONE,0xff6a00,.42,.75,.42,x,.38,z,p);mk(CYL,0xffffff,.3,.1,.3,x,.5,z,p)}
   board(p,signTex('rw',256,256,'#ff8a00',[['ROAD',90,56,'#111'],['WORKS',160,56,'#111']]),1,1,0,1.7,.2,0);return p}
-function coin(){const p=new T.Group();const c=mk(CYL,0xf2c40f,.9,.12,.9,0,1.1,0,p,{roughness:.3,metalness:.8,emissive:0x5a4400});c.rotation.x=Math.PI/2;p.userData.spin=c;return p}
+function coin(){const p=new T.Group(),k=new T.Group();k.position.y=1;p.add(k);const b=mk(SPH,0x4a1236,.62,1.05,.62,0,0,0,k,{roughness:.9,metalness:0,envMapIntensity:.35});b.rotation.z=.35;mk(SPH,0x7a2d5a,.2,.34,.2,-.12,.18,.24,k,{roughness:.8,envMapIntensity:.35});for(const [x,y,z] of[[.1,-.15,.29],[-.2,-.28,.2],[.22,.12,.22]])mk(SPH,0x5e2346,.06,.06,.06,x,y,z,k);const l1=mk(CONE,0x3fae4f,.18,.46,.18,.15,.6,0,k,{roughness:.6});l1.rotation.z=-.6;const l2=mk(CONE,0x2f9440,.15,.38,.15,.24,.52,.06,k,{roughness:.6});l2.rotation.z=-1.1;p.userData.spin=k;return p}
 function trainModel(){const p=new T.Group();for(let i=0;i<3;i++){const z=(i-1)*17.8;mk(BOX,0xe9ecef,3,3.3,17,0,0,z,p,{roughness:.4,metalness:.3});mk(BOX,0x1b2430,3.04,1.1,15.5,0,.4,z,p,GLASS);mk(BOX,0x1f6fd1,3.05,.35,17.02,0,-.75,z,p);mk(BOX,0xfcd116,3.05,.12,17.02,0,-1,z,p)}return p}
 function vehicle(t){if(t==='car')return carModel(pick(['sedan','sedan','sedan','suv','suv','taxi','van']));if(t==='bus')return busModel();if(t==='jeep')return jeepModel();return motoModel()}
 
@@ -857,7 +857,7 @@ function update(dt){
       if(o.tl!=null){o.x+=(LX[o.tl]-o.x)*1.6*dt;if(Math.abs(LX[o.tl]-o.x)<.15){o.lane=o.tl;o.tl=null}}
       if(o.t==='moto'){o.x+=Math.sin(S.t*2+o.cruise)*.7*dt;o.m.rotation.z=Math.sin(S.t*2+o.cruise)*.08;o.lane=laneOf(o.x)}
     }
-    if(o.t==='coin')o.m.userData.spin.rotation.z+=dt*4;
+    if(o.t==='coin'){const k=o.m.userData.spin;k.rotation.y+=dt*3;k.position.y=1+Math.sin(S.t*4+o.x)*.12}
     o.pz=o.z;o.z+=(S.spd-o.v)*dt;o.m.position.set(o.x,0,o.z);
     if(o.ai&&Math.sign(o.pz+1)!==Math.sign(o.z+1))passBy(o,S.spd-o.v);
     if(!o.dead&&!o.nocol&&Math.abs(o.x-S.x)<(1.8+o.w)/2*.85&&o.z+o.l/2>-4.2&&o.z-o.l/2<2.4){
@@ -1054,7 +1054,7 @@ function beltDown(){if(!running||!S||S.belt)return;audioInit();beltHold=true;if(
 function beltUp(){beltHold=false;if(beltSnd){try{beltSnd.s.stop()}catch(e){}beltSnd=null}}
 function beltTick(dt){if(!S)return;$('strap').style.opacity=S.belt?Math.max(0,Math.min(1,(2.2-(performance.now()-S.beltAt)/1000)/.6)).toFixed(2):1;if(S.belt)beltP=1;else if(beltHold&&running){beltP=Math.min(1,beltP+dt/1.2);if(beltSnd)beltSnd.f.frequency.value=1100+beltP*1500;if(beltP>=1)buckle()}else beltP=Math.max(0,beltP-dt*1.8);
   document.documentElement.style.setProperty('--p',beltP.toFixed(3));$('beltTxt').textContent=beltHold?'Pulling the belt…':'Hold to buckle up'}
-function buckle(){if(!S||S.belt)return;S.belt=true;S.beltAt=performance.now();beltUp();$('belt').hidden=true;nb({type:'highpass',f0:3000,dur:.05,gain:.35,q:.7});tone({f0:900,f1:600,dur:.06,gain:.2,delay:.03});tone({type:'square',f0:2200,dur:.02,gain:.08,delay:.05});sayC('Click! Seatbelt on','good')}
+function buckle(){if(!S||S.belt)return;S.belt=true;S.beltAt=performance.now();beltUp();$('belt').hidden=true;nb({type:'highpass',f0:3000,dur:.05,gain:.35,q:.7});tone({f0:900,f1:600,dur:.06,gain:.2,delay:.03});tone({type:'square',f0:2200,dur:.02,gain:.08,delay:.05});sayC('Seatbelt on','good')}
 for(const [id,d] of[['sigL',-1],['sigR',1]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();audioInit();setSig(d)});
 {const b=$('belt');b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}beltDown()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,beltUp));b.addEventListener('contextmenu',e=>e.preventDefault())}
 const MSGS=[['Nanay','Anak, nasaan ka na? Pauwi ka na ba?'],['Boss','Can you hop on a quick call?'],['Barkada','G ka mamaya? Reply ASAP!'],['Delivery','Your parcel is out for delivery.'],['Ate','Pasabuy naman ng milk tea!']];
