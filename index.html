@@ -217,16 +217,15 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .small{font-size:13px;opacity:.75}
 .tag{font-size:17px!important;opacity:.9;margin-top:-4px!important}
 .cards{display:grid;gap:12px;width:min(420px,92vw);margin:6px 0}
-.trail{position:relative;width:min(360px,92vw);padding:18px 0 40px;display:flex;flex-direction:column;gap:22px;margin-top:6px}
-.trail:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:46px;margin-left:-23px;background:linear-gradient(90deg,#2b2e35 0 6%,#3a3e46 6% 94%,#2b2e35 94%);border-radius:23px;box-shadow:inset 0 0 0 2px #ffffff12}
-.trail:after{content:'';position:absolute;left:50%;top:14px;bottom:14px;width:4px;margin-left:-2px;background:repeating-linear-gradient(#fcd116 0 14px,transparent 14px 28px);opacity:.75}
-.tn{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;color:#fff;cursor:pointer;font:inherit}
-.tn.r{flex-direction:row-reverse}.tn .dot{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:400 24px Bungee,sans-serif;background:#4a4e57;color:#9aa0aa;box-shadow:0 5px 0 #0008,inset 0 2px 0 #ffffff22;position:relative}
-.tn .sp{flex:1}.tn .lb{flex:1;text-align:right;font-weight:700;font-size:14px;line-height:1.2;color:#cfd3da}.tn.r .lb{text-align:left}
-.tn{padding:0 calc(50% - 31px - 0px) 0 0}.tn.r{padding:0 0 0 calc(50% - 31px)}
+.trail{position:relative;width:min(380px,94vw);margin-top:4px}
+.trail svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.tn{position:absolute;z-index:1;background:none;border:0;padding:0;color:#fff;cursor:pointer;font:inherit;width:66px;height:66px;margin:-33px 0 0 -33px}
+.tn .dot{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font:400 24px Bungee,sans-serif;background:#4a4e57;color:#9aa0aa;box-shadow:0 5px 0 #0008,inset 0 2px 0 #ffffff22;position:relative}
+.tn .lb{position:absolute;top:50%;transform:translateY(-50%);width:max-content;max-width:140px;font-weight:700;font-size:14px;line-height:1.2;color:#cfd3da;text-shadow:0 2px 4px #000c}
+.tn.lr .lb{left:76px;text-align:left}.tn.ll .lb{right:76px;text-align:right}
 .tn.done .dot{background:#2fb35c;color:#fff}.tn.done .dot:after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:#2fb35c;font:900 14px/22px Rubik,sans-serif;text-align:center}
 .tn.cur .dot{background:var(--y);color:#111;animation:pulse 1.2s ease-in-out infinite}.tn.cur .lb{color:#fff}.tn.cur .lb small{display:block;color:var(--y);font-size:12px}
-.tn.lock{cursor:default;opacity:.55}.tn.lock .dot{font-size:20px}
+.tn.lock{cursor:default}.tn.lock .dot{font-size:20px;opacity:.6}.tn.lock .lb{opacity:.55}
 @keyframes pulse{50%{box-shadow:0 5px 0 #0008,0 0 0 10px #fcd11633}}
 #ovTrail{justify-content:flex-start;overflow-y:auto}#trBack{position:fixed;z-index:3}
 .pers{width:clamp(120px,36vw,170px);margin-bottom:-8px;animation:wob 1.6s ease-in-out infinite}.pers svg{width:100%;display:block;overflow:visible;filter:drop-shadow(3px 4px 0 #0007)}
@@ -1439,7 +1438,7 @@ function eduTick(dt){
 }
 
 // --- missions, results, quiz ---
-function hideAll(){['ovStart','ovMap','ovOver','ovPause','ovBrief','ovResult','ovQuiz'].forEach(id=>$(id).hidden=true)}
+function hideAll(){['ovTrail','ovStart','ovMap','ovOver','ovPause','ovBrief','ovResult','ovQuiz'].forEach(id=>$(id).hidden=true)}
 function schoolSaved(){try{return Math.min(MISSIONS.length,+localStorage.getItem('kamoteSchool')||0)}catch(e){return 0}}
 function updateSchoolBtn(){const k=schoolSaved();$('schoolSub').textContent=k?`${k} of ${MISSIONS.length} missions passed · keep going`:`${MISSIONS.length} missions on real traffic rules`}
 function startSchool(i){mi=i;statPost('school');gmode='school';const m=MISSIONS[i];hideAll();$('bNum').textContent=`Mission ${i+1} of ${MISSIONS.length}`;$('bTitle').textContent=m.title;$('bText').textContent=m.brief;ruleCard($('bRule'),'The rule',RULES[m.rule]);$('ovBrief').hidden=false}
@@ -1584,8 +1583,11 @@ let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=f
 $('mapBack').onclick=()=>{afterMap=null;hideAll();$('ovStart').hidden=false};
 document.querySelectorAll('#ovMap [data-map]').forEach(b=>b.addEventListener('click',()=>{const f=afterMap;afterMap=null;if(f)f()}));
 function showTrail(){const k=schoolSaved(),t=$('trail');hideAll();$('ovTrail').hidden=false;$('trProg').textContent=k>=MISSIONS.length?`All ${MISSIONS.length} lessons passed · graduate! 🎓`:`${k} of ${MISSIONS.length} lessons passed`;t.innerHTML='';
-  MISSIONS.forEach((m,i)=>{const st=i<k?'done':i===Math.min(k,MISSIONS.length-1)?'cur':'lock',b=document.createElement('button');b.className='tn '+st+(i%2?' r':'');
-    b.innerHTML=`<span class="lb">${m.title}${st==='cur'?'<small>▶ Start here</small>':''}</span><span class="dot">${st==='lock'?'🔒':i===MISSIONS.length-1?'🎓':i+1}</span>`;
+  const W=t.clientWidth||340,H=118,A=W*.2,cx=W/2,pts=MISSIONS.map((m,i)=>[cx+A*Math.sin(i*1.05),50+i*H]);t.style.height=(pts[pts.length-1][1]+70)+'px';
+  let d=`M${pts[0][0]},${pts[0][1]-50}L${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];d+=`C${x0},${y0+H*.5} ${x1},${y1-H*.5} ${x1},${y1}`}d+=`L${pts[pts.length-1][0]},${pts[pts.length-1][1]+50}`;
+  t.innerHTML=`<svg width="${W}" height="${t.style.height}"><path d="${d}" fill="none" stroke="#24272d" stroke-width="54" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3a3e46" stroke-width="46" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fcd116" stroke-opacity=".8" stroke-width="4" stroke-dasharray="14 14"/></svg>`;
+  MISSIONS.forEach((m,i)=>{const st=i<k?'done':i===Math.min(k,MISSIONS.length-1)?'cur':'lock',b=document.createElement('button'),[x,y]=pts[i];b.className='tn '+st+(x<cx?' lr':' ll');b.style.left=x+'px';b.style.top=y+'px';
+    b.innerHTML=`<span class="dot">${st==='lock'?'🔒':i===MISSIONS.length-1?'🎓':i+1}</span><span class="lb">${m.title}${st==='cur'?'<small>▶ Start here</small>':''}</span>`;
     if(st!=='lock')b.onclick=()=>{realMode=!!OSM;applyMap();startSchool(i)};t.appendChild(b)});
   setTimeout(()=>{const c=t.querySelector('.cur');c&&c.scrollIntoView({block:'center'})},50)}
 $('bLessons').onclick=showTrail;$('trBack').onclick=()=>{hideAll();$('ovStart').hidden=false};
