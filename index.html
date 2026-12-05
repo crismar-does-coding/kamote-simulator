@@ -217,6 +217,18 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .small{font-size:13px;opacity:.75}
 .tag{font-size:17px!important;opacity:.9;margin-top:-4px!important}
 .cards{display:grid;gap:12px;width:min(420px,92vw);margin:6px 0}
+.trail{position:relative;width:min(360px,92vw);padding:18px 0 40px;display:flex;flex-direction:column;gap:22px;margin-top:6px}
+.trail:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:46px;margin-left:-23px;background:linear-gradient(90deg,#2b2e35 0 6%,#3a3e46 6% 94%,#2b2e35 94%);border-radius:23px;box-shadow:inset 0 0 0 2px #ffffff12}
+.trail:after{content:'';position:absolute;left:50%;top:14px;bottom:14px;width:4px;margin-left:-2px;background:repeating-linear-gradient(#fcd116 0 14px,transparent 14px 28px);opacity:.75}
+.tn{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:0;color:#fff;cursor:pointer;font:inherit}
+.tn.r{flex-direction:row-reverse}.tn .dot{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:400 24px Bungee,sans-serif;background:#4a4e57;color:#9aa0aa;box-shadow:0 5px 0 #0008,inset 0 2px 0 #ffffff22;position:relative}
+.tn .sp{flex:1}.tn .lb{flex:1;text-align:right;font-weight:700;font-size:14px;line-height:1.2;color:#cfd3da}.tn.r .lb{text-align:left}
+.tn{padding:0 calc(50% - 31px - 0px) 0 0}.tn.r{padding:0 0 0 calc(50% - 31px)}
+.tn.done .dot{background:#2fb35c;color:#fff}.tn.done .dot:after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:#2fb35c;font:900 14px/22px Rubik,sans-serif;text-align:center}
+.tn.cur .dot{background:var(--y);color:#111;animation:pulse 1.2s ease-in-out infinite}.tn.cur .lb{color:#fff}.tn.cur .lb small{display:block;color:var(--y);font-size:12px}
+.tn.lock{cursor:default;opacity:.55}.tn.lock .dot{font-size:20px}
+@keyframes pulse{50%{box-shadow:0 5px 0 #0008,0 0 0 10px #fcd11633}}
+#ovTrail{justify-content:flex-start;overflow-y:auto}#trBack{position:fixed;z-index:3}
 .pers{width:clamp(120px,36vw,170px);margin-bottom:-8px;animation:wob 1.6s ease-in-out infinite}.pers svg{width:100%;display:block;overflow:visible;filter:drop-shadow(3px 4px 0 #0007)}
 .rule .site{color:var(--y);font-weight:800;font-size:14px;text-decoration:none;margin-top:4px}
 .live{margin:-4px 0 2px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;font-size:13px}.live span{background:#ffffff1a;border:1px solid #ffffff26;border-radius:20px;padding:4px 10px;white-space:nowrap}.live b{color:var(--y)}.live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2bd94a;margin-right:5px;animation:blink 1.4s infinite}
@@ -343,10 +355,15 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <details class="lbox" id="lessonBox"><summary><span class="bulb"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm2.9 11.3-.9.6V16h-4v-2.1l-.9-.6a5 5 0 1 1 5.8 0z"/></svg></span><span class="lt"><b id="lessonT">Lesson</b></span><span class="chev">▾</span></summary><div class="rule" id="lesson"></div></details>
     <div class="acts"><button class="big alt shr" id="shBtn" disabled><svg viewBox="0 0 24 24"><path d="M12 2l-5 5 1.4 1.4L11 5.8V15h2V5.8l2.6 2.6L17 7zM5 11v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9h-2v9H7v-9z"/></svg><span id="shLbl">Share my clip</span></button><button class="dl" id="dlBtn" disabled aria-label="Download clip"><svg viewBox="0 0 24 24"><path d="M11 3v10.2l-3.6-3.6L6 11l6 6 6-6-1.4-1.4-3.6 3.6V3zM4 19v2h16v-2z"/></svg></button></div>
   </div>
+  <div class="ov" id="ovTrail" hidden>
+    <button class="ib topl" id="trBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+    <h2>Driving School</h2><p class="small" id="trProg"></p>
+    <div class="trail" id="trail"></div>
+  </div>
   <div class="ov" id="ovBrief" hidden>
     <p class="small" id="bNum"></p><h2 id="bTitle"></h2><p id="bText"></p><div class="rule" id="bRule"></div>
     <p class="small">Always: seatbelt on, 60 km/h max, signal before changing lanes, horn only for danger.</p>
-    <button class="big alt" id="bGo">Start mission</button><button class="ghost menu">Menu</button>
+    <button class="big alt" id="bGo">Start lesson</button><button class="ghost" id="bLessons">All lessons</button>
   </div>
   <div class="ov" id="ovResult" hidden>
     <h2 id="rTitle"></h2><p id="rMis"></p><div class="rule" id="rRule"></div>
@@ -1566,7 +1583,13 @@ function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;for(const k
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false}
 $('mapBack').onclick=()=>{afterMap=null;hideAll();$('ovStart').hidden=false};
 document.querySelectorAll('#ovMap [data-map]').forEach(b=>b.addEventListener('click',()=>{const f=afterMap;afterMap=null;if(f)f()}));
-$('btnSchool').onclick=()=>pickMap(()=>startSchool(Math.min(schoolSaved(),MISSIONS.length-1)));
+function showTrail(){const k=schoolSaved(),t=$('trail');hideAll();$('ovTrail').hidden=false;$('trProg').textContent=k>=MISSIONS.length?`All ${MISSIONS.length} lessons passed · graduate! 🎓`:`${k} of ${MISSIONS.length} lessons passed`;t.innerHTML='';
+  MISSIONS.forEach((m,i)=>{const st=i<k?'done':i===Math.min(k,MISSIONS.length-1)?'cur':'lock',b=document.createElement('button');b.className='tn '+st+(i%2?' r':'');
+    b.innerHTML=`<span class="lb">${m.title}${st==='cur'?'<small>▶ Start here</small>':''}</span><span class="dot">${st==='lock'?'🔒':i===MISSIONS.length-1?'🎓':i+1}</span>`;
+    if(st!=='lock')b.onclick=()=>{realMode=!!OSM;applyMap();startSchool(i)};t.appendChild(b)});
+  setTimeout(()=>{const c=t.querySelector('.cur');c&&c.scrollIntoView({block:'center'})},50)}
+$('bLessons').onclick=showTrail;$('trBack').onclick=()=>{hideAll();$('ovStart').hidden=false};
+$('btnSchool').onclick=showTrail;
 $('btnStart').onclick=()=>pickMap(()=>{gmode='kamote';start()});$('btnAgain').onclick=()=>{gmode='kamote';start()};$('btnResume').onclick=()=>pause(false);$('btnPause').onclick=()=>pause(!paused);
 document.querySelectorAll('.gfx').forEach(b=>b.onclick=()=>setQ(!high));
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let id=null;
