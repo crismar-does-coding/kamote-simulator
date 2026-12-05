@@ -1144,7 +1144,7 @@ function showStats(j){if(!j||!j.players)return;const f=n=>n.toLocaleString('en-P
   const add=h=>{const s=document.createElement('span');s.innerHTML=h;el.append(s)};
   add(`🍠 <b>${f(j.players)}</b> ${j.players===1?'kamote has':'kamotes have'} played`);
   if(j.online)add(`<i class="dot"></i><b>${f(j.online)}</b> on EDSA now`);
-  if(j.school)add(`🎓 <b>${f(j.school)}</b> in Driving School`);el.hidden=false}
+  if(j.school)add(`🎓 <b>${f(j.school)}</b> enrolled in Driving School`);el.hidden=false}
 function statGet(){fetch(STATS).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}
 function statPost(ev){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev}),keepalive:true}).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}catch(e){}}
 statGet();setInterval(()=>{if(running&&!paused)statPost('ping');else if(!$('ovStart').hidden&&!document.hidden)statGet()},30000);
