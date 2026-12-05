@@ -115,14 +115,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .ctl .gas{background:#1c8a3cdd;height:clamp(84px,22vw,110px)}
 .ctl .brk{background:#ce1126dd;display:grid;place-content:center;line-height:1.1}.ctl .brk small{font-size:11px;opacity:.85;font-weight:600}
 .ctl button.on{transform:translateY(4px);box-shadow:0 1px 0 #000a;filter:brightness(1.3)}
-#horn{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:clamp(66px,16vw,90px);height:clamp(66px,16vw,90px);border-radius:50%;border:4px solid #3a3d44;background:radial-gradient(circle at 40% 35%,#ffe36b,#e0b400);color:#111;font:400 13px Bungee,sans-serif;box-shadow:0 5px 0 #000a;touch-action:none;cursor:pointer}
-#horn.on{transform:translateX(-50%) translateY(4px)}
+#horn{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:clamp(66px,16vw,90px);height:clamp(66px,16vw,90px);border-radius:50%;border:3px solid #111215;background:radial-gradient(circle at 50% 30%,#55585f,#2c2e33 55%,#1d1e22);color:#b9bdc6;font:400 13px Bungee,sans-serif;box-shadow:inset 0 2px 0 #ffffff26,inset 0 -3px 6px #0009,0 4px 0 #000b;display:grid;place-items:center;touch-action:none;cursor:pointer}
+#horn svg{width:46%;height:auto;fill:currentColor;filter:drop-shadow(0 -1px 0 #0008)}
+#horn.on{transform:translateX(-50%) translateY(3px);background:radial-gradient(circle at 50% 40%,#3c3f45,#222428 60%);box-shadow:inset 0 3px 8px #000c,0 1px 0 #000b;color:#fcd116}
 #horn.cool{filter:grayscale(.8) brightness(.7)}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
   <style>
 .sig{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom) + clamp(62px,17vw,84px));display:flex;gap:3px;padding:4px;border-radius:16px;background:#111318e6;box-shadow:inset 0 1px 0 #ffffff1a,0 4px 10px #0008}
-.sig .sigl{position:absolute;left:0;right:0;top:-15px;text-align:center;font:800 10px Rubik,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffb020b0;pointer-events:none}
 .sig button{width:clamp(44px,12vw,58px);height:40px;border:0;background:#2a2d34;color:#ffb020;cursor:pointer;touch-action:none;display:grid;place-items:center;box-shadow:inset 0 -3px 0 #0006}
 .sig #sigL{border-radius:12px 4px 4px 12px}.sig #sigR{border-radius:4px 12px 12px 4px}
 .sig button svg{width:26px;height:26px;fill:currentColor;filter:drop-shadow(0 0 0 #ffb02000)}
@@ -131,6 +131,22 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sig button.nudge{animation:nudge .45s 4}
 @keyframes nudge{50%{background:#ffb02055;box-shadow:0 0 16px #ffb020}}
 #belt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) + 8px);min-height:52px;padding:4px 16px 4px 4px;border-radius:30px;border:0;background:linear-gradient(90deg,#1c8a3c calc(var(--p,0) * 100%),#1d1f24ee 0);color:#fff;font:800 14px Rubik,sans-serif;display:flex;align-items:center;gap:10px;cursor:pointer;z-index:3;touch-action:none;box-shadow:0 0 0 2px #ce1126;white-space:nowrap;width:min(240px,calc(96vw - 2 * clamp(86px,24vw,150px) - 36px));justify-content:flex-start;padding-right:10px}
+.sig{bottom:calc(14px + env(safe-area-inset-bottom) + clamp(62px,17vw,84px))}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  :root{--dh:118px}
+  .hud{top:calc(var(--st) + 6px);left:max(128px,calc(env(safe-area-inset-left) + 120px));right:max(70px,calc(env(safe-area-inset-right) + 66px))}
+  .loc{font-size:12px;max-width:calc(50vw - 260px);padding:4px 8px}.stats{font-size:12px;padding:4px 10px;line-height:1.25}
+  #mL,#mR{width:clamp(80px,15vw,128px);bottom:calc(var(--dh) + 56px)}
+  #mL{left:max(2vw,env(safe-area-inset-left))}#mR{right:max(2vw,env(safe-area-inset-right))}
+  .wheel{width:220px;margin-left:-110px;bottom:-112px}
+  .cluster{width:170px;bottom:calc(var(--dh) - 76px)}
+  #horn{width:58px;height:58px;font-size:11px;bottom:calc(8px + env(safe-area-inset-bottom))}
+  .ctl{bottom:calc(8px + env(safe-area-inset-bottom))}.ctl.l{left:max(10px,env(safe-area-inset-left))}.ctl.r{right:max(10px,env(safe-area-inset-right))}
+  .ctl button{width:68px;height:68px}.ctl .gas{height:82px}
+  .sig{bottom:calc(16px + env(safe-area-inset-bottom) + 68px);left:max(10px,env(safe-area-inset-left))}
+  .sig button{height:34px;width:52px}
+  #belt{min-height:42px;bottom:calc(var(--dh) + 4px)}
+}
 @media (max-width:520px){#belt{font-size:12.5px;line-height:1.15;white-space:normal;text-align:left;gap:7px;min-height:46px}#belt .bring{width:38px;height:38px;flex:none}#belt .bring svg{width:28px;height:28px}}
 .bring{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ce1126}
 .bring svg{width:34px;height:34px;fill:#fff;background:#1d1f24;border-radius:50%;padding:4px}
@@ -170,8 +186,8 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <button data-k="L" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
     <button data-k="R" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
   </div>
-  <button id="horn" aria-label="Horn">Beep</button>
-  <div class="sig"><span class="sigl">Signal</span><button id="sigL" aria-label="Left turn signal"><svg viewBox="0 0 24 24"><path d="M11 4L2 12l9 8v-5h11V9H11z"/></svg></button><button id="sigR" aria-label="Right turn signal"><svg viewBox="0 0 24 24"><path d="M13 4l9 8-9 8v-5H2V9h11z"/></svg></button></div>
+  <button id="horn" aria-label="Horn"><svg viewBox="0 0 32 24"><path d="M2 9.5h4.5L18 3v18L6.5 14.5H2z"/><path d="M22 7.5c1.6 1.2 2.6 2.8 2.6 4.5s-1 3.3-2.6 4.5M25.5 4c2.6 2.1 4 4.9 4 8s-1.4 5.9-4 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <div class="sig"><button id="sigL" aria-label="Left turn signal"><svg viewBox="0 0 24 24"><path d="M11 4L2 12l9 8v-5h11V9H11z"/></svg></button><button id="sigR" aria-label="Right turn signal"><svg viewBox="0 0 24 24"><path d="M13 4l9 8-9 8v-5H2V9h11z"/></svg></button></div>
   <button id="belt" hidden aria-label="Hold to fasten seatbelt"><span class="bring"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.4"/><path d="M7 22v-8.5C7 10 9 8.5 12 8.5s5 1.5 5 5V22h-2.4v-6.5L9.4 22z"/><path d="M8 9.5l9 9" stroke="#ce1126" stroke-width="2.2"/></svg></span><span id="beltTxt">Hold to buckle up</span></button>
   <div class="ctl r">
     <button data-k="B" class="brk" id="bBrk">Brake</button>
@@ -615,7 +631,7 @@ function posterFrame(g,W,H,clip,cd,img,summ){
   g.textAlign='left';g.fillStyle='#fcd116';g.font='800 13px Rubik,Arial,sans-serif';g.fillText('Lesson: '+cd.lname,58,ly+24);
   g.fillStyle='#fff';g.font='600 11.5px Rubik,Arial,sans-serif';wrapText(g,cd.lesson,26,ly+44,W-46,14,2);
   g.textAlign='center';g.fillStyle='#fcd116';g.font='17px Bungee,Impact,sans-serif';g.fillText('kamotesimulator.com',W/2,630)}
-const HD=3;
+const HD=3,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function vidScale(){const m=navigator.deviceMemory,c=navigator.hardwareConcurrency;return (m&&m<=4)||(c&&c<=4)||!high?2:3}
 function hdCanvas(w,h,k=HD){const c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [c,g]}
 let shareBlob=null,shareExt='mp4';
@@ -1255,7 +1271,10 @@ async function over(t){if(gmode==='school'){running=false;musicStop();for(const 
   $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}EDSA ${loc.area} southbound, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
 $('dlBtn').addEventListener('click',async()=>{if(!shareBlob)return;const msg=$('ncapMsg');
-  if(!DL){const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;document.body.appendChild(a);a.click();a.remove();msg.textContent='Saved! Now post it.';return}
+  if(!DL){const name='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;
+    if(IOS){try{const f=new File([shareBlob],name,{type:shareBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});msg.textContent='Tip: tap "Save Video" to keep it in Photos.';return}}catch(e){if(e&&e.name==='AbortError')return}
+      msg.textContent='To save your clip, open kamotesimulator.com in Safari.';return}
+    const a=document.createElement('a');a.href=ncapUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='Saved! Now post it.';return}
   try{await DL.save({filename:'KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt,data:shareBlob});msg.textContent='Saved! Now post it.'}
   catch(e){msg.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn\'t save here. Long-press the GIF instead.'}});
 $('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=shareText+' '+GAME_URL,msg=$('ncapMsg');
@@ -1263,7 +1282,7 @@ $('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=sha
   try{const f=new File([shareBlob],'KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt,{type:shareBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   if(DL){try{await DL.save({filename:'KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt,data:shareBlob});msg.textContent='Caption copied. Paste it when you post.'}
     catch(e){msg.textContent=e&&e.code==='declined'?'Share cancelled.':'Sharing isn\'t available here. Long-press the GIF to save it.'}}
-  else{const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;document.body.appendChild(a);a.click();a.remove();msg.textContent='GIF saved and caption copied. Paste it when you post.'}});
+  else if(IOS)msg.textContent='Sharing isn\'t available in this app. Open kamotesimulator.com in Safari to share your clip.';else{const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;document.body.appendChild(a);a.click();a.remove();msg.textContent='GIF saved and caption copied. Paste it when you post.'}});
 
 function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
