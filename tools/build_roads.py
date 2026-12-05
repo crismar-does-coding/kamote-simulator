@@ -6,6 +6,8 @@ from scipy.spatial import cKDTree
 
 BBOX = "14.33,120.90,14.80,121.17"  # Metro Manila
 ROADS = {
+    # extra roads are added by build_more.py
+
     "commonwealth": {"name": "Commonwealth Avenue", "re": r"^Commonwealth Avenue$"},
     "roxas": {"name": "Roxas Boulevard", "re": r"^Roxas Boulevard$"},
     "c5": {"name": "C-5", "re": r"^(Carlos P\. Garcia Avenue|C-5 Road|C\. P\. Garcia Avenue|Eulogio Rodriguez Jr\. Avenue|E\. Rodriguez Jr\. Avenue|C5 Road|Circumferential Road 5)$"},
@@ -86,16 +88,31 @@ def smooth(pts, win):
 
 def build(rid, cfg):
     rx = cfg["re"]
-    data = q(f"""[out:json][timeout:280];
-way[highway~"^(trunk|primary|secondary)$"][name~"{rx}"]({BBOX})->.r;
-.r out geom;
+    base = q(f"""[out:json][timeout:120];
+way[highway~"^(motorway|trunk|primary|secondary|tertiary)$"][name~"{rx}"]({cfg.get("bbox",BBOX)});
+out geom;""")
+    rids = [e["id"] for e in base["elements"] if e["type"] == "way"]
+    seen = {("way", e["id"]) for e in base["elements"]}
+    allel = list(base["elements"])
+    for k in range(0, len(rids), 40):
+        ids = ",".join(map(str, rids[k:k + 40]))
+        part = q(f"""[out:json][timeout:240];
+way(id:{ids})->.r;
 way(around.r:170)[building]; out geom;
 node(around.r:30)[highway=traffic_signals]; out;
 node(around.r:450)[railway=station][name]; out;
 way(around.r:25)[highway~"^(trunk|primary|secondary|tertiary)$"][name]; out geom;
 way(around.r:20)[bridge][highway]; out geom;""")
+        if part.get("remark"):
+            print("remark", part["remark"][:120], file=sys.stderr)
+        for e in part["elements"]:
+            key = (e["type"], e["id"])
+            if key not in seen:
+                seen.add(key); allel.append(e)
+        time.sleep(1)
+    data = {"elements": allel}
     els = data["elements"]
-    roads = [e for e in els if e["type"] == "way" and "geometry" in e and e.get("tags", {}).get("highway") in ("trunk", "primary", "secondary")
+    roads = [e for e in els if e["type"] == "way" and "geometry" in e and e.get("tags", {}).get("highway") in ("motorway", "trunk", "primary", "secondary", "tertiary")
              and re.match(rx, e["tags"].get("name", ""))]
     if not roads:
         print("no road", rid); return None
@@ -204,7 +221,10 @@ way(around.r:20)[bridge][highway]; out geom;""")
                 if 30 < s < L - 30 and all(abs(s - q2) > 80 for q2 in bridges):
                     bridges.append(round(s, 1))
     bridges.sort()
-    out = {"L": round(L), "name": cfg["name"], "src": "© OpenStreetMap contributors (ODbL)", "mrt": False,
+    sp = pts[::max(1, len(pts) // 45)].copy(); sp[:, 1] *= -1
+    mn, mx = sp.min(0), sp.max(0); sz = float((mx - mn).max()) or 1; c = (mn + mx) / 2
+    shape = "M" + " L".join(f"{50 + (p[0] - c[0]) / sz * 80:.1f},{50 + (p[1] - c[1]) / sz * 80:.1f}" for p in sp)
+    out = {"shape": shape, "L": round(L), "name": cfg["name"], "src": "© OpenStreetMap contributors (ODbL)", "mrt": False,
            "stations": st2, "exits": exits, "bridges": bridges, "rail": [], "lights": ded, "b": B}
     print(rid, "L", round(L), "buildings", len(B), "lights", len(ded), "stations", len(st2), "exits", len(exits), "bridges", len(bridges))
     return out
