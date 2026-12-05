@@ -936,7 +936,7 @@ function block(o){const lim=(1.8+o.w)/2*.85,fz=o.z+o.l/2+4.2,bz=2.4-(o.z-o.l/2),
 function crash(o){if(S.inv>0)return;S.lives--;S.inv=1.8;S.spd*=.2;S.shake=.4;say(pick(CRASH[o.t]));
   sCrash();
   $('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);if(navigator.vibrate)try{navigator.vibrate(150)}catch(e){}
-  if(o.t==='moto'||o.t==='works'||o.t==='stalled'||!o.m){o.wreck=1;o.ai=0;o.v=0}else{o.wreck=1;o.ai=0;o.v=0;o.m.rotation.y=rnd(-.25,.25);if(o.z<-1){S.spd=Math.min(S.spd,0);if(!S.revHint){S.revHint=1;setTimeout(()=>running&&sayC(matchMedia('(pointer:fine)').matches?'Hold ↓ when stopped to reverse':'Hold Brake when stopped to reverse','warn'),1700)}}if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=3}
+  if(o.t==='moto'||o.t==='works'||o.t==='stalled'||!o.m){o.wreck=1;o.ai=0;o.v=0}else{o.wreck=1;o.ai=0;o.v=0;o.m.rotation.y=rnd(-.25,.25);if(o.z<-1){S.spd=Math.min(S.spd,0);if(!S.revHint){S.revHint=1;setTimeout(()=>running&&sayC(matchMedia('(pointer:fine)').matches?'Stop, release ↓, then hold ↓ to reverse':'Stop, release Brake, then hold it to reverse','warn'),1700)}}if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=3}
   if(S.lives<=0)endRun(o.t)}
 function endRun(why){S.loc=locNow();S.endT=1.3;S.endWhy=why;S.inv=99;for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'))}
 function locNow(){if(realOn()){const L=OSM.L,rs=((S.dist+OSM_START)%L+L)%L,dw=v=>{const d=Math.abs(v-rs)%L;return Math.min(d,L-d)};
@@ -957,9 +957,10 @@ function horn(){if(!running||paused)return;honk(.16,0,.42,false,false);hornRule(
 function update(dt){
   S.t+=dt;
   if(S.endT){for(const k in keys)keys[k]=0;S.spd*=Math.pow(.25,dt);S.endT-=dt;if(S.endT<=0){over(S.endWhy);return}}
-  if(keys.B&&S.spd<=.3){S.revT=(S.revT||0)+dt;if(S.revT>.35)S.spd=Math.max(-4.2,Math.min(S.spd,0)-5*dt)}else S.revT=0;
-  if(S.spd<0&&!keys.B){S.spd=Math.min(0,S.spd+(keys.G?14:8)*dt);if(keys.G&&S.spd>=0)S.spd+=11*dt}
-  else if(S.spd>=0){if(keys.G)S.spd+=11*dt;else if(!keys.B)S.spd+=(12-S.spd)*.5*dt;if(keys.B&&S.spd>0)S.spd=Math.max(0,S.spd-(WX==='rainy'?17:24)*dt)}
+  if(keys.B&&S.spd>.3)S.revLock=true;if(!keys.B){if(S.revLock&&S.spd<=.3){S.hold=true;if(!S.revTip&&gmode==='kamote'){S.revTip=1;sayC(matchMedia('(pointer:fine)').matches?'Stopped. Hold ↓ again to reverse':'Stopped. Hold Brake again to reverse','warn')}}S.revLock=false}if(keys.G)S.hold=false;
+  if(keys.B&&S.spd<=.3&&!S.revLock){S.revT=(S.revT||0)+dt;if(S.revT>.35)S.spd=Math.max(-4.2,Math.min(S.spd,0)-5*dt)}else S.revT=0;
+  if(S.spd<0&&!keys.B){S.spd=Math.min(0,S.spd+(keys.G?14:8)*dt);if(S.spd===0&&!keys.G)S.hold=true;if(keys.G&&S.spd>=0)S.spd+=11*dt}
+  else if(S.spd>=0){if(keys.G)S.spd+=11*dt;else if(!keys.B&&!S.hold)S.spd+=(12-S.spd)*.5*dt;if(keys.B&&S.spd>0)S.spd=Math.max(0,S.spd-(WX==='rainy'?17:24)*dt)}
   if(S.spd<-.2){S.revB=(S.revB||0)-dt;if(S.revB<=0){S.revB=.9;if(A)tone({f0:1180,dur:.22,gain:.07})}}else S.revB=0;if(S.flood>0){S.flood-=dt;S.spd=Math.min(S.spd,9)}
   S.spd=clamp(S.spd,-4.2,MAX);
   const st=keys.R-keys.L;S.steer+=(st-S.steer)*Math.min(1,dt*8);S.x+=S.steer*(4+S.spd*.17)*(WX==='rainy'?.85:1)*dt;
@@ -1029,7 +1030,7 @@ function ticks(g,cx,max,step,lab,red){let h='';for(let v=0;v<=max+1e-6;v+=step){
   if(maj)h+=`<text x="${cx+Math.cos(a)*19}" y="${50+Math.sin(a)*19+2.5}" fill="#dfe6f2" font-size="7" font-family="Rubik,sans-serif" text-anchor="middle">${v}</text>`}$(g).innerHTML=h}
 ticks('tS',62,140,10,20);ticks('tT',158,8,.5,1,6.5);
 game.addEventListener('scroll',()=>{if(game.scrollTop||game.scrollLeft){game.scrollTop=0;game.scrollLeft=0}});
-function hud(){const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.endT,bb=$('bBrk');if(bb.dataset.rv!==String(rv)){bb.dataset.rv=rv;bb.innerHTML=rv?REV_HTML:BRK_HTML;bb.classList.toggle('rv',rv)}}
+function hud(){const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.revLock&&!S.endT,bb=$('bBrk');if(bb.dataset.rv!==String(rv)){bb.dataset.rv=rv;bb.innerHTML=rv?REV_HTML:BRK_HTML;bb.classList.toggle('rv',rv)}}
   $('nS').setAttribute('transform',`rotate(${ang(Math.min(k,140),140)} 62 50)`);$('nT').setAttribute('transform',`rotate(${ang(S.rpm,8)} 158 50)`);$('dSpd').textContent=Math.round(k);$('dGear').textContent=S.gear||'N';
   $('hDst').textContent=(S.dist/1000).toFixed(2)+' km';$('wBelt').setAttribute('opacity',!S.belt&&Math.floor(S.t*2)%2?1:.15);$('iL').setAttribute('opacity',S.sig===-1&&S.sigOn?1:.12);$('iR').setAttribute('opacity',S.sig===1&&S.sigOn?1:.12);$('hPts').textContent=Math.floor(S.pts);{const hm=$('hMul');hm.hidden=S.mult<=1||gmode!=='kamote';hm.textContent='×'+S.mult}
   {const n=Math.max(0,S.lives);if(S.livShown!==n){S.livShown=n;const el=$('hLiv');el.innerHTML='';for(let i=0;i<3;i++){const sp=document.createElement('span');sp.className=i<n?'':'lost';sp.innerHTML=KLIFE;el.append(sp)}el.setAttribute('aria-label',n+' lives left')}}}
