@@ -962,7 +962,7 @@ function decor(dt){
   S.honkT-=dt;if(S.honkT<=0){S.honkT=rnd(1.5,5);if(A&&running)honk(rnd(.015,.045),rnd(-1,1),rnd(.12,.3),Math.random()<.5,Math.random()<.5,true)}
 }
 
-const CRASH={stalled:['You hit the stalled car!','Didn\'t see the warning triangle?'],amb:['You hit the ambulance!','Of all vehicles...'],car:['Rear-ended a car!','Bumper to bumper, literally.'],bus:['You hit the bus!','The bus always wins.'],jeep:['Rear-ended a jeepney!','You hit the jeep!'],moto:['You clipped a kamote rider!','Watch your mirrors!'],works:['You plowed into the road works!','Men working... were.'],dog:['Nabangga mo ang aso! Buti bumangon siya.','Brake for the aspin!'],cat:['Nabangga mo ang pusa! Buti may 9 lives.','Brake for the pusakal!'],ped:['You hit a pedestrian! Buti bumangon pa.','Pedestrians first!'],trike:['You rear-ended a tricycle!','Tricycle sa EDSA, ikaw pa ang nabangga.'],wrong:['Head-on with a counterflow rider!','Kamote vs kamote.'],branch:['You hit a fallen branch!','Bagyo leftovers.']};
+const CRASH={stalled:['You hit the stalled car!','Didn\'t see the warning triangle?'],amb:['You hit the ambulance!','Of all vehicles...'],car:['Rear-ended a car!','Bumper to bumper, literally.'],bus:['You hit the bus!','The bus always wins.'],jeep:['Rear-ended a jeepney!','You hit the jeep!'],moto:['You clipped a kamote rider!','Watch your mirrors!'],works:['You plowed into the road works!','Men working... were.'],dog:['Nabangga mo ang aso! Buti bumangon siya.','Brake for the aspin!'],cat:['Nabangga mo ang pusa! Buti may 9 lives.','Brake for the pusakal!'],ped:['Muntik na! Buti bumangon ang bata.','Watch for kids darting out!'],trike:['You rear-ended a tricycle!','Tricycle sa EDSA, ikaw pa ang nabangga.'],wrong:['Head-on with a counterflow rider!','Kamote vs kamote.'],branch:['You hit a fallen branch!','Bagyo leftovers.']};
 function block(o){const lim=(1.8+o.w)/2*.85,fz=o.z+o.l/2+4.2,bz=2.4-(o.z-o.l/2),lx=lim-Math.abs(o.x-S.x);
   if(lx<Math.min(fz,bz)&&lx<.9){S.x+=(S.x>=o.x?1:-1)*(lx+.02);S.steer*=.2;return}
   if(o.z<0){o.z-=fz-.01;if(S.spd>o.v)S.spd=Math.min(o.v,Math.max(0,o.v))}else{o.z+=bz+.01;if(S.spd<o.v)S.spd=o.v}}
@@ -1131,7 +1131,7 @@ const RULES={
   side:{name:'Sideswipe',what:'Before changing lanes: signal, check your mirrors and blind spot, then move.',law:'RA 4136 requires a proper signal before changing direction.'},
   works:{name:'Crashing into road works',what:'Slow down at road work signs and merge early into an open lane.',law:'Follow the temporary signs and barriers at work zones.'},
   animal:{name:'Hitting an animal',what:'Stray dogs and cats dart out without warning. Watch the road edges, slow down and be ready to brake, never swerve hard.',law:'Defensive-driving rule: scan the sides of the road, not just the car ahead.'},
-  ped:{name:'Hitting a pedestrian',what:'People cross EDSA outside crosswalks. When you see someone at the edge, slow down and let them cross.',law:'RA 4136 requires drivers to yield to pedestrians, and reckless driving that injures a person is a crime.'},
+  ped:{name:'Hitting a pedestrian',what:'Kids can dart across the road without looking. When you see a child near the edge, slow down and be ready to stop.',law:'RA 4136 requires drivers to yield to pedestrians, and reckless driving that injures a person is a crime.'},
   counter:{name:'Head-on with a counterflow rider',what:'Wrong-way riders often use the lane beside the barrier. When warned, move right and slow down.',law:'Counterflowing is a traffic violation under MMDA rules and RA 4136. You can\'t control them, only your own space.'},
   debris:{name:'Hitting road debris',what:'After heavy rain, watch for fallen branches and debris. Slow down early and change lanes with a signal.',law:'Defensive-driving rule: adjust your speed to road and weather conditions.'},
   lane:{name:'Losing control',what:'Steer smoothly, keep your speed down and stay within your lane.',law:'RA 4136 penalizes reckless driving.'}};
@@ -1277,7 +1277,7 @@ function personOld(shirt,vest){const g=new T.Group();for(const x of[-.12,.12])mk
 function enfModel(){const p=new T.Group();for(let x=-6.4;x<=6.5;x+=1.1)mk(BOX,0xf2f2ee,.55,.02,4,x,.015,0,p).castShadow=false;mk(BOX,0xf2f2ee,13.8,.02,.35,0,.015,3,p).castShadow=false;
   const e=person(0x2b4f8f,true);mk(CYL,0x1d2c4a,.34,.12,.34,0,1.86,0,e.g);e.g.position.set(-6.2,0,1.5);p.add(e.g);
   board(p,signTex('enfstop',256,128,'#ffffff',[['STOP',64,72,'#c8202f']]),.9,.45,-6.2,2.4,1.5,0);
-  const peds=[[8,0xd62839],[9.4,0xf2f2f2],[10.8,0x2a9d4b]].map(([x,c],i)=>{const q=person(c);q.g.position.set(x,0,-1+i*.8);q.g.rotation.y=Math.PI/2;p.add(q.g);return{g:q.g,x,h:q.h}});
+  const peds=[8,9.4,10.8].map((x,i)=>{const age=pick(['adult','adult','lola','lolo']),q=makePed(age);q.h.g.position.set(x,0,-1+i*.8);q.h.g.rotation.y=Math.PI/2;p.add(q.h.g);return{g:q.h.g,x,h:q.h,age,cv:age==='adult'?rnd(1.1,1.4):rnd(.7,.9),ph:0}});
   p.userData.arm=e.arm;p.userData.peds=peds;return p}
 function spawnAmb(){const lane=laneOf(S.x),v=Math.max(S.spd+8,16),o={t:'amb',ai:1,ot:1,w:1.95,l:5.2,m:ambModel(),v,cruise:v,lane,x:LX[lane],blockT:0};add(o,45);o.snd=siren();o.cleanup=()=>{o.snd&&o.snd.stop()};sayC('Ambulance behind you! Give way.','warn')}
 function spawnStalled(){const lane=Math.floor(Math.random()*4),b=stalledModel();add({t:'stalled',w:b.w,l:b.l,m:b.m,v:0,lane,x:LX[lane]},-190)}
@@ -1294,14 +1294,15 @@ function dogModel(cat){const p=new T.Group(),c=cat?pick([0xd9853b,0x2b2b2b,0xeee
     const kn=new T.Group();kn.position.y=-L*.5;g.add(kn);mk(CYL,F,.075,L*.5,.075,0,-L*.24,0,kn);mk(SPH,D,.1,.06,.13,0,-L*.49,-.03,kn);g.userData.kn=kn;legs.push(g)}
   const tl=new T.Group();tl.position.set(0,(cat?.5:.62)+.14,.48);p.add(tl);const t=mk(CYL,cat?F:D,.06,cat?.62:.38,.06,0,cat?.28:.17,.08,tl);t.rotation.x=cat?.25:.75;
   if(cat)p.scale.setScalar(.62);blob(p,.55,1.15);p.userData.legs=legs;p.userData.tail=tl;return p}
-function crosser(k){const dog=k==='dog'||k==='cat',fromR=dog?Math.random()<.6:Math.random()<.35,x=fromR?6.6:-6.6;let m,h=null;
-  let age='adult',cv=dog?(k==='cat'?rnd(4,5):rnd(3.2,4.2)):rnd(1.3,1.7);
-  if(dog){m=dogModel(k==='cat')}else{age=pick(['adult','adult','child','lola','lolo']);const gray=M(0xb9b7b2,{roughness:.9}),SH=[0xd62839,0xf2f2f2,0x2a9d4b,0xfcd116,0x1f6fd1,0x7b2cbf,0xef6f1a];
-    if(age==='child'){h=buildHuman({shirt:pick(SH),pantsM:M(pick([0x1f3f8f,0x2a2a2a,0xc2185b]),{roughness:.85})});h.g.scale.setScalar(.6);cv=rnd(1.7,2.1)}
+function makePed(age){let h,cv=rnd(1.3,1.7);const gray=M(0xb9b7b2,{roughness:.9}),SH=[0xd62839,0xf2f2f2,0x2a9d4b,0xfcd116,0x1f6fd1,0x7b2cbf,0xef6f1a];
+    if(age==='child'){h=buildHuman({shirt:pick(SH),pantsM:M(pick([0x1f3f8f,0x2a2a2a,0xc2185b]),{roughness:.85})});h.g.scale.setScalar(.6);cv=rnd(2.2,2.8)}
     else if(age==='lola'){h=buildHuman({shirt:pick([0xc2185b,0x6a3d9a,0x2a9d8f,0xe07a5f]),hairM:gray,bun:1,pantsM:M(0x4a3b52,{roughness:.9})});const sk=new T.Mesh(CYL,M(pick([0xc2185b,0x6a3d9a,0x2a9d8f]),{roughness:.85}));sk.scale.set(.44,.62,.34);sk.position.y=.62;sk.castShadow=true;h.g.add(sk);h.up.rotation.x=-.2;h.g.scale.setScalar(.93);cv=rnd(.7,.9)}
     else if(age==='lolo'){h=buildHuman({shirt:pick([0xf2f2f2,0xd9c9a8,0x8a9a5b]),hairM:gray,cap:M(0x2a2a2a,{roughness:.8}),pantsM:M(0x6b6255,{roughness:.9})});h.up.rotation.x=-.24;const cane=new T.Mesh(CYL,M(0x5a3a20,{roughness:.8}));cane.scale.set(.035,.9,.035);cane.position.set(0,-.4,-.08);h.armR.userData.el.add(cane);h.g.scale.setScalar(.95);cv=rnd(.7,.95)}
     else{const f=Math.random()<.5;h=buildHuman({shirt:pick(SH),longHair:f,hairM:f?M(0x15100c,{roughness:.8}):null,pantsM:f?M(pick([0x2c3e66,0x2a2a2a,0x7a6a58]),{roughness:.85}):null})}
-    m=h.g}
+return{h,cv}}
+function crosser(k){const dog=k==='dog'||k==='cat',fromR=dog?Math.random()<.6:Math.random()<.35,x=fromR?6.6:-6.6;let m,h=null;
+  let age='adult',cv=dog?(k==='cat'?rnd(4,5):rnd(3.2,4.2)):rnd(1.3,1.7);
+  if(dog){m=dogModel(k==='cat')}else{age='child';const r=makePed(age);h=r.h;cv=r.cv;m=h.g}
   m.rotation.y=fromR?Math.PI/2:-Math.PI/2;
   if(!dog)blob(m,.6,.6);return{t:k,age,w:k==='cat'?.35:dog?.5:.55,l:k==='cat'?.6:dog?.9:.5,v:0,m,h,lane:-1,x,dir:fromR?-1:1,cv,cross:0}}
 function trike(){const p=new T.Group(),c=pick([0x1f6fd1,0xd62839,0x2a9d4b,0xfcd116,0x7b2cbf]),bl=brakeMat();const mo=inst(motoG(),{paint:paintM(0x111111),shirt:paintM(pick([0xf2f2f2,0x222222]),'matte'),helmet:paintM(0x111111),tail:bl});mo.position.x=-.45;p.add(mo);
@@ -1351,10 +1352,10 @@ function eduTick(dt){
       const go=o.cross===1||(o.cross===0&&o.z>-200&&-o.z/Math.max(S.spd,4)<(o.t==='dog'?2.6:o.t==='cat'?2.2:4.2));
       if(go&&o.cross===0){o.cross=1;if(o.t==='dog'&&A)tone({type:'square',f0:520,f1:380,dur:.12,gain:.05,lp:1500});}
       if(o.cross===1){o.x+=o.dir*o.cv*(o.spook?1.8:1)*dt;if(Math.abs(o.x)>7.2){o.cross=2;o.m.visible=false;o.nocol=1}}
-      const ph=an?S.t*14+o.cv*9:(o.wph=(o.wph||0)+dt*o.cv*(o.spook?1.8:1)*(o.age==='child'?6.2:o.age==='adult'?4.6:6)),mv=o.cross===1;
+      const ph=an?S.t*14+o.cv*9:(o.wph=(o.wph||0)+dt*o.cv*(o.spook?1.8:1)*(o.age==='child'?4.6:o.age==='adult'?4.6:6)),mv=o.cross===1;
       if(an){const L=o.m.userData.legs;L.forEach((g,i)=>{const a=mv?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0)):0;g.rotation.x=a*.55;g.userData.kn.rotation.x=(i>1?-1:1)*Math.max(0,a)*.6});o.m.userData.tail.rotation.z=Math.sin(S.t*12)*.5}
-      else{const st=o.h.up.rotation.x;walkPose(o.h,mv?ph:0,mv?(o.age==='lola'||o.age==='lolo'?.24:.42):0);o.h.up.rotation.x=st}
-      if(o.pz<0&&o.z>=0&&!o.okd&&!o.hitd&&o.cross===1){o.okd=1;good(o.t==='dog'?'Nakaiwas ka sa aso':o.t==='cat'?'Nakaiwas ka sa pusa':'You let the pedestrian cross',o.t==='cat'?'dog':o.t)}}
+      else{const st=o.h.up.rotation.x;walkPose(o.h,mv?ph:0,mv?(o.age==='lola'||o.age==='lolo'?.24:o.age==='child'?.6:.42):0);o.h.up.rotation.x=st}
+      if(o.pz<0&&o.z>=0&&!o.okd&&!o.hitd&&o.cross===1){o.okd=1;good(o.t==='dog'?'Nakaiwas ka sa aso':o.t==='cat'?'Nakaiwas ka sa pusa':'You let the kid cross',o.t==='cat'?'dog':o.t)}}
     if(o.t==='wrong'){let blk=null;for(const q of S.obs)if(q!==o&&!q.nocol&&!q.dead&&q.t!=='coin'&&q.t!=='flood'&&q.z>o.z-1&&q.z-q.l/2-o.z<13&&Math.abs(q.x-o.x)<(q.w+o.w)/2+.5&&(!blk||q.z<blk.z))blk=q;
       const fitsL=blk&&(blk.x-blk.w/2)-(-7.05)>o.w+.15,tx=!blk?-5.75:fitsL?Math.max(-6.65,blk.x-blk.w/2-o.w/2-.2):blk.x+blk.w/2+o.w/2+.25;
       const free=x=>!S.obs.some(q=>q!==o&&q!==blk&&!q.nocol&&q.t!=='coin'&&q.t!=='flood'&&Math.abs(q.z-o.z)<(q.l+o.l)/2+1.5&&Math.abs(q.x-x)<(q.w+o.w)/2+.1);
@@ -1368,7 +1369,7 @@ function eduTick(dt){
       if(o.stop){ud.arm.rotation.z=Math.PI*.95;
         if(S.spd<1&&o.z>-35&&o.z<-2){o.waitT+=dt;if(o.waitT>2.8){o.stop=false;whistle();good('You stopped for the enforcer','enf')}}
         if(o.pz+3<-2.3&&o.z+3>=-2.3){o.stop=false;viol('enforcer')}
-        for(const p of ud.peds){const mv=p.x>-6.6;p.x=Math.max(-6.6,p.x-1.15*dt);p.g.position.x=p.x;if(p.h)walkPose(p.h,mv?S.t*7+p.x:0,mv?.42:0)}}
+        for(const p of ud.peds){const mv=p.x>-6.6,old=p.age!=='adult';p.x=Math.max(-6.6,p.x-p.cv*dt);p.g.position.x=p.x;p.ph+=dt*p.cv*(old?6:4.6);const st=p.h.up.rotation.x;walkPose(p.h,mv?p.ph:0,mv?(old?.24:.42):0);p.h.up.rotation.x=st}}
       else{ud.arm.rotation.z=Math.PI*.5+Math.sin(S.t*6)*.4;for(const p of ud.peds)p.g.visible=false}}
   }
   if(gmode==='school'&&!S.endT&&!S.passT){const m=MISSIONS[mi];let p='';
@@ -1481,7 +1482,7 @@ async function endCard(gg,c){const img=new Image();img.src='data:image/svg+xml;c
   gg.fillStyle='#fcd116';gg.font='15px Bungee,Impact,sans-serif';gg.fillText('kamotesimulator.com',160,292)}
 
 const rankOf=p=>p>=2500?'Certified Kamote':p>=1500?'EDSA Survivor':p>=800?'Busway Bandit':p>=300?'Jeepney Regular':'Student Driver';
-const WHY={dog:'You hit a stray dog (okay lang siya, bumangon).',cat:'You hit a stray cat (okay lang, 9 lives).',ped:'You bumped a jaywalker.',trike:'You rear-ended a tricycle on EDSA.',wrong:'A counterflow rider got you head-on.',branch:'You hit a fallen branch.',stalled:'You crashed into a stalled car.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
+const WHY={dog:'You hit a stray dog (okay lang siya, bumangon).',cat:'You hit a stray cat (okay lang, 9 lives).',ped:'You bumped a kid running across EDSA.',trike:'You rear-ended a tricycle on EDSA.',wrong:'A counterflow rider got you head-on.',branch:'You hit a fallen branch.',stalled:'You crashed into a stalled car.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
 let shareText='';
 function scoreCard(p,km,rank){const c=document.createElement('canvas');c.width=c.height=720;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,720);gr.addColorStop(0,'#0d3a9e');gr.addColorStop(1,'#061a4a');g.fillStyle=gr;g.fillRect(0,0,720,720);
