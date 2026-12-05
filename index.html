@@ -1231,7 +1231,7 @@ function fullLoop(){const clean=!S.viol.length,b=clean?10000:5000;S.pts+=b;
   [0,.12,.24,.36,.6].forEach((dl,i)=>tone({type:'square',f0:[523,659,784,1046,1318][i],dur:i===4?.7:.12,gain:.07,delay:dl}));
   const h=$('hLap');h.textContent='👑 Legend';h.hidden=false}
 const GOOD={amb:150,enf:100,stalled:100,phone:100,dog:80,ped:100,wrong:80};
-function good(t,k){S.pts+=GOOD[k]||40;sayC(t,'good');sDing();if(k)S.evDone.add(k)}
+function good(t,k){S.pts+=GOOD[k]||40;if(k)S.evDone.add(k);if(gmode!=='school'&&(k==='wrong'||k==='enf'))return;sayC(t,'good');sDing()}
 function ruleCard(el,title,r,extra){el.innerHTML='';const b=document.createElement('b');b.textContent=title;const w=document.createElement('span');w.textContent=r.what;const l=document.createElement('small');l.textContent=r.law+(r.fine?` Fine: ₱${r.fine.toLocaleString('en-PH')}.`:'');el.append(b,w,l);if(extra){const x=document.createElement('small');x.textContent=extra;el.append(x)}}
 
 // --- controls: signals, seatbelt, phone ---
