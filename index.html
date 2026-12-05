@@ -1080,8 +1080,8 @@ function update(dt){
       let lead=null;for(const q of S.obs)if(q!==o&&q.lane===o.lane&&q.z<o.z&&o.z-q.z<(o.l+q.l)/2+4&&(!lead||q.z>lead.z))lead=q;
       if(lead&&lead.v<o.v)o.v=Math.max(0,lead.v);
       if(lead&&(lead.t==='stalled'||lead.wreck)&&o.tl==null&&o.t!=='amb'){const nl=o.lane>0?o.lane-1:1;if(!S.obs.some(q=>q!==o&&q.lane===nl&&Math.abs(q.z-o.z)<12))o.tl=nl}
-      if(S.enf&&S.enf.stop&&o.z>S.enf.z&&o.z-S.enf.z<o.l/2+5)o.v=0;
-      if(S.tl&&S.tl.ph!=='green'&&o.z>S.tl.z+2&&o.z-S.tl.z<o.l/2+6)o.v=0;
+      if(o.t!=='amb'&&S.enf&&S.enf.stop&&o.z>S.enf.z&&o.z-S.enf.z<o.l/2+5)o.v=0;
+      if(o.t!=='amb'&&S.tl&&S.tl.ph!=='green'&&o.z>S.tl.z+2&&o.z-S.tl.z<o.l/2+6)o.v=0;
       for(const q of S.obs){if(q.cross===1&&Math.abs(q.x-o.x)<2.2&&q.z<o.z&&o.z-q.z<o.l/2+7)o.v=0;if(q.t==='wrong'&&q.z<o.z&&o.z-q.z<o.l/2+9&&Math.abs(q.x-o.x)<(o.w+q.w)/2){o.v=Math.max(0,o.v-14*dt);if(!o.hk&&A&&o.z>-60){o.hk=1;honk(.05,clamp((o.x-S.x)/8,-1,1),.25,true,true)}}}
       if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=(o.brk||(lead&&o.v<o.cruise*.7))?3:NIGHT?1.3:.25;
       if(o.tl!=null){o.x+=(LX[o.tl]-o.x)*1.6*dt;if(Math.abs(LX[o.tl]-o.x)<.15){o.lane=o.tl;o.tl=null}}
@@ -1505,8 +1505,10 @@ function eduTick(dt){
   if(S.phone){S.phone.t-=dt;if(S.phone.t<=0)phoneAnswer(false)}
   for(const o of S.obs){
     if(o.t==='amb'){const inLane=Math.abs(S.x-o.x)<1.9;
-      if(o.z>-1&&o.z<15&&inLane){o.v=o.cruise=Math.min(o.v,S.spd*(o.z<8?.85:.97));o.blockT+=dt;if(o.blockT>4.5&&!o.blocked){o.blocked=1;viol('ambulance')}}
-      else o.v=o.cruise=Math.max(o.v,S.spd+8,16);
+      const mustStop=(S.enf&&S.enf.stop&&S.enf.z>-40)||(S.tl&&S.tl.ph!=='green'&&S.tl.z>-40);
+      const around=o.z>-1&&o.z<15&&inLane&&mustStop;if(around){if(o.tl==null){const me=laneOf(S.x);o.tl=me>0?me-1:me+1}o.v=o.cruise=Math.min(o.v,3)}
+      if(o.z>-1&&o.z<15&&inLane&&!mustStop){o.v=o.cruise=Math.min(o.v,S.spd*(o.z<8?.85:.97));o.blockT+=dt;if(o.blockT>4.5&&!o.blocked){o.blocked=1;viol('ambulance')}}
+      else if(!around)o.v=o.cruise=Math.max(o.v,S.spd+8,16);
       if(o.z<-8&&!o.blocked&&!o.okd){o.okd=1;good('You gave way to the ambulance','amb')}
       const on=Math.floor(S.t*6)%2;o.m.userData.lr.emissiveIntensity=on?3:.2;o.m.userData.lb.emissiveIntensity=on?.2:3;
       if(o.snd&&A){const d=Math.hypot(o.x-S.x,o.z),v=clamp(1-d/130,0,1),t=A.ctx.currentTime;o.snd.g.gain.setTargetAtTime(v*v*.2,t,.1);if(o.snd.p)o.snd.p.pan.setTargetAtTime(clamp((o.x-S.x)/8,-1,1),t,.1)}}
