@@ -226,7 +226,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .info{position:absolute;right:max(4vw,14px);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;max-width:min(300px,80vw)}
 .info summary{list-style:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #ffffff80;display:grid;place-items:center;font:700 16px Georgia,serif;font-style:italic;cursor:pointer;color:#fff;background:#ffffff14}
 .info summary::-webkit-details-marker{display:none}
-.info .by{display:inline-block;color:var(--y);font-size:14px;margin-bottom:4px}
+.info .by{display:inline-block;color:var(--y);font-size:14px;font-weight:800;margin-bottom:6px;text-decoration:none}
 .info p{margin:0;background:#000c;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4;text-align:left}
 @media (min-width:820px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));width:min(980px,92vw)}.cards.two{grid-template-columns:repeat(2,minmax(0,1fr));width:min(680px,92vw)}.card{flex-direction:column;align-items:flex-start;min-height:190px}}
 .card{width:100%;display:flex;align-items:center;gap:14px;min-height:104px;padding:16px;border-radius:20px;border:0;text-align:left;cursor:pointer;color:#111;box-shadow:0 6px 0 #0006;font:inherit;transition:transform .1s}
@@ -300,7 +300,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
       <button class="card c2" id="btnSchool"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 8L4 18l20 10 16-8v12h4V18zM12 26v8c0 3.3 5.4 6 12 6s12-2.7 12-6v-8l-12 6z"/></svg></span><span class="ct"><b>Driving School</b><span id="schoolSub">7 missions on real traffic rules</span></span></button>
       <button class="card c3" id="btnQuiz"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 6a18 18 0 1 0 0 36 18 18 0 0 0 0-36zm2 29h-4v-4h4zm4.1-13.3l-1.8 1.8c-1.4 1.5-2.3 2.6-2.3 5.5h-4v-1c0-2.2.9-4.2 2.3-5.7l2.5-2.5A3 3 0 0 0 27 18a3 3 0 0 0-6 0h-4a7 7 0 1 1 14 0c0 1.4-.6 2.7-1.6 3.7z"/></svg></span><span class="ct"><b>Rules Quiz</b><span>10 random questions each round, with answers</span></span></button>
     </div>
-    <details class="info"><summary aria-label="Credits">i</summary><p><b class="by">Gawa ng isang Pinoy 🇵🇭</b><br>Map data © OpenStreetMap contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</p></details>
+    <details class="info"><summary aria-label="Credits">i</summary><p><a class="by" href="https://www.tiktok.com/@kamote.simulator" target="_blank" rel="noopener">Follow us on TikTok: @kamote.simulator</a><br>Map data © OpenStreetMap contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</p></details>
     <p class="small" id="loadMsg"></p>
   </div>
   <div class="ov" id="ovMap" hidden>
@@ -628,11 +628,11 @@ function posterFrame(g,W,H,clip,cd,img,summ){
   g.fillStyle='#fff';g.font='italic 700 13px Rubik,Arial,sans-serif';g.fillText('"'+cd.per.line+'"',W/2,152);
   g.font='500 11.5px Rubik,Arial,sans-serif';g.fillStyle='#dfe6ff';wrapText(g,summ,W/2,172,W-30,14,3);
   g.fillStyle='#111';g.fillRect(18,212,W-36,304);if(clip)g.drawImage(clip,20,214,W-40,300);
-  const ly=528;g.fillStyle='#ffffff1c';g.fillRect(14,ly,W-28,78);g.fillStyle='#fcd116';g.fillRect(14,ly,4,78);
+  const ly=524;g.fillStyle='#ffffff1c';g.fillRect(14,ly,W-28,74);g.fillStyle='#fcd116';g.fillRect(14,ly,4,74);
   g.beginPath();g.arc(38,ly+20,12,0,7);g.fill();g.fillStyle='#111';g.font='bold 14px Arial';g.fillText('💡',38,ly+25);
   g.textAlign='left';g.fillStyle='#fcd116';g.font='800 13px Rubik,Arial,sans-serif';g.fillText('Lesson: '+cd.lname,58,ly+24);
   g.fillStyle='#fff';g.font='600 11.5px Rubik,Arial,sans-serif';wrapText(g,cd.lesson,26,ly+44,W-46,14,2);
-  g.textAlign='center';g.fillStyle='#fcd116';g.font='17px Bungee,Impact,sans-serif';g.fillText('kamotesimulator.com',W/2,630)}
+  g.textAlign='center';g.fillStyle='#fcd116';g.font='17px Bungee,Impact,sans-serif';g.fillText('kamotesimulator.com',W/2,622);g.fillStyle='#fff';g.font='700 11px Rubik,Arial,sans-serif';g.fillText('TikTok @kamote.simulator',W/2,636)}
 const HD=3,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function vidScale(){const m=navigator.deviceMemory,c=navigator.hardwareConcurrency;return (m&&m<=4)||(c&&c<=4)||!high?2:3}
 function hdCanvas(w,h,k=HD){const c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);return [c,g]}
