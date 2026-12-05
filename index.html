@@ -86,7 +86,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
   </div>
   <div class="tb r"><button id="btnPause" aria-label="Pause">II</button></div>
   <div class="hud">
-    <div class="loc"><b>EDSA</b><span id="hLoc">Southbound</span><span id="hSong" class="song"></span></div>
+    <div class="loc"><b id="hRoad">EDSA</b><span id="hLoc">Southbound</span><span id="hSong" class="song"></span></div>
     <div class="stats">
       <div id="ptsRow">Points <b id="hPts">0</b><i id="hMul" hidden></i></div><div><i id="hLap" hidden>Lap 2</i></div>
       <div id="tixRow" hidden>Tickets <b id="hTix">0</b></div>
@@ -217,6 +217,8 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .small{font-size:13px;opacity:.75}
 .tag{font-size:17px!important;opacity:.9;margin-top:-4px!important}
 .cards{display:grid;gap:12px;width:min(420px,92vw);margin:6px 0}
+.cards.roads{grid-template-columns:1fr 1fr;gap:8px}.cards.roads .card{min-height:0;padding:10px 10px;gap:8px}.cards.roads .ci{width:34px;height:34px}.cards.roads .ct b{font-size:13px;overflow-wrap:anywhere}.cards.roads .ct span{font-size:11.5px}.cards.roads .card.busy{opacity:.6;pointer-events:none}
+#ovMap{overflow-y:auto;justify-content:flex-start;padding-top:max(60px,var(--st))}
 .trail{position:relative;width:min(380px,94vw);margin-top:4px}
 .trail svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .tn{position:absolute;z-index:1;background:none;border:0;padding:0;color:#fff;cursor:pointer;font:inherit;width:66px;height:66px;margin:-33px 0 0 -33px}
@@ -332,9 +334,13 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
   <div class="ov" id="ovMap" hidden>
     <button class="ib topl" id="mapBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
     <h2>Pick your road</h2>
-    <div class="cards two">
-      <button class="card c1" data-map="real"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 4c-7.7 0-14 6.1-14 13.7C10 28 24 44 24 44s14-16 14-26.3C38 10.1 31.7 4 24 4zm0 19a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg></span><span class="ct"><b>Real EDSA</b><span>Monumento to Roxas Blvd, built from the real map</span></span></button>
-      <button class="card c3" data-map="endless"><span class="ci"><svg viewBox="0 0 48 48"><path d="M6 42V18l10-6v8l10-6v8l10-6v26zm6-6h4v-4h-4zm10 0h4v-4h-4zm10 0h4v-4h-4z"/></svg></span><span class="ct"><b>Endless city</b><span>A made-up city road that never ends</span></span></button>
+    <div class="cards roads">
+      <button class="card c1" data-map="real" data-road="edsa"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 4c-7.7 0-14 6.1-14 13.7C10 28 24 44 24 44s14-16 14-26.3C38 10.1 31.7 4 24 4zm0 19a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg></span><span class="ct"><b>EDSA</b><span>23.7 km · MRT, busway and buses</span></span></button>
+      <button class="card c1" data-map="real" data-road="commonwealth"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 4c-7.7 0-14 6.1-14 13.7C10 28 24 44 24 44s14-16 14-26.3C38 10.1 31.7 4 24 4zm0 19a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg></span><span class="ct"><b>Commonwealth Ave</b><span>13 km · the wide, wild one, with traffic lights</span></span></button>
+      <button class="card c1" data-map="real" data-road="c5"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 4c-7.7 0-14 6.1-14 13.7C10 28 24 44 24 44s14-16 14-26.3C38 10.1 31.7 4 24 4zm0 19a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg></span><span class="ct"><b>C-5</b><span>6.6 km · Eastwood to Pasig, flyovers and lights</span></span></button>
+      <button class="card c1" data-map="real" data-road="roxas"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 4c-7.7 0-14 6.1-14 13.7C10 28 24 44 24 44s14-16 14-26.3C38 10.1 31.7 4 24 4zm0 19a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg></span><span class="ct"><b>Roxas Boulevard</b><span>7.7 km · Manila Bay, Baclaran to Kalaw</span></span></button>
+      <button class="card c1" data-map="real" data-road="ortigas"><span class="ci"><svg viewBox="0 0 48 48"><path d="M24 4c-7.7 0-14 6.1-14 13.7C10 28 24 44 24 44s14-16 14-26.3C38 10.1 31.7 4 24 4zm0 19a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg></span><span class="ct"><b>Ortigas Avenue</b><span>5.6 km · Greenhills, EDSA Shrine, Galleria</span></span></button>
+      <button class="card c3" data-map="endless"><span class="ci"><svg viewBox="0 0 48 48"><path d="M6 42V18l10-6v8l10-6v8l10-6v26zm6-6h4v-4h-4zm10 0h4v-4h-4zm10 0h4v-4h-4z"/></svg></span><span class="ct"><b>Endless city</b><span>A made-up road that never ends</span></span></button>
     </div>
   </div>
   <div class="ov" id="ovPause" hidden>
@@ -434,9 +440,9 @@ function board(p,tex,w,h,x,y,z,ry){const m=new T.Mesh(PLANE,MT({map:tex,roughnes
 // our 4 lanes -7..7 | barrier -7.35 | busway -11..-7.6 | median + MRT -15..-11 | oncoming 4 lanes -29.5..-15.5
 const LX=[-5.25,-1.75,1.75,5.25],OL=[-17.25,-20.75,-24.25,-27.75],BUSX=-9.3,MAX=36;
 const R0=-30,RW=37,RPX=1024/RW,rx=x=>(x-R0)*RPX,TILE=24,RPY=1024/TILE;
-const rtex=cvs(1024,1024,(g,w,h)=>{
+const drawRoad=(g,w,h,bus)=>{
   g.fillStyle='#3c3e43';g.fillRect(0,0,w,h);noise(g,w,h,60000,['#2f3136','#34363b','#45484e','#4d5056','#56595f'],2);
-  g.fillStyle='rgba(140,70,60,.10)';g.fillRect(rx(-11),0,rx(-7.6)-rx(-11),h);
+  if(bus){g.fillStyle='rgba(140,70,60,.10)';g.fillRect(rx(-11),0,rx(-7.6)-rx(-11),h)}
   for(const x of[...LX,...OL,BUSX]){for(const d of[-.8,.8]){g.fillStyle='rgba(16,16,18,.25)';g.fillRect(rx(x+d)-8,0,16,h)}g.fillStyle='rgba(20,15,10,.12)';g.fillRect(rx(x)-12,0,24,h)}
   g.fillStyle='#a8a398';g.fillRect(rx(-15),0,rx(-11)-rx(-15),h);noise(g,rx(-11)-rx(-15),h,5000,['#9c978c','#b3ae a3'.replace(' ',''),'#8f8a80'],2,rx(-15));
   for(let i=0;i<6;i++){const x=rnd(rx(-29),rx(6)),y=rnd(0,900),pw=rnd(40,120),ph=rnd(40,140);if(x>rx(-15.2)&&x<rx(-10.8))continue;g.fillStyle='#2d2f33';g.fillRect(x,y,pw,ph);g.strokeStyle='#25262a';g.lineWidth=3;g.strokeRect(x,y,pw,ph)}
@@ -444,9 +450,10 @@ const rtex=cvs(1024,1024,(g,w,h)=>{
   const paint=(x,y,pw,ph,c)=>{g.fillStyle=c;g.fillRect(x,y,pw,ph);g.fillStyle='rgba(60,62,67,.55)';for(let i=0;i<pw*ph/35;i++)g.fillRect(x+Math.random()*pw,y+Math.random()*ph,2,2)};
   for(const x of[-3.5,0,3.5,-19,-22.5,-26])for(const y0 of[0,512])paint(rx(x)-4,y0,8,3*RPY,'#ecebe4');
   for(const x of[6.85,-6.85,-15.65,-29.35])paint(rx(x)-3,0,6,h,'#ecebe4');
-  for(const x of[-10.9,-7.75])paint(rx(x)-3,0,6,h,'#e8c21a');
-  g.save();g.translate(rx(BUSX),300);g.scale(1,2.4);g.fillStyle='rgba(236,235,228,.9)';g.font='800 34px Arial';g.textAlign='center';g.fillText('BUS',0,-20);g.fillText('ONLY',0,20);g.restore();
-});
+  for(const x of[-10.9,-7.75])paint(rx(x)-3,0,6,h,bus?'#e8c21a':'#ecebe4');
+  if(bus){g.save();g.translate(rx(BUSX),300);g.scale(1,2.4);g.fillStyle='rgba(236,235,228,.9)';g.font='800 34px Arial';g.textAlign='center';g.fillText('BUS',0,-20);g.fillText('ONLY',0,20);g.restore()}};
+const rtex=cvs(1024,1024,(g,w,h)=>drawRoad(g,w,h,true));let BUSWAY=true;
+function setRoadTex(bus){if(bus===rtex._bus)return;rtex._bus=bus;const c=rtex.image;drawRoad(c.getContext('2d'),c.width,c.height,bus);rtex.needsUpdate=true}rtex._bus=true;
 rtex.wrapS=rtex.wrapT=T.RepeatWrapping;rtex.repeat.set(1,400/TILE);
 const road=new T.Mesh(new T.PlaneGeometry(RW,400),MT({map:rtex,bumpMap:rtex,bumpScale:.02,roughness:.9}));road.rotation.x=-Math.PI/2;road.position.set(R0+RW/2,0,-160);road.receiveShadow=true;scene.add(road);
 const ground=new T.Mesh(new T.PlaneGeometry(600,600),M(0x8e8a82,{roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.03,-160);ground.receiveShadow=true;scene.add(ground);
@@ -543,6 +550,12 @@ procGroups.push(...strip(2,300,-150,(g,first)=>{if(first)makeBridge(g)}));
 procGroups.push(...strip(2,300,-30,(g)=>makeGantry(g,'EDSA ↑',ST[(stIdx+1)%ST.length]+' · '+ST[(stIdx+2)%ST.length],'EXIT →',pick(STREETS))));
 
 // ================= real EDSA from OpenStreetMap (Ortigas to Shaw Blvd) =================
+const ROADS={edsa:{f:'edsa-osm.json',n:'EDSA',c:'EDSA',bus:1},commonwealth:{f:'roads/commonwealth.json',n:'Commonwealth',c:'CWEALTH'},c5:{f:'roads/c5.json',n:'C-5',c:'C5'},roxas:{f:'roads/roxas.json',n:'Roxas Blvd',c:'ROXAS'},ortigas:{f:'roads/ortigas.json',n:'Ortigas Ave',c:'ORTIGAS'}};
+let ROAD='',ROADN='EDSA',ROADC='EDSA';const ROADCACHE={};
+async function loadRoad(id,save=true){if(!ROADS[id])id='edsa';const r=ROADS[id];if(save)try{localStorage.setItem('kamoteRoad',id)}catch(e){}if(ROAD===id&&OSM)return;
+  const d=ROADCACHE[id]||(ROADCACHE[id]=await fetch(r.f).then(x=>{if(!x.ok)throw 0;return x.json()}).catch(e=>{delete ROADCACHE[id];throw e}));
+  for(const g of osmChunks){dropChunk(g);scene.remove(g)}osmChunks.length=0;for(const it of osmItems)scene.remove(it.g);osmItems.length=0;
+  OSM=d;ROAD=id;ROADN=r.n;ROADC=r.c;BUSWAY=!!r.bus;buildOSM();setRoadTex(BUSWAY);$('hRoad').textContent=ROADN}
 let OSM=null,realMode=true;let OSM_START=150;try{OSM_START=+localStorage.getItem('kamoteStartAt')||150}catch(e){}
 const osmChunks=[],osmItems=[],CHK=100,ROOF=M(0x8c8a85,{roughness:.95});
 try{realMode=localStorage.getItem('kamoteMap')!=='endless'}catch(e){}
@@ -581,20 +594,21 @@ function buildOSM(){const byC={};
   for(const c in byC){const g=new T.Group();g.userData={s0:c*CHK,list:byC[c],built:false};g.visible=false;scene.add(g);osmChunks.push(g)}
   OSM.named=[];for(const b of OSM.b)if(b[2]){let m=0,c=0;for(let i=1;i<b[3].length;i+=2){m+=b[3][i];c++}OSM.named.push([m/c,b[2]])}
   const item=(sv,fn)=>{const g=new T.Group();fn(g);g.visible=false;scene.add(g);osmItems.push({g,s:sv})};
-  for(const [sv,name] of OSM.stations)item(sv,g=>makeStation(g,name));
+  if(OSM.mrt!==false)for(const [sv,name] of OSM.stations)item(sv,g=>makeStation(g,name));
   for(const sv of OSM.bridges)item(sv,makeBridge);
-  for(const [sv,name] of OSM.exits){const nx=OSM.stations.filter(x=>x[0]>sv).map(x=>x[1]).concat(OSM.stations.map(x=>x[1])).slice(0,2);item(sv-150,g=>makeGantry(g,'EDSA ↑',nx.join(' · '),'EXIT →',name))}}
+  for(const [sv,name] of OSM.exits){const nx=OSM.stations.filter(x=>x[0]>sv).map(x=>x[1]).concat(OSM.stations.map(x=>x[1])).slice(0,2);item(sv-150,g=>makeGantry(g,ROADN+' ↑',nx.join(' · '),'EXIT →',name))}}
 const realOn=()=>realMode&&!!OSM;
 function applyMap(){const r=realOn();procGroups.forEach(g=>g.visible=!r);if(!r){osmChunks.forEach(g=>g.visible=false);osmItems.forEach(i=>i.g.visible=false);viaduct.visible=true;piers.forEach(g=>g.visible=true)}
-  document.querySelectorAll('[data-map]').forEach(b=>{b.classList.toggle('sel',(b.dataset.map==='real')===realMode);if(b.dataset.map==='real')b.disabled=!OSM})}
+  document.querySelectorAll('[data-map]').forEach(b=>{b.classList.toggle('sel',b.dataset.map==='real'?realMode&&b.dataset.road===ROAD:!realMode)})}
 function osmUpdate(){const L=OSM.L,rs=((S.dist+OSM_START)%L+L)%L,wrap=(v,back)=>{let r=((v-rs)%L+L)%L;if(r>L-back)r-=L;return r};let builds=0;
   for(const g of osmChunks){const r=wrap(g.userData.s0,CHK+90),u=g.userData;if(r<420&&!u.built&&builds<2){buildChunk(g);builds++}else if(u.built&&r>700&&r<L-400)dropChunk(g);g.visible=u.built&&r<340;g.position.z=-r}
-  const rb=!OSM.rail||!OSM.rail.length||OSM.rail[Math.floor(rs/100)]||OSM.rail[Math.floor(((rs+120)%L)/100)];viaduct.visible=!!rb;piers.forEach(g=>g.visible=!!rb);
+  const rb=OSM.mrt===false?false:!OSM.rail||!OSM.rail.length||OSM.rail[Math.floor(rs/100)]||OSM.rail[Math.floor(((rs+120)%L)/100)];viaduct.visible=!!rb;piers.forEach(g=>g.visible=!!rb);
   for(const it of osmItems){const r=wrap(it.s,90);it.g.visible=r<340;it.g.position.z=-r}
+  if(S&&running&&gmode==='kamote'&&OSM.lights&&!S.tl&&!S.endT)for(const sv of OSM.lights){const r=wrap(sv,50);if(r>130&&r<240&&S.lastTL!==sv){S.lastTL=sv;spawnTL(-r,true);break}}
   let best='',bd=1e9;for(const [sv,n] of OSM.stations){const r=((sv-rs)%L+L)%L;if(r<bd){bd=r;best=n}}
   $('hLoc').textContent=`Next: ${best} · ${bd<1000?Math.round(bd/10)*10+' m':(bd/1000).toFixed(1)+' km'}`}
-document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>{realMode=b.dataset.map==='real';try{localStorage.setItem('kamoteMap',realMode?'real':'endless')}catch(e){}applyMap()}));
-fetch('edsa-osm.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{OSM=d;buildOSM();applyMap()}).catch(()=>{OSM=null;applyMap()});
+
+{let sv='edsa';try{sv=localStorage.getItem('kamoteRoad')||'edsa'}catch(e){}loadRoad(sv).then(applyMap).catch(()=>loadRoad('edsa').then(applyMap)).catch(()=>{OSM=null;applyMap()})}
 
 // ================= the player car =================
 const PAINT=new T.MeshPhysicalMaterial({color:0x5c0710,metalness:.35,roughness:.38,clearcoat:.7,clearcoatRoughness:.12,envMapIntensity:.55,side:T.DoubleSide});allMats.push(PAINT);
@@ -970,7 +984,7 @@ function overtaker(){const mine=laneOf(S.x),opts=[0,1,2,3].filter(l=>Math.abs(l-
   if(isMoto)say(`Kamote rider on your ${LX[lane]<S.x?'left':'right'}!`);if(A&&Math.random()<.5)honk(.06,clamp((LX[lane]-S.x)/6,-1,1),.18,true,true)}
 function decor(dt){
   S.onc-=dt;if(S.onc<=0){S.onc=rnd(high?.7:1.2,high?1.8:2.6);const t=pick(['car','car','car','car','bus','moto','jeep']),b=vehicle(t);b.m.rotation.y=Math.PI;add({t,m:b.m,x:pick(OL),v:-rnd(10,18),l:b.l},-270,S.dec)}
-  S.bus-=dt;if(S.bus<=0){S.bus=rnd(6,14);const b=busModel(),v=rnd(10,15),z=S.spd>v?-270:45;add({t:'bus',m:b.m,x:BUSX,v,l:12},z,S.dec)}
+  S.bus-=dt;if(S.bus<=0&&(BUSWAY||!realOn())){S.bus=rnd(6,14);const b=busModel(),v=rnd(10,15),z=S.spd>v?-270:45;add({t:'bus',m:b.m,x:BUSX,v,l:12},z,S.dec)}
   S.trainT-=dt;if(S.trainT<=0&&!S.dec.some(o=>o.t==='train')){S.trainT=rnd(14,26);const dir=Math.random()<.5,v=dir?16:-16,z=(S.spd-v)>0?-280:70;add({t:'train',m:trainModel(),x:dir?-11.5:-14.5,y:12.75,v,l:54},z,S.dec)}
   S.trainNear=0;
   for(const o of S.dec){o.pz=o.z;o.z+=(S.spd-o.v)*dt;o.m.position.z=o.z;if(Math.sign(o.pz)!==Math.sign(o.z))passBy(o,S.spd-o.v);if(o.t==='train'){o.m.visible=viaduct.visible}if(o.t==='train')S.trainNear=Math.max(S.trainNear,1-Math.min(1,Math.abs(o.z)/90))}
@@ -1248,16 +1262,16 @@ function viol(k){if(!S||S.endT||S.passT)return;S.viol.push(k);
   S.pts=Math.max(0,S.pts-25);sayC('VIOLATION: '+RULES[k].name,'bad');sBuzz();
   if(gmode==='school'){S.failK=k;S.endT=1;S.endWhy='__viol';S.inv=99}}
 function finishEDSA(){const clean=!S.viol.length,b=clean?2000:1000;S.pts+=b;
-  sayC(`🏁 Naabot mo ang dulo ng EDSA! +${b.toLocaleString('en-PH')}${clean?' (zero tickets ×2)':''}`,'good');
-  setTimeout(()=>running&&sayC(`Lap ${S.laps+1}: back to Monumento. Mas matrapik na!`,'warn'),2600);
+  sayC(`🏁 Naabot mo ang dulo ng ${ROADN}! +${b.toLocaleString('en-PH')}${clean?' (zero tickets ×2)':''}`,'good');
+  setTimeout(()=>running&&sayC(`Lap ${S.laps+1}: ${ROAD==='edsa'?'back to Monumento':'balik sa simula'}. Mas matrapik na!`,'warn'),2600);
   [0,.15,.3,.5].forEach((dl,i)=>tone({type:'square',f0:[523,659,784,1046][i],dur:i===3?.5:.14,gain:.07,delay:dl}));
   const h=$('hLap');h.textContent='Lap '+(S.laps+1);h.hidden=false}
 function fullLoop(){const clean=!S.viol.length,b=clean?10000:5000;S.pts+=b;
-  sayC(`👑 Buong EDSA, isang ikot! EDSA Legend +${b.toLocaleString('en-PH')}`,'good');
+  sayC(`👑 Buong ${ROADN}! ${ROADN} Legend +${b.toLocaleString('en-PH')}`,'good');
   [0,.12,.24,.36,.6].forEach((dl,i)=>tone({type:'square',f0:[523,659,784,1046,1318][i],dur:i===4?.7:.12,gain:.07,delay:dl}));
   const h=$('hLap');h.textContent='👑 Legend';h.hidden=false}
 const GOOD={amb:150,enf:100,stalled:100,phone:100,dog:80,ped:100,wrong:80};
-function good(t,k){S.pts+=GOOD[k]||40;if(k)S.evDone.add(k);if(gmode!=='school'&&(k==='wrong'||k==='enf'))return;sayC(t,'good');sDing()}
+function good(t,k){S.pts+=GOOD[k]||40;if(k)S.evDone.add(k);if(gmode!=='school'&&(k==='wrong'||k==='enf'||k==='tl'))return;sayC(t,'good');sDing()}
 function ruleCard(el,title,r,extra){el.innerHTML='';const b=document.createElement('b');b.textContent=title;const w=document.createElement('span');w.textContent=r.what;const l=document.createElement('small');l.textContent=r.law+(r.fine?` Fine: ₱${r.fine.toLocaleString('en-PH')}.`:'');el.append(b,w,l);if(extra){const x=document.createElement('small');x.textContent=extra;el.append(x)}}
 
 // --- controls: signals, seatbelt, phone ---
@@ -1353,7 +1367,7 @@ function tlModel(){const p=new T.Group();for(let x=-6.4;x<=6.5;x+=1.1)mk(BOX,0xf
   const head=(x,y)=>{mk(BOX,0x16181b,.5,1.45,.4,x,y,-1,p);for(const [k,dy] of[['r',.45],['y',0],['g',-.45]]){const l=new T.Mesh(CYL,L[k]);l.scale.set(.32,.06,.32);l.rotation.x=Math.PI/2;l.position.set(x,y+dy,-.78);p.add(l);mk(BOX,0x16181b,.42,.06,.18,x,y+dy+.2,-.86,p)}};
   head(3.4,5.4);head(1.2,5.4);head(7.7,3.4);p.userData.L=L;return p}
 function setTL(o,ph){o.ph=ph;const L=o.m.userData.L;L.r.emissiveIntensity=ph==='red'?3:0;L.y.emissiveIntensity=ph==='yellow'?3:0;L.g.emissiveIntensity=ph==='green'?3:0}
-function spawnTL(){if(S.tl)return;const o=add({t:'tl',nocol:1,w:0,l:8,v:0,m:tlModel(),lane:-1,x:0},-220);setTL(o,'green');S.tl=o;o.cleanup=()=>{if(S.tl===o)S.tl=null}}
+function spawnTL(z=-220,auto=false){if(S.tl)return;const o=add({t:'tl',nocol:1,w:0,l:8,v:0,m:tlModel(),lane:-1,x:0,auto},z);if(auto){setTL(o,pick(['green','green','red']));o.pt=rnd(2,9)}else setTL(o,'green');S.tl=o;o.cleanup=()=>{if(S.tl===o)S.tl=null}}
 const SOLIDM=M(0xf4f4ee,{roughness:.6});
 function solidModel(){const p=new T.Group();for(const x of[-3.5,0,3.5])mk(BOX,SOLIDM,.16,.02,90,x,.02,0,p).castShadow=false;board(p,signTex('nolc',256,160,'#ffffff',[['NO LANE',52,40,'#c8202f'],['CHANGING',108,40,'#c8202f']],'#c8202f'),1.6,1,8.3,2.3,44,0);mk(CYL,0x8a8f96,.08,2,.08,8.3,1,44.1,p);return p}
 function spawnSolid(){add({t:'solid',nocol:1,w:0,l:90,v:0,m:solidModel(),lane:-1,x:0},-200);const lane=laneOf(S.x),b=jeepModel();add({t:'jeep',ai:1,ot:1,w:b.w,l:b.l,m:b.m,v:4,cruise:4,lane,x:LX[lane],stopT:1e9,stopped:0,slowj:1},-120)}
@@ -1403,7 +1417,7 @@ function eduTick(dt){
       if(blk&&Math.abs(blk.x-o.x)<(blk.w+o.w)/2&&blk.z-blk.l/2-o.z<o.l/2+.6)o.v=Math.max(o.v,blk.v);
       o.m.rotation.z=Math.sin(S.t*3)*.06+clamp(tx-o.x,-1,1)*.15;if(!o.warn&&o.z>-130){o.warn=1;sayC('⚠️ Counterflow rider sa kaliwa!','warn');if(A)honk(.08,-.8,.3,true,true)}
       if(o.pz<0&&o.z>=0&&!o.hitd&&!o.okd){o.okd=1;if(laneOf(S.x)!==0)good('Iniwasan mo ang counterflow','wrong')}}
-    if(o.t==='tl'){if(o.ph==='green'&&!o.cyc&&o.z>-62){o.cyc=1;setTL(o,'yellow');o.pt=2.6}else if(o.pt!=null){o.pt-=dt;if(o.pt<=0){if(o.ph==='yellow'){setTL(o,'red');o.pt=6;o.wasRed=1}else if(o.ph==='red'){setTL(o,'green');o.pt=null}}}
+    if(o.t==='tl'){if(o.auto){o.pt-=dt;if(o.pt<=0){const nx=o.ph==='green'?'yellow':o.ph==='yellow'?'red':'green';setTL(o,nx);o.pt=nx==='yellow'?3:nx==='red'?rnd(7,10):rnd(10,16)}}else if(o.ph==='green'&&!o.cyc&&o.z>-62){o.cyc=1;setTL(o,'yellow');o.pt=2.6}else if(o.pt!=null){o.pt-=dt;if(o.pt<=0){if(o.ph==='yellow'){setTL(o,'red');o.pt=6;o.wasRed=1}else if(o.ph==='red'){setTL(o,'green');o.pt=null}}}
       if(o.ph==='red'&&S.spd<.8&&o.z>-30)o.waited=1;
       if(o.pz+2.4<-2.3&&o.z+2.4>=-2.3){if(o.ph==='red')viol('redlight');else{good(o.waited?'You waited for green':'You obeyed the light','tl')}}}
     if(o.t==='solid'&&!o.done&&o.z-o.l/2>0){o.done=1;if(!o.bad){S.solidOK=(S.solidOK||0)+1;good('Stayed in your lane on the solid line','solid')}}
@@ -1416,7 +1430,7 @@ function eduTick(dt){
     if(o.merging===1){o.cruise=Math.max(6,S.spd*.97);o.mT-=dt;if(o.mT<=0){const d=Math.sign(S.x-o.x)||1;o.x+=d*1.1*dt;o.lane=laneOf(o.x);o.drift=1;
         if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=.25;if(Math.abs(LX[o.home]-o.x)>2.6||o.z>4||o.z<-40){o.merging=3;o.lane=laneOf(o.x);if(!S.evDone.has('merge')&&!S.endT)good('You avoided the swerving car. A quick honk warns them too.','merge')}}}
     if(o.merging===2){o.x+=(LX[o.home]-o.x)*2.2*dt;if(Math.abs(LX[o.home]-o.x)<.1){o.x=LX[o.home];o.lane=o.home;o.merging=3}}
-    if(o.t==='trike'&&!o.said&&o.z>-90){o.said=1;sayC('Tricycle sa EDSA?! Ingat.','warn')}
+    if(o.t==='trike'&&!o.said&&o.z>-90){o.said=1;sayC(`Tricycle sa ${ROADN}?! Ingat.`,'warn')}
     if(o.t==='enf'){const ud=o.m.userData;
       if(!o.wh&&o.z>-110){o.wh=1;whistle();if(gmode==='school')sayC('Enforcer ahead: STOP','warn')}
       if(o.stop){ud.arm.rotation.z=Math.PI*.95;
@@ -1500,7 +1514,8 @@ const PERSONAS={
   finisher:{name:'EDSA Finisher',line:'Naabot ang dulo ng EDSA nang buhay.',acc:'flag'},
   saint:{name:'EDSA Saint',line:'Zero tickets. Sana all.',acc:'halo'},
   cert:{name:'Certified Kamote',line:'Official na. May certificate ka pa.',acc:'cert'}};
-function pickPersona(p){const c={};for(const v of S.viol)c[v]=(c[v]||0)+1;
+function pickPersona(p){const r=pickPersona0(p);return ROADN==='EDSA'?r:{...r,name:r.name.replace('EDSA',ROADN),line:r.line.replace(/EDSA/g,ROADN)}}
+function pickPersona0(p){const c={};for(const v of S.viol)c[v]=(c[v]||0)+1;
   if(S.loop)return PERSONAS.legend;
   if(S.laps)return PERSONAS.finisher;
   if(S.viol.length>=6)return PERSONAS.cert;
@@ -1534,11 +1549,11 @@ async function endCard(gg,c){const img=new Image();img.src='data:image/svg+xml;c
   gg.fillStyle='#ffffff1f';gg.fillRect(14,180,292,74);gg.fillStyle='#fcd116';gg.fillRect(14,180,4,74);
   gg.textAlign='left';gg.fillStyle='#fcd116';gg.font='800 11px Rubik,Arial,sans-serif';gg.fillText('ARAL / LESSON',26,197);
   gg.fillStyle='#fff';gg.font='600 11px Rubik,Arial,sans-serif';wrapText(gg,c.lesson,26,213,272,14,3);
-  gg.textAlign='center';gg.fillStyle='#fff';gg.font='700 12px Rubik,Arial,sans-serif';gg.fillText(`${c.p} pts · ${c.km} km of EDSA`,160,272);
+  gg.textAlign='center';gg.fillStyle='#fff';gg.font='700 12px Rubik,Arial,sans-serif';gg.fillText(`${c.p} pts · ${c.km} km of ${ROADN}`,160,272);
   gg.fillStyle='#fcd116';gg.font='15px Bungee,Impact,sans-serif';gg.fillText('kamotesimulator.com',160,292)}
 
 const rankOf=p=>p>=2500?'Certified Kamote':p>=1500?'EDSA Survivor':p>=800?'Busway Bandit':p>=300?'Jeepney Regular':'Student Driver';
-const WHY={dog:'You hit a stray dog (okay lang siya, bumangon).',cat:'You hit a stray cat (okay lang, 9 lives).',ped:'You bumped a kid running across EDSA.',trike:'You rear-ended a tricycle on EDSA.',wrong:'A counterflow rider got you head-on.',branch:'You hit a fallen branch.',stalled:'You crashed into a stalled car.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
+const WHY={dog:'You hit a stray dog (okay lang siya, bumangon).',cat:'You hit a stray cat (okay lang, 9 lives).',ped:'You bumped a kid running across the road.',trike:'You rear-ended a tricycle on the main road.',wrong:'A counterflow rider got you head-on.',branch:'You hit a fallen branch.',stalled:'You crashed into a stalled car.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
 let shareText='';
 function scoreCard(p,km,rank){const c=document.createElement('canvas');c.width=c.height=720;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,720);gr.addColorStop(0,'#0d3a9e');gr.addColorStop(1,'#061a4a');g.fillStyle=gr;g.fillRect(0,0,720,720);
@@ -1546,18 +1561,18 @@ function scoreCard(p,km,rank){const c=document.createElement('canvas');c.width=c
   g.fillStyle='#3c3e43';g.beginPath();g.moveTo(220,720);g.lineTo(330,470);g.lineTo(390,470);g.lineTo(500,720);g.fill();g.fillStyle='#ecebe4';for(let i=0;i<4;i++){const t=i/4;g.fillRect(357-t*2,480+t*240,4+t*6,30)}
   g.fillStyle='#8f9399';g.fillRect(150,455,420,16);for(const x of[200,520])g.fillRect(x-8,471,16,60);
   g.textAlign='center';g.font='64px Bungee,Impact,sans-serif';g.fillStyle='#ce1126';g.fillText('KamoteSimulator',364,124);g.fillStyle='#fcd116';g.fillText('KamoteSimulator',360,120);
-  g.fillStyle='#fff';g.font='800 150px Rubik,Arial,sans-serif';g.fillText(String(p),360,290);g.font='600 34px Rubik,Arial,sans-serif';g.fillText(`points · ${km} km of EDSA`,360,340);
+  g.fillStyle='#fff';g.font='800 150px Rubik,Arial,sans-serif';g.fillText(String(p),360,290);g.font='600 34px Rubik,Arial,sans-serif';g.fillText(`points · ${km} km of ${ROADN}`,360,340);
   g.font='34px Bungee,Impact,sans-serif';const tw=g.measureText(rank).width+50;g.fillStyle='#ce1126';g.fillRect(360-tw/2,372,tw,60);g.fillStyle='#fcd116';g.fillText(rank,360,416);
   g.fillStyle='#fff';g.font='700 30px Rubik,Arial,sans-serif';g.fillText('Can you beat me?',360,690);return c.toDataURL('image/png')}
 async function over(t){if(gmode==='school'){running=false;musicStop();for(const k in keys)keys[k]=0;document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));showResult(false,t==='__viol'?S.failK:(CRASH_RULE[t]||'lane'));return}
   running=false;musicStop();hud();$('kam').classList.remove('on');for(const k in keys)keys[k]=0;document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));
   const p=Math.floor(S.pts),km=(S.dist/1000).toFixed(2),per=pickPersona(p),rank=per.name;let nb2='';$('goMascot').innerHTML=mascotSVG(per.acc);$('goLine').textContent='"'+per.line+'"';
   if(p>best){best=p;nb2='New high score! ';try{localStorage.setItem('kamoteBestEdsa',best)}catch(e){}}
-  $('goTitle').textContent=rank;$('goText').textContent=`${WHY[t]||''} Caught on camera after ${km} km of EDSA. You scored ${p} points.`;renderLesson(t);
+  $('goTitle').textContent=rank;$('goText').textContent=`${WHY[t]||''} Caught on camera after ${km} km of ${ROADN}. You scored ${p} points.`;renderLesson(t);
   {const n=S.viol.length;let fines=0;for(const v of S.viol)fines+=RULES[v]&&RULES[v].fine||0;
-   shareText=S.loop?`Na-ikot ko ang buong EDSA (23.7 km)! 👑 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:S.laps?`Naabot ko ang dulo ng EDSA! 🏁 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa EDSA${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa EDSA 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
-  const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,short:`${WHY[t]||''}${loc.near?' Caught near '+loc.near+'.':''} ${S.viol.length?`${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} pts).`:'Zero tickets!'}`,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · EDSA-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
-  $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}EDSA ${loc.area} southbound, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
+   shareText=S.loop?`${ROAD==='edsa'?'Na-ikot ko ang buong EDSA (23.7 km)!':`Na-drive ko ang buong ${ROADN} (${(OSM.L/1000).toFixed(1)} km)!`} 👑 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:S.laps?`Naabot ko ang dulo ng ${ROADN}! 🏁 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa ${ROADN}${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa ${ROADN} 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
+  const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,short:`${WHY[t]||''}${loc.near?' Caught near '+loc.near+'.':''} ${S.viol.length?`${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} pts).`:'Zero tickets!'}`,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · '+ROADC+'-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
+  $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}${ROADN} ${loc.area}${ROAD==='edsa'?' southbound':''}, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
 $('dlBtn').addEventListener('click',async()=>{if(!shareBlob)return;const msg=$('ncapMsg');
   if(!DL){const name='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;
@@ -1581,14 +1596,16 @@ function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hid
 function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false}
 $('mapBack').onclick=()=>{afterMap=null;hideAll();$('ovStart').hidden=false};
-document.querySelectorAll('#ovMap [data-map]').forEach(b=>b.addEventListener('click',()=>{const f=afterMap;afterMap=null;if(f)f()}));
+document.querySelectorAll('#ovMap [data-map]').forEach(b=>b.addEventListener('click',async()=>{const real=b.dataset.map==='real';try{localStorage.setItem('kamoteMap',real?'real':'endless')}catch(e){}
+  if(real){b.classList.add('busy');try{await loadRoad(b.dataset.road);realMode=true}catch(e){b.classList.remove('busy');sayC('Could not load that road. Check your connection.','warn');return}b.classList.remove('busy')}else{realMode=false;setRoadTex(true);$('hRoad').textContent='EDSA'}
+  applyMap();const f=afterMap;afterMap=null;if(f)f()}));
 function showTrail(){const k=schoolSaved(),t=$('trail');hideAll();$('ovTrail').hidden=false;$('trProg').textContent=k>=MISSIONS.length?`All ${MISSIONS.length} lessons passed · graduate! 🎓`:`${k} of ${MISSIONS.length} lessons passed`;t.innerHTML='';
   const W=t.clientWidth||340,H=118,A=W*.2,cx=W/2,pts=MISSIONS.map((m,i)=>[cx+A*Math.sin(i*1.05),50+i*H]);t.style.height=(pts[pts.length-1][1]+70)+'px';
   let d=`M${pts[0][0]},${pts[0][1]-50}L${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];d+=`C${x0},${y0+H*.5} ${x1},${y1-H*.5} ${x1},${y1}`}d+=`L${pts[pts.length-1][0]},${pts[pts.length-1][1]+50}`;
   t.innerHTML=`<svg width="${W}" height="${t.style.height}"><path d="${d}" fill="none" stroke="#24272d" stroke-width="54" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3a3e46" stroke-width="46" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fcd116" stroke-opacity=".8" stroke-width="4" stroke-dasharray="14 14"/></svg>`;
   MISSIONS.forEach((m,i)=>{const st=i<k?'done':i===Math.min(k,MISSIONS.length-1)?'cur':'lock',b=document.createElement('button'),[x,y]=pts[i];b.className='tn '+st+(x<cx?' lr':' ll');b.style.left=x+'px';b.style.top=y+'px';
     b.innerHTML=`<span class="dot">${st==='lock'?'🔒':i===MISSIONS.length-1?'🎓':i+1}</span><span class="lb">${m.title}${st==='cur'?'<small>▶ Start here</small>':''}</span>`;
-    if(st!=='lock')b.onclick=()=>{realMode=!!OSM;applyMap();startSchool(i)};t.appendChild(b)});
+    if(st!=='lock')b.onclick=()=>{loadRoad('edsa',false).then(()=>{realMode=true}).catch(()=>{realMode=false}).then(()=>{applyMap();startSchool(i)})};t.appendChild(b)});
   setTimeout(()=>{const c=t.querySelector('.cur');c&&c.scrollIntoView({block:'center'})},50)}
 $('bLessons').onclick=showTrail;$('trBack').onclick=()=>{hideAll();$('ovStart').hidden=false};
 $('btnSchool').onclick=showTrail;
