@@ -267,6 +267,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .c4{background:#fe2c55;color:#fff;text-decoration:none}.c4 .ct span{color:#fff;opacity:.95}.card .ci.tavc{background:radial-gradient(circle at 50% 42%,#ffe15a,#f2b705 72%);box-shadow:0 0 0 3px #25f4ee,3px 0 0 3px #111;overflow:hidden}.card .ci.tavc svg{width:54px;height:54px}
 .info[open] summary{font-size:0;background:#fff;border-color:#fff}.info[open] summary:after{content:'✕';font:700 17px/1 Rubik,sans-serif;font-style:normal;color:#111}
 .cred{cursor:default}.cred .ct span{font-size:12.5px}.cred a{color:inherit}.info summary{position:relative;z-index:7}
+.qnav{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}.qnav .big{margin:0}
 .c1{background:var(--y)}.c2{background:#2a9d4b;color:#fff}.c3{background:#fff}
 .how{width:min(380px,90vw);text-align:left}.how summary{cursor:pointer;font-weight:800;color:var(--y);min-height:44px;display:flex;align-items:center;justify-content:center;list-style:none}.how summary::-webkit-details-marker{display:none}.how ul{margin:6px 0}
 #ncapMsg:empty{display:none}
@@ -386,7 +387,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
   <div class="ov" id="ovQuiz" hidden>
     <h2 id="qTitle">Traffic rules quiz</h2><div class="seg" id="qLang"><button data-ql="en">English</button><button data-ql="fil">Filipino</button></div><p class="small" id="qProg"></p><p class="qtext" id="qText"></p>
     <div class="qopts" id="qOpts"></div><div class="rule" id="qExp" hidden></div>
-    <button class="big" id="qNext" hidden>Next</button><button class="ib topl" id="qBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+    <div class="qnav"><button class="ghost" id="qPrev" hidden>‹ Previous</button><button class="big" id="qNext" hidden>Next</button></div><button class="ib topl" id="qBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
   </div>
 </div>
 
@@ -1600,14 +1601,18 @@ let QZ=null;
 let QL='en';try{QL=localStorage.getItem('kamoteQL')||'en'}catch(e){}
 const QT={en:{t:'Traffic rules quiz',q:(a,b)=>`Question ${a} of ${b}`,ok:'Correct!',no:'Not quite.',next:'Next',see:'See score',got:(a,b)=>`You got ${a} of ${b}.`,perf:'Perfect score!',again:'Review the rules and try again.'},fil:{t:'Quiz sa batas trapiko',q:(a,b)=>`Tanong ${a} sa ${b}`,ok:'Tama!',no:'Mali.',next:'Susunod',see:'Tingnan ang score',got:(a,b)=>`Nakakuha ka ng ${a} sa ${b}.`,perf:'Perfect score!',again:'Balikan ang rules at subukan ulit.'}};
 function qlSync(){document.querySelectorAll('[data-ql]').forEach(b=>b.classList.toggle('sel',b.dataset.ql===QL));$('qTitle').textContent=QZ&&QZ.mock?(QL==='fil'?'Mock LTO exam':'Mock LTO exam'):QT[QL].t}
-document.querySelectorAll('[data-ql]').forEach(b=>b.addEventListener('click',()=>{QL=b.dataset.ql;try{localStorage.setItem('kamoteQL',QL)}catch(e){}qlSync();if(QZ&&QZ.i<QZ.list.length&&!QZ.ans)showQ();else if(QZ&&QZ.i<QZ.list.length&&QZ.ans){QZ.score-=QZ.lastOk?1:0;showQ()}}));
+document.querySelectorAll('[data-ql]').forEach(b=>b.addEventListener('click',()=>{QL=b.dataset.ql;try{localStorage.setItem('kamoteQL',QL)}catch(e){}qlSync();if(QZ&&QZ.i<QZ.list.length)showQ()}));
 function startQuiz(n,back,mock){QZ={list:[...QUIZ.keys()].sort(()=>Math.random()-.5).slice(0,n),i:0,score:0,back,mock};hideAll();$('ovQuiz').hidden=false;qlSync();showQ()}
-function showQ(){const q=(QL==='fil'?QUIZ_FIL:QUIZ)[QZ.list[QZ.i]];QZ.ans=0;QZ.lastOk=0;$('qProg').textContent=QT[QL].q(QZ.i+1,QZ.list.length);$('qText').textContent=q[0];$('qExp').hidden=true;$('qNext').hidden=true;
-  const opts=q[1].map((t,j)=>({t,ok:j===0})).sort(()=>Math.random()-.5);$('qOpts').innerHTML='';
-  opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.t;b.onclick=()=>{if(QZ.ans)return;QZ.ans=1;b.classList.add(o.ok?'ok':'no');if(o.ok){QZ.score++;QZ.lastOk=1}else[...$('qOpts').children].forEach((c,i)=>{if(opts[i].ok)c.classList.add('ok')});
-    const e=$('qExp');e.innerHTML='';const bb=document.createElement('b');bb.textContent=o.ok?QT[QL].ok:QT[QL].no;const sp=document.createElement('span');sp.textContent=q[2];e.append(bb,sp);e.hidden=false;
-    $('qNext').textContent=QZ.i+1<QZ.list.length?QT[QL].next:QT[QL].see;$('qNext').hidden=false};$('qOpts').appendChild(b)})}
-$('qNext').onclick=()=>{QZ.i++;if(QZ.i<QZ.list.length)return showQ();$('qText').textContent=QT[QL].got(QZ.score,QZ.list.length);$('qProg').textContent=QZ.mock?(QZ.score>=30?(QL==='fil'?'✅ PASADO! Kailangan ng 30/40 sa totoong exam.':'✅ PASSED! The real exam needs 30/40.'):(QL==='fil'?'❌ Hindi pa pasado. Kailangan ng 30/40. Subukan ulit!':'❌ Not yet. You need 30/40 to pass. Try again!')):QZ.score===QZ.list.length?QT[QL].perf:QT[QL].again;$('qOpts').innerHTML='';$('qExp').hidden=true;$('qNext').hidden=true};
+function showQ(){const q=(QL==='fil'?QUIZ_FIL:QUIZ)[QZ.list[QZ.i]];QZ.hist=QZ.hist||[];let h=QZ.hist[QZ.i];
+  if(!h){h=QZ.hist[QZ.i]={ord:[0,1,2,3].slice(0,q[1].length).sort(()=>Math.random()-.5),pick:-1}}
+  QZ.ans=h.pick>=0;$('qProg').textContent=QT[QL].q(QZ.i+1,QZ.list.length);$('qText').textContent=q[0];$('qPrev').hidden=QZ.i===0;$('qOpts').innerHTML='';
+  const done=()=>{const ok=h.ord[h.pick]===0,e=$('qExp');[...$('qOpts').children].forEach((c,k)=>{if(h.ord[k]===0)c.classList.add('ok');else if(k===h.pick)c.classList.add('no')});
+    e.innerHTML='';const bb=document.createElement('b');bb.textContent=ok?QT[QL].ok:QT[QL].no;const sp=document.createElement('span');sp.textContent=q[2];e.append(bb,sp);e.hidden=false;
+    $('qNext').textContent=QZ.i+1<QZ.list.length?QT[QL].next:QT[QL].see;$('qNext').hidden=false};
+  h.ord.forEach((oi,k)=>{const b=document.createElement('button');b.textContent=q[1][oi];b.onclick=()=>{if(h.pick>=0)return;h.pick=k;QZ.ans=1;if(oi===0){QZ.score++;QZ.lastOk=1}done()};$('qOpts').appendChild(b)});
+  if(h.pick>=0)done();else{$('qExp').hidden=true;$('qNext').hidden=true}}
+$('qPrev').onclick=()=>{if(QZ&&QZ.i>0){QZ.i--;showQ()}};
+$('qNext').onclick=()=>{QZ.i++;if(QZ.i<QZ.list.length)return showQ();$('qText').textContent=QT[QL].got(QZ.score,QZ.list.length);$('qProg').textContent=QZ.mock?(QZ.score>=30?(QL==='fil'?'✅ PASADO! Kailangan ng 30/40 sa totoong exam.':'✅ PASSED! The real exam needs 30/40.'):(QL==='fil'?'❌ Hindi pa pasado. Kailangan ng 30/40. Subukan ulit!':'❌ Not yet. You need 30/40 to pass. Try again!')):QZ.score===QZ.list.length?QT[QL].perf:QT[QL].again;$('qOpts').innerHTML='';$('qExp').hidden=true;$('qNext').hidden=true;$('qPrev').hidden=true};
 $('qBack').onclick=()=>{hideAll();$(QZ&&QZ.back||'ovStart').hidden=false};
 $('lessonBox').addEventListener('toggle',()=>{if(!$('lessonBox').open)return;setTimeout(()=>{const ov=$('ovOver'),r=$('lessonBox').getBoundingClientRect(),ar=document.querySelector('.acts').getBoundingClientRect(),over=r.bottom-(ar.top-10);if(over>0)ov.scrollBy({top:over,behavior:'smooth'})},40)});
 function renderLesson(t){const r=RULES[CRASH_RULE[t]||'lane'],cnt={};for(const v of S.viol)cnt[v]=(cnt[v]||0)+1;const ks=Object.keys(cnt);let tot=0;
