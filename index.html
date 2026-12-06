@@ -172,7 +172,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .mis b{display:block;color:var(--y);font:400 13px Bungee,sans-serif}
 .toast.bad{color:#ff5a5a}.toast.good{color:#6dff95}.toast.warn{color:#ffb020}
 </style>
-  <div class="kb">↑ Gas · ↓ Brake / Reverse · ← → Steer · Q / E Signal · Space Horn · hold B Seatbelt · P Pause · M Sound</div>
+  <div class="kb">W / ↑ Gas · S / ↓ Brake, hold to reverse · tap A / D Change lane · hold A / D Look around · ← → Steer · Q / E Signal · Space Horn · hold B Seatbelt · P Pause · M Sound</div>
   <div id="strap"></div>
   <div class="dash"></div>
   <div class="cluster"><svg viewBox="0 0 220 86">
@@ -227,7 +227,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .tn.lr .lb{left:76px;text-align:left}.tn.ll .lb{right:76px;text-align:right}
 .tn.done .dot{background:#2fb35c;color:#fff}.tn.done .dot:after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:#2fb35c;font:900 14px/22px Rubik,sans-serif;text-align:center}
 .tn.cur .dot{background:var(--y);color:#111;animation:pulse 1.2s ease-in-out infinite}.tn.cur .lb{color:#fff}.tn.cur .lb small{display:block;color:var(--y);font-size:12px}
-.tn.lock{cursor:default}.tn.lock .dot{font-size:20px;opacity:.6}.tn.lock .lb{opacity:.55}
+.tn.drill .dot{border-radius:20px;font-size:24px}.tn.lock{cursor:default}.tn.lock .dot{font-size:20px;opacity:.6}.tn.lock .lb{opacity:.55}
 @keyframes pulse{50%{box-shadow:0 5px 0 #0008,0 0 0 10px #fcd11633}}
 #ovTrail{justify-content:flex-start;overflow-y:auto}#trBack{position:fixed;z-index:3}
 .pers{width:clamp(120px,36vw,170px);margin-bottom:-8px;animation:wob 1.6s ease-in-out infinite}.pers svg{width:100%;display:block;overflow:visible;filter:drop-shadow(3px 4px 0 #0007)}
@@ -1092,7 +1092,7 @@ function update(dt){
   else if(S.spd>=0){if(keys.G)S.spd+=11*dt;else if(!keys.B&&!S.hold)S.spd+=(12-S.spd)*.5*dt;if(keys.B&&S.spd>0)S.spd=Math.max(0,S.spd-(WX==='rainy'?17:24)*dt)}
   if(S.spd<-.2){S.revB=(S.revB||0)-dt;if(S.revB<=0){S.revB=.9;if(A)tone({f0:1180,dur:.22,gain:.07})}}else S.revB=0;if(S.flood>0){S.flood-=dt;S.spd=Math.min(S.spd,9)}
   S.spd=clamp(S.spd,-4.2,MAX);
-  const st=keys.R-keys.L;S.steer+=(st-S.steer)*Math.min(1,dt*8);S.x+=S.steer*(4+S.spd*.17)*(WX==='rainy'?.85:1)*dt;
+  let st=keys.R-keys.L;if(st)S.lcT=null;else if(S.lcT!=null){const dx=LX[S.lcT]-S.x;if(Math.abs(dx)<.12)S.lcT=null;else st=clamp(dx*.9,-1,1)}S.steer+=(st-S.steer)*Math.min(1,dt*8);S.x+=S.steer*(4+S.spd*.17)*(WX==='rainy'?.85:1)*dt;
   if(Math.abs(S.x)>=6.1){const left=S.x<0;S.x=left?-6.1:6.1;if(S.inv<=0&&S.spd>2){sideHit(left);if(!running)return}}
   const k=Math.max(0,S.spd*3.6);
   S.screech=clamp(Math.abs(S.steer)*(k-45)/45,0,1);if(keys.B&&k>55)S.screech=Math.max(S.screech,.7);
@@ -1235,18 +1235,27 @@ const RULES={
   solid:{name:'Crossing a solid line',what:'A solid white line means stay in your lane. Change lanes only where the line is broken, and always signal.',law:'Pavement markings are official traffic control devices. A broken line allows lane changes when safe; a solid line does not.'},
   box:{name:'Blocking the yellow box',what:'Enter a yellow box junction only if your exit is clear. Wait before the box, never stop inside it.',law:'MMDA rules prohibit stopping inside a yellow box junction; it keeps intersections open for cross traffic.'},
   overtake:{name:'Overtaking on the right',what:'Overtake on the LEFT of the vehicle ahead, with a signal, and only where it is safe and allowed.',law:'RA 4136, Sec. 39: the driver of an overtaking vehicle shall pass at a safe distance to the left.'},
+  stopline:{name:'Missing the stop box',what:'Ease off the gas early, then brake smoothly so your front bumper stops between the two lines. Stopped short? Creep forward slowly.',law:'Practice drill: accurate, smooth stopping is a basic skill checked in practical driving tests.'},
+  slalom:{name:'Missing a cone gate',what:'Look ahead to the NEXT gate, not the cone in front of you. Keep a steady, slow speed and steer smoothly.',law:'Practice drill: steering control at low speed, without touching any cone.'},
+  estop:{name:'Emergency stop failed',what:'When something suddenly enters your lane, brake hard and straight. Don\'t swerve: you might hit someone you didn\'t see.',law:'Defensive-driving rule: at speed, braking straight in your lane is usually safer than swerving.'},
+  yield:{name:'Not yielding at the intersection',what:'At an intersection without lights, when two vehicles arrive at about the same time, the driver on the LEFT gives way to the vehicle on the RIGHT.',law:'RA 4136, Sec. 42(a): when two vehicles approach or enter an intersection at about the same time, the driver on the left yields the right of way to the vehicle on the right.'},
+  leftturn:{name:'Unsafe left turn',what:'To turn left: move to the leftmost lane early, signal left, stop at the line, and let oncoming traffic going straight pass first.',law:'RA 4136, Sec. 42(c): a driver turning left must yield to vehicles coming from the opposite direction that are in the intersection or close enough to be a hazard.'},
   lane:{name:'Losing control',what:'Steer smoothly, keep your speed down and stay within your lane.',law:'RA 4136 penalizes reckless driving.'}};
 const CRASH_RULE={dog:'animal',cat:'animal',ped:'ped',trike:'rear',wrong:'counter',branch:'debris',car:'rear',bus:'rear',jeep:'rear',moto:'side',works:'works',barrier:'lane',curb:'lane',stalled:'stalled',amb:'side'};
 const MISSIONS=[
   {id:'belt',title:'Buckle up, keep to 60',brief:'Fasten your seatbelt first, then drive 600 m without going over 60 km/h.',rule:'belt'},
+  {id:'d_stop',drill:1,wx:'sunny',title:'Drill: Stop in the box',brief:'Three stop boxes are painted on the road. Brake smoothly and stop with your front bumper between the two yellow lines. Stopped short? Creep forward. Past the box? Fail.',rule:'stopline'},
   {id:'signal',title:'Signal every lane change',brief:'Change lanes 3 times. Tap the signal for the direction you are going before you steer.',rule:'signal'},
+  {id:'d_slalom',drill:1,wx:'sunny',title:'Drill: Cone slalom',brief:'Weave through 6 cone gates, left and right. Keep about 20–30 km/h, look ahead to the next gate and don\'t touch a cone. No signal needed on the cone course.',rule:'slalom'},
   {id:'amb',title:'Give way to the ambulance',brief:'An ambulance will come up behind you. Check your mirrors, signal and move out of its lane.',rule:'ambulance',ev:{amb:7},ev0:'amb'},
   {id:'stalled',title:'Stalled car ahead',brief:'A car has broken down ahead. Spot its red warning triangle, signal and pass it in another lane.',rule:'stalled',ev:{stalled:2},ev0:'stalled'},
   {id:'enf',title:'Obey the traffic enforcer',brief:'An enforcer will stop traffic for people crossing. Stop before the white line and wait for the go signal.',rule:'enforcer',ev:{enf:2},ev0:'enf'},
   {id:'phone',title:'Phone down',brief:'Your phone will buzz while you drive. Do not reply.',rule:'phone',ev:{phone:6},ev0:'phone'},
   {id:'gap',title:'Keep your distance',brief:'Heavy traffic ahead. Drive 800 m and stay 2–3 seconds behind the car in front. No tailgating.',rule:'tail',dist:800},
+  {id:'d_estop',drill:1,wx:'sunny',title:'Drill: Emergency stop',brief:'Get up to 40 km/h. Somewhere ahead, a ball will roll into your lane. Brake hard and straight and stop before it. Don\'t swerve. Do it 2 times.',rule:'estop'},
   {id:'horn',title:'Easy on the horn',brief:'1) A jeepney will stop in your lane to load passengers. Be patient: wait or change lanes with a signal. Don\'t honk! 2) Then a car will swerve into your lane. That IS real danger: tap the horn to warn it.',rule:'horn',ev:{jeepstop:3,merge:24}},
   {id:'light',title:'Stop on red',brief:'A traffic light is ahead. Green: go. Yellow: stop if you safely can. Red: stop behind the white line and wait for green.',rule:'redlight',ev:{tl:3},ev0:'tl'},
+  {id:'d_int',drill:1,wx:'sunny',title:'Drill: Intersection right of way',brief:'No traffic lights here. 1) A car comes from your RIGHT at the same time: stop and let it go first. 2) A car comes from your LEFT: it must give way to you, so go. 3) Left turn: move to the leftmost lane, signal left, stop at the line, let the oncoming car pass, then press Gas to turn.',rule:'yield'},
   {id:'lines',title:'Solid vs broken lines',brief:'Broken white line: you may change lanes (with a signal). Solid white line: stay in your lane, even behind a slow jeepney. Get through 2 solid-line zones without changing lanes.',rule:'solid',ev:{solid:3,solid2:38}},
   {id:'box',title:'Don\'t block the box',brief:'A yellow box junction is ahead and traffic is stopped beyond it. Wait BEFORE the yellow box until there is room on the other side. Never stop inside it.',rule:'box',ev:{box:3},ev0:'box'},
   {id:'pass',title:'Overtake on the left',brief:'Slow vehicles will block your lane. Signal and pass them on their LEFT side, then return. Passing on the right is not allowed. Overtake 2 vehicles.',rule:'overtake',ev:{slow:3,slow2:30}},
@@ -1522,6 +1531,62 @@ const YBT=cvs(256,256,(g,w,h)=>{g.strokeStyle='#f2c200';g.lineWidth=10;g.strokeR
 function boxModel(){const p=new T.Group(),m=new T.Mesh(new T.PlaneGeometry(13.8,14).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:YBT,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2}));m.position.y=.02;p.add(m);board(p,signTex('ybox',256,160,'#f2c200',[['DON\'T BLOCK',56,34,'#111'],['THE BOX',110,40,'#111']]),1.7,1.05,8.3,2.3,7,0);mk(CYL,0x8a8f96,.08,2,.08,8.3,1,7.1,p);return p}
 function spawnBox(){const o=add({t:'ybox',nocol:1,w:0,l:14,v:0,m:boxModel(),lane:-1,x:0,held:[],waitT:0},-180);for(let l=0;l<4;l++){const b=vehicle(l===1?'bus':'car'),q=add({t:l===1?'bus':'car',ai:1,ot:1,w:b.w,l:b.l,m:b.m,v:0,cruise:0,lane:l,x:LX[l]},-180-7-b.l/2-1.5-rnd(0,2));o.held.push(q)}}
 function spawnSlow(){const lane=Math.max(1,laneOf(S.x)),isJ=Math.random()<.5,b=isJ?jeepModel():vehicle('bus');add({t:isJ?'jeep':'bus',ai:1,ot:1,w:b.w,l:b.l,m:b.m,v:5,cruise:5,lane,x:LX[lane],stopT:1e9,stopped:0,slowp:1},-120);if(isJ)b.m.userData.bub&&(b.m.userData.bub.visible=false)}
+// --- drills ---
+function coneModel(){const p=new T.Group();mk(BOX,0x222222,.62,.05,.62,0,.025,0,p);mk(CONE,0xff6a00,.6,1,.6,0,.53,0,p);mk(CYL,0xf4f4f0,.36,.12,.36,0,.62,0,p);return p}
+function stopBoxModel(){const p=new T.Group();for(const z of[-2,2])mk(BOX,0xf2c200,13.8,.02,.3,0,.025,z,p).castShadow=false;for(const x of[-6.75,6.75])mk(BOX,0xf2c200,.3,.02,4.3,x,.025,0,p).castShadow=false;board(p,signTex('sbox',256,160,'#f2c200',[['STOP',58,44,'#111'],['IN THE BOX',112,30,'#111']]),1.7,1.05,8.3,2.3,6,0);mk(CYL,0x8a8f96,.08,2,.08,8.3,1,6.1,p);return p}
+function ballModel(){const p=new T.Group(),b=new T.Group();mk(SPH,0xd62828,.56,.56,.56,0,0,0,b);const r=mk(new T.TorusGeometry(.28,.04,6,20),0xffffff,1,1,1,0,0,0,b);r.rotation.y=Math.PI/2;b.position.y=.28;p.add(b);p.userData.b=b;return p}
+function crossModel(){const p=new T.Group(),m=new T.Mesh(new T.PlaneGeometry(90,14).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x34373c,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2}));m.position.y=.02;m.receiveShadow=true;p.add(m);
+  mk(BOX,0xf2f2ee,13.8,.02,.45,0,.03,8,p).castShadow=false;for(let x=-44;x<44;x+=4)if(Math.abs(x)>7)mk(BOX,0xf2f2ee,2,.02,.16,x,.03,0,p).castShadow=false;
+  board(p,signTex('xing',256,160,'#ffffff',[['INTERSECTION',58,30,'#c8202f'],['NO SIGNAL',108,30,'#111']],'#c8202f'),1.7,1.05,8.3,2.3,12,0);mk(CYL,0x8a8f96,.08,2,.08,8.3,1,12.1,p);return p}
+function drillStart(m){S.drill=m.id;S.next=1e9;S.otk=1e9;S.dk=0;S.dT=1.2;S.dp='';if(m.id==='d_int')S.onc=1e9;for(const o of S.obs)if(o.ai)o.dead=1}
+function dFade(){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .35s;z-index:40;pointer-events:none';document.body.appendChild(f);requestAnimationFrame(()=>{f.style.opacity=.9;setTimeout(()=>{f.style.opacity=0;setTimeout(()=>f.remove(),400)},450)})}
+function drillTick(dt){const id=S.drill,k=S.spd*3.6;S.dT=Math.max(0,S.dT-dt);
+  if(id==='d_stop'){const b=S.dbox;
+    if(!b&&S.dT<=0&&S.dk<3){S.dbox=add({t:'sbox',nocol:1,w:0,l:5,v:0,m:stopBoxModel(),lane:-1,x:0},-120);if(!S.dk)sayC('Stop box ahead: stop inside it','warn')}
+    if(b&&!b.ok){const e=b.z+2.3;
+      if(S.spd<.3&&b.z>=-4.3&&b.z<=-.3){b.ok=1;S.dk++;S.dbox=null;S.dT=1.5;sayC(Math.abs(e)<.7?'Perfect stop! 🎯':'Good stop ✓ Inside the box','good');sDing();if(S.dk>=3)S.passT=1.5}
+      else if(b.z>-.3){S.dbox=null;viol('stopline');return}}
+    S.dp=`Stop boxes: ${S.dk}/3`+(b&&!b.ok&&b.z>-70?(b.z<-4.3?(S.spd<.3?' · creep forward':' · ease in…'):' · STOP!'):'');return}
+  if(id==='d_slalom'){
+    if(!S.gates){S.gates=[];for(let i=0;i<6;i++){const gx=i%2?3.5:-3.5,z=-70-i*32,g=add({t:'gate',nocol:1,w:0,l:1,v:0,m:new T.Group(),lane:-1,x:gx},z);g.cones=[-2,2].map(o=>add({t:'cone',nocol:1,w:0,l:.6,v:0,m:coneModel(),lane:-1,x:gx+o},z));S.gates.push(g)}sayC('Weave through the cone gates','warn')}
+    for(const g of S.gates){for(const c of g.cones)if(!c.down&&Math.abs(c.x-S.x)<1.15&&c.z>-2.6&&c.z<2.6){c.down=1;c.m.rotation.z=(c.x>S.x?-1:1)*1.4;tone({type:'triangle',f0:220,dur:.12,gain:.08});viol('slalom');return}
+      if(!g.done&&g.z>=0){g.done=1;if(Math.abs(S.x-g.x)<2){S.dk++;tone({f0:880+S.dk*60,dur:.1,gain:.06});if(S.dk>=6)S.passT=1.5}else{viol('slalom');return}}}
+    S.dp=`Cone gates: ${S.dk}/6`+(k>40?' · slow down a bit':k<8&&S.dk<6?' · keep moving':'');return}
+  if(id==='d_estop'){const de=S.de||(S.de={ph:'spd',t:rnd(1.5,4)});
+    if(de.ph==='spd'){if(k>=38){de.t-=dt;if(de.t<=0){const lane=laneOf(S.x),side=lane<2?-1:1,z=-(S.spd*1.2+S.spd*S.spd/40+6);de.ball=add({t:'ball',nocol:1,w:0,l:.6,v:0,m:ballModel(),lane:-1,x:LX[lane]+side*3.4},z);de.dir=-side;de.tx=S.x;de.lane=lane;de.ph='ball'}}
+      S.dp=`Emergency stops: ${S.dk}/2 · get to 40 km/h`;return}
+    const b=de.ball;if(b){const dx=de.tx-b.x;b.x+=Math.sign(dx)*Math.min(Math.abs(dx),(de.ph==='away'?5:4)*dt);if(Math.abs(dx)>.01)b.m.userData.b.rotation.z-=Math.sign(dx)*dt*9}
+    if(de.ph==='ball'){
+      if(laneOf(S.x)!==de.lane){viol('estop');return}
+      if(b.z>-2.7&&Math.abs(b.x-S.x)<1.3){sCrash();viol('estop');return}
+      if(S.spd<.3){sayC(`Stopped ${Math.max(0,-b.z-2.3).toFixed(1)} m before the ball ✓`,'good');sDing();S.dk++;de.ph='away';de.tx=b.x+de.dir*14;de.t=1.8;if(S.dk>=2)S.passT=1.6;S.dp=`Emergency stops: ${S.dk}/2`;return}
+      S.dp='⚠️';return}
+    de.t-=dt;if(de.t<=0){if(b)b.dead=1;S.de={ph:'spd',t:rnd(2,5)}}S.dp=`Emergency stops: ${S.dk}/2`;return}
+  if(id==='d_int'){let I=S.di;
+    if(!I&&S.dT<=0&&S.dk<3){I=S.di=add({t:'xing',nocol:1,w:0,l:14,v:0,m:crossModel(),lane:-1,x:0},-160);I.r=S.dk;I.wt=0;sayC(['Intersection ahead: no traffic light','Another intersection ahead','Left turn ahead: get in the leftmost lane'][S.dk],'warn')}
+    if(!I){S.dp=`Intersections: ${S.dk}/3`;return}
+    const dl=-2.3-(I.z+8),done=()=>{S.dk++;S.di=null;S.dT=1.2;I.car&&(I.car.dead=1);sDing();if(S.dk>=3)S.passT=1.6};
+    if(I.r<2){const fromR=I.r===0;
+      if(!I.car&&dl<95){const b=vehicle('car');b.m.rotation.y=fromR?Math.PI/2:-Math.PI/2;I.car=add({t:'xcar',nocol:1,w:0,l:0,v:0,m:b.m,lane:-1,x:fromR?48:-48},I.z);I.car.hx=b.l/2;I.car.vx=8}
+      const c=I.car;
+      if(c){c.z=I.z+(fromR?-3.5:3.5);
+        if(!c.go){c.vx=clamp(Math.abs(c.x-S.x)/Math.max(.6,(dl+8)/Math.max(S.spd,2.5)),4,13);if(dl<28)c.go=1}
+        if(fromR)c.x-=c.vx*dt;else if(!I.clr)c.x=Math.min(-8.8,c.x+c.vx*dt);else c.x+=10*dt;
+        if(Math.abs(c.x-S.x)<c.hx+.9&&Math.abs(c.z)<2.3+1){sCrash();viol('yield');return}
+        const passed=c.x+c.hx<S.x-1.2;
+        if(fromR&&dl<0&&!passed&&c.x-c.hx<S.x+25){viol('yield');return}
+        if(fromR&&passed&&!I.said&&S.spd<.5){I.said=1;sayC('Clear. Go!','good')}
+        if(!fromR&&S.spd<.3&&dl>-1&&dl<9){I.wt+=dt;if(I.wt>3.5&&!I.said){I.said=1;sayC('The car on your LEFT must yield. You may go.','warn')}}}
+      if(I.z-7>2.3){I.clr=1;sayC(fromR?'You gave way to the car on the right ✓':'Right of way is yours: the car on the left yielded ✓','good');done()}
+      S.dp=fromR?'Car from the RIGHT: let it go first':'Car from the LEFT: it yields to you';return}
+    // left turn
+    if(!I.car&&dl<40){const b=vehicle('car');b.m.rotation.y=Math.PI;I.car=add({t:'xcar',nocol:1,w:0,l:0,v:-13,m:b.m,lane:-1,x:OL[0]},I.z-80)}
+    const c=I.car,passed=c&&c.z>I.z+10;
+    if(dl<0){viol('leftturn');return}
+    const inL=laneOf(S.x)===0,ready=inL&&S.sig===-1&&S.spd<.3&&dl<10;
+    if(ready&&passed){S.dp='Clear! Press Gas to turn left';if(keys.G){dFade();I.dead=1;sayC('Turned left safely ✓','good');done();S.spd=4;setSig(0);return}}
+    else S.dp=!inL?'Move to the leftmost lane (signal first)':S.sig!==-1?'Signal LEFT':dl>=10?'Stop at the white line':!passed?'Wait for the oncoming car…':'';
+    return}}
 function fire(e){if(e==='tl')spawnTL();else if(e==='solid'||e==='solid2')spawnSolid();else if(e==='box')spawnBox();else if(e==='slow'||e==='slow2')spawnSlow();else if(e==='jeepstop')spawnJeepStop();else if(e==='merge')spawnMerge();else if(e==='amb')spawnAmb();else if(e==='stalled')spawnStalled();else if(e==='enf')spawnEnf();else if(e==='phone')phoneEvent()}
 
 // --- per-frame rule checks ---
@@ -1532,8 +1597,8 @@ function eduTick(dt){if(S)S.blinkF=0;
   const lim=gmode==='school'?60:LIM;if(k>lim+2){S.spdT+=dt;if(S.spdT>1.5&&!S.spdF){S.spdF=1;viol('speed')}}else if(k<lim-2){S.spdT=0;S.spdF=0}
   if(S.sig){S.sigAge+=dt;const on=(S.sigAge*2.6)%1<.5;if(on!==S.sigOn){S.sigOn=on;tone({type:'square',f0:on?1800:1400,dur:.03,gain:.04,lp:3000})}}else S.sigOn=false;
   if(S.sigCancel>0){S.sigCancel-=dt;if(S.sigCancel<=0)setSig(0)}
-  S.sigHintCD=Math.max(0,(S.sigHintCD||0)-dt);{const off=S.x-LX[S.lane],dir=Math.sign(off);if(Math.abs(off)>.95&&S.spd>3&&S.sig!==dir&&S.sigHintCD<=0&&(S.lane+dir)>=0&&(S.lane+dir)<4&&(S.sigHints||0)<4){S.sigHintCD=8;S.sigHints=(S.sigHints||0)+1;const b=$(dir<0?'sigL':'sigR');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');}}
-  const ln=laneH(S.x,S.lane);if(ln!==S.lane){const dir=ln>S.lane?1:-1,sz=S.obs.find(o=>o.t==='solid'&&o.z-o.l/2<-1&&o.z+o.l/2>-1);if(sz){sz.bad=1;viol('solid');S.lane=ln}else if(S.sig===dir&&S.sigAge>.3){S.sigOK++;S.sigCancel=.8;S.pts+=20}else viol('signal');S.lane=ln}
+  S.sigHintCD=Math.max(0,(S.sigHintCD||0)-dt);{const off=S.x-LX[S.lane],dir=Math.sign(off);if(Math.abs(off)>.95&&S.spd>3&&S.sig!==dir&&S.sigHintCD<=0&&(S.lane+dir)>=0&&(S.lane+dir)<4&&(S.sigHints||0)<4&&S.drill!=='d_slalom'){S.sigHintCD=8;S.sigHints=(S.sigHints||0)+1;const b=$(dir<0?'sigL':'sigR');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');}}
+  const ln=laneH(S.x,S.lane);if(ln!==S.lane&&(S.drill==='d_slalom'||S.drill==='d_estop'))S.lane=ln;else if(ln!==S.lane){const dir=ln>S.lane?1:-1,sz=S.obs.find(o=>o.t==='solid'&&o.z-o.l/2<-1&&o.z+o.l/2>-1);if(sz){sz.bad=1;viol('solid');S.lane=ln}else if(S.sig===dir&&S.sigAge>.3){S.sigOK++;S.sigCancel=.8;S.pts+=20}else viol('signal');S.lane=ln}
   let lead=null;for(const o of S.obs)if((o.ai||o.t==='stalled')&&!o.nocol&&Math.abs(o.x-S.x)<1.7&&o.z<-1&&(!lead||o.z>lead.z))lead=o;
   if(lead&&S.spd>4&&(-lead.z-lead.l/2-2.3)/S.spd<(WX==='rainy'?1.3:.9)&&lead.v<S.spd+2){S.tailT+=dt;if(S.tailT>1.6&&S.tailCD<=0){S.tailT=0;S.tailCD=6;viol('tail')}}else S.tailT=0;
   for(const e in S.ev){S.ev[e]-=dt;if(S.ev[e]<=0){fire(e);if(gmode==='school')delete S.ev[e];else S.ev[e]=e==='amb'?rnd(60,100):e==='stalled'?rnd(45,80):e==='enf'?rnd(80,130):rnd(50,90)}}
@@ -1589,8 +1654,9 @@ function eduTick(dt){if(S)S.blinkF=0;
         for(const p of ud.peds){const mv=p.x>-6.6,old=p.age!=='adult';p.x=Math.max(-6.6,p.x-p.cv*dt);p.g.position.x=p.x;p.ph+=dt*p.cv*(old?6:4.6);const st=p.h.up.rotation.x;walkPose(p.h,mv?p.ph:0,mv?(old?.24:.42):0);p.h.up.rotation.x=st}}
       else{ud.arm.rotation.z=Math.PI*.5+Math.sin(S.t*6)*.4;for(const p of ud.peds)p.g.visible=false}}
   }
+  if(gmode==='school'&&S.drill&&!S.endT&&!S.passT){drillTick(dt);if(!running)return}
   if(gmode==='school'&&!S.endT&&!S.passT){const m=MISSIONS[mi];let p='';
-    if(m.id==='belt'){p=`${Math.min(600,Math.floor(S.dist))}/600 m`+(S.belt?'':' · buckle up!');if(S.belt&&S.dist>=600)S.passT=1.2}
+    if(m.drill)p=S.dp||'';else if(m.id==='belt'){p=`${Math.min(600,Math.floor(S.dist))}/600 m`+(S.belt?'':' · buckle up!');if(S.belt&&S.dist>=600)S.passT=1.2}
     else if(m.id==='signal'){p=`${S.sigOK}/3 signaled lane changes`;if(S.sigOK>=3)S.passT=1.2}
     else if(m.id==='lines'){const k=S.solidOK||0;p=`Solid-line zones: ${k}/2`;if(k>=2)S.passT=1.5}
     else if(m.id==='pass'){const k=S.passOK||0;p=`Overtakes on the left: ${k}/2`;if(k>=2)S.passT=1.5}
@@ -1603,10 +1669,11 @@ function eduTick(dt){if(S)S.blinkF=0;
 
 // --- missions, results, quiz ---
 function hideAll(){['ovQPick','ovTrail','ovStart','ovMap','ovOver','ovPause','ovBrief','ovResult','ovQuiz'].forEach(id=>$(id).hidden=true)}
+(()=>{try{if(localStorage.getItem('kamoteSchoolV')!=='2'){const OLD=['belt','signal','amb','stalled','enf','phone','gap','horn','light','lines','box','pass','final'],k=+localStorage.getItem('kamoteSchool')||0;if(k>0)localStorage.setItem('kamoteSchool',MISSIONS.findIndex(m=>m.id===OLD[Math.min(k,13)-1])+1);localStorage.setItem('kamoteSchoolV','2')}}catch(e){}})();
 function schoolSaved(){try{return Math.min(MISSIONS.length,+localStorage.getItem('kamoteSchool')||0)}catch(e){return 0}}
-function updateSchoolBtn(){const k=schoolSaved();$('schoolSub').textContent=k>=MISSIONS.length?`All ${MISSIONS.length} lessons passed 🎓 Replay any lesson`:k?`${k} of ${MISSIONS.length} lessons passed · keep going`:`${MISSIONS.length} lessons on real traffic rules`}
-function startSchool(i){mi=i;statPost('school');gmode='school';const m=MISSIONS[i];hideAll();$('bNum').textContent=`Mission ${i+1} of ${MISSIONS.length}`;$('bTitle').textContent=m.title;$('bText').textContent=m.brief;ruleCard($('bRule'),'The rule',RULES[m.rule]);$('ovBrief').hidden=false}
-$('bGo').onclick=()=>{gmode='school';start();S.lives=1;S.ev={...(MISSIONS[mi].ev||{})};$('misT').textContent=`Mission ${mi+1}: ${MISSIONS[mi].title}`};
+function updateSchoolBtn(){const k=schoolSaved();$('schoolSub').textContent=k>=MISSIONS.length?`All ${MISSIONS.length} lessons passed 🎓 Replay any lesson`:k?`${k} of ${MISSIONS.length} lessons passed · keep going`:`${MISSIONS.length-MISSIONS.filter(m=>m.drill).length} lessons + ${MISSIONS.filter(m=>m.drill).length} driving drills`}
+function startSchool(i){mi=i;statPost('school');gmode='school';const m=MISSIONS[i];hideAll();$('bNum').textContent=`${m.drill?'🎯 Drill':'Lesson'} · step ${i+1} of ${MISSIONS.length}`;$('bTitle').textContent=m.title;$('bText').textContent=m.brief;ruleCard($('bRule'),'The rule',RULES[m.rule]);$('ovBrief').hidden=false}
+$('bGo').onclick=()=>{gmode='school';start();S.lives=1;S.ev={...(MISSIONS[mi].ev||{})};if(MISSIONS[mi].drill)drillStart(MISSIONS[mi]);$('misT').textContent=MISSIONS[mi].drill?'🎯 '+MISSIONS[mi].title:`Mission ${mi+1}: ${MISSIONS[mi].title}`};
 function showResult(pass,k){running=false;musicStop();for(const kk in keys)keys[kk]=0;$('phone').hidden=true;$('kam').classList.remove('on');const m=MISSIONS[mi];
   if(pass){try{if(mi+1>schoolSaved())localStorage.setItem('kamoteSchool',mi+1)}catch(e){}sDing();if(mi+1>=MISSIONS.length)statPost('grad')}
   hideAll();$('rTitle').textContent=pass?'Passed!':'Failed';$('rMis').textContent=`Mission ${mi+1}/${MISSIONS.length}: ${m.title}`;
@@ -1760,8 +1827,8 @@ function showTrail(){const k=schoolSaved(),t=$('trail');hideAll();$('ovTrail').h
   const W=t.clientWidth||340,H=118,A=W*.2,cx=W/2,pts=MISSIONS.map((m,i)=>[cx+A*Math.sin(i*1.05),50+i*H]);t.style.height=(pts[pts.length-1][1]+70)+'px';
   let d=`M${pts[0][0]},${pts[0][1]-50}L${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];d+=`C${x0},${y0+H*.5} ${x1},${y1-H*.5} ${x1},${y1}`}d+=`L${pts[pts.length-1][0]},${pts[pts.length-1][1]+50}`;
   t.innerHTML=`<svg width="${W}" height="${t.style.height}"><path d="${d}" fill="none" stroke="#24272d" stroke-width="54" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3a3e46" stroke-width="46" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fcd116" stroke-opacity=".8" stroke-width="4" stroke-dasharray="14 14"/></svg>`;
-  MISSIONS.forEach((m,i)=>{const st=i<k?'done':i===Math.min(k,MISSIONS.length-1)?'cur':'lock',b=document.createElement('button'),[x,y]=pts[i];b.className='tn '+st+(x<cx?' lr':' ll');b.style.left=x+'px';b.style.top=y+'px';
-    b.innerHTML=`<span class="dot">${st==='lock'?'🔒':i===MISSIONS.length-1?'🎓':i+1}</span><span class="lb">${m.title}${st==='cur'?'<small>▶ Start here</small>':''}</span>`;
+  MISSIONS.forEach((m,i)=>{const st=i<k?'done':i===Math.min(k,MISSIONS.length-1)?'cur':'lock',b=document.createElement('button'),[x,y]=pts[i];b.className='tn '+st+(m.drill?' drill':'')+(x<cx?' lr':' ll');b.style.left=x+'px';b.style.top=y+'px';
+    b.innerHTML=`<span class="dot">${st==='lock'?'🔒':i===MISSIONS.length-1?'🎓':m.drill?'🎯':i+1}</span><span class="lb">${m.title}${st==='cur'?'<small>▶ Start here</small>':''}</span>`;
     if(st!=='lock')b.onclick=()=>{loadRoad('edsa',false).then(()=>{realMode=true}).catch(()=>{realMode=false}).then(()=>{applyMap();startSchool(i)})};t.appendChild(b)});
   setTimeout(()=>{const c=t.querySelector('.cur');c&&c.scrollIntoView({block:'center'})},50)}
 $('bLessons').onclick=showTrail;document.addEventListener('click',e=>{const d=document.querySelector('.info[open]');if(d&&!e.target.closest('.infop .card')&&!e.target.closest('.info summary'))d.removeAttribute('open')});$('trBack').onclick=()=>{hideAll();$('ovStart').hidden=false};
@@ -1775,13 +1842,17 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let id=nul
 const hb=$('horn');hb.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();hb.classList.add('on');horn()});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>hb.addEventListener(ev,()=>hb.classList.remove('on')));
 game.addEventListener('touchmove',e=>{if(!e.target.closest('.ov'))e.preventDefault()},{passive:false});game.addEventListener('gesturestart',e=>e.preventDefault());
-const KM={ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R',ArrowUp:'G',w:'G',ArrowDown:'B',s:'B'};
-addEventListener('keydown',e=>{if(KM[e.key]){keys[KM[e.key]]=1;e.preventDefault()}
+const KM={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'G',w:'G',W:'G',ArrowDown:'B',s:'B',S:'B'};
+// desktop A/D: tap = one lane over, hold = look left/right
+const AD={};function adDown(dir){if(AD[dir])return;AD[dir]=performance.now();AD['h'+dir]=setTimeout(()=>{if(AD[dir]&&running&&!paused){AD['p'+dir]=1;LOOK.t=dir<0?1.15:-1.15}},230)}
+function adUp(dir){if(!AD[dir])return;clearTimeout(AD['h'+dir]);const panned=AD['p'+dir];AD[dir]=0;AD['p'+dir]=0;if(panned){if(!AD[-dir])LOOK.t=0;return}if(!running||paused||!S)return;const base=S.lcT??laneOf(S.x);S.lcT=clamp(base+dir,0,3)}
+addEventListener('keydown',e=>{const kl=e.key.length===1?e.key.toLowerCase():e.key;if(kl==='a'||kl==='d'){e.preventDefault();if(!e.repeat)adDown(kl==='a'?-1:1)}
+  else if(KM[e.key]){keys[KM[e.key]]=1;e.preventDefault()}
   else if(e.key===' '){e.preventDefault();if(running)horn();else if(!$('ovStart').hidden||!$('ovOver').hidden)start()}
   else if(e.key==='p'||e.key==='P'||e.key==='Escape')pause(!paused);else if(e.key==='m'||e.key==='M')$('bMute').click();else if(running&&(e.key==='q'||e.key==='Q'))setSig(-1);else if(running&&(e.key==='e'||e.key==='E'))setSig(1);else if((e.key==='b'||e.key==='B')&&!e.repeat)beltDown()});
-addEventListener('keyup',e=>{if(KM[e.key])keys[KM[e.key]]=0;if(e.key==='b'||e.key==='B')beltUp()});
+addEventListener('keyup',e=>{const kl=e.key.length===1?e.key.toLowerCase():e.key;if(kl==='a'||kl==='d')adUp(kl==='a'?-1:1);if(KM[e.key])keys[KM[e.key]]=0;if(e.key==='b'||e.key==='B')beltUp()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);if(A)A.ctx.suspend()}});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;adUp(-1);adUp(1)});
 
 setQ(high);hud();requestAnimationFrame(loop);
 }
