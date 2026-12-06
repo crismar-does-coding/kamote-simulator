@@ -784,8 +784,9 @@ function motoModel(){const bl=brakeMat(),p=inst(motoG(),{paint:paintM(pick([0x11
   plateOn(p,0,.62,.98,.24,.1);p.userData.bl=bl;return{m:p,w:.8,l:1.9}}
 const stripeTex=cvs(128,64,(g,w,h)=>{for(let x=-64;x<w;x+=32){g.fillStyle='#ff6a00';g.beginPath();g.moveTo(x,h);g.lineTo(x+16,h);g.lineTo(x+48,0);g.lineTo(x+32,0);g.fill()}g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,w,h)});
 const BLOCKERS=new Set(['works','stalled','flood','branch']);
+const BLINKL=new T.MeshStandardMaterial({color:0x4a2a00,emissive:0xffa000,emissiveIntensity:3}),BLINKS=new T.SpriteMaterial({map:GLOWT,color:0xffb020,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
 function works(){const p=new T.Group();const SM=MT({map:stripeTex,roughness:.6});
-  for(const x of[-1.1,0,1.1]){mk(BOX,SM,1.05,.9,.25,x,.65,0,p);for(const dx of[-.4,.4])mk(BOX,0x333333,.08,.25,.4,x+dx,.12,0,p)}
+  for(const x of[-1.1,0,1.1]){mk(BOX,SM,1.05,.9,.25,x,.65,0,p);const l=new T.Mesh(CYL,BLINKL);l.scale.set(.16,.14,.16);l.position.set(x,1.2,0);p.add(l);const g=new T.Sprite(BLINKS);g.scale.set(3.2,3.2,1);g.position.set(x,1.25,.15);p.add(g);for(const dx of[-.4,.4])mk(BOX,0x333333,.08,.25,.4,x+dx,.12,0,p)}
   for(const [x,z] of[[-1.3,-1.2],[-.4,-2],[.6,-2.6],[1.3,-1.4]]){mk(CONE,0xff6a00,.42,.75,.42,x,.38,z,p);mk(CYL,0xffffff,.3,.1,.3,x,.5,z,p)}
   board(p,signTex('rw',256,256,'#ff8a00',[['ROAD',90,56,'#111'],['WORKS',160,56,'#111']]),1,1,0,1.7,.2,0);
   const tk=new T.Group();tk.position.set(0,0,-6.5);p.add(tk);const Y=paintM(0xf2b705,'matte');mk(BOX,Y,2.1,1.7,1.8,0,1.25,-1.6,tk);mk(BOX,VM.glass,1.9,.7,.05,0,1.65,-2.52,tk);mk(BOX,0x2b2e33,2.1,.35,3.6,0,.75,1.1,tk);
@@ -1524,7 +1525,7 @@ function spawnSlow(){const lane=Math.max(1,laneOf(S.x)),isJ=Math.random()<.5,b=i
 function fire(e){if(e==='tl')spawnTL();else if(e==='solid'||e==='solid2')spawnSolid();else if(e==='box')spawnBox();else if(e==='slow'||e==='slow2')spawnSlow();else if(e==='jeepstop')spawnJeepStop();else if(e==='merge')spawnMerge();else if(e==='amb')spawnAmb();else if(e==='stalled')spawnStalled();else if(e==='enf')spawnEnf();else if(e==='phone')phoneEvent()}
 
 // --- per-frame rule checks ---
-function eduTick(dt){
+function eduTick(dt){if(S)S.blinkF=0;
   if(S.passT){S.passT-=dt;if(S.passT<=0){S.passT=0;showResult(true);return}}
   const k=S.spd*3.6;S.hornCD=Math.max(0,S.hornCD-dt);S.tailCD=Math.max(0,S.tailCD-dt);
   if(!S.belt&&S.spd>1.5&&!(gmode==='kamote'&&S.beltV)){const b0=Math.floor(S.beltT*1.25);S.beltT+=dt;if(Math.floor(S.beltT*1.25)!==b0)tone({f0:1046,dur:.16,gain:.08});if(S.beltT>6&&!S.beltV){S.beltV=1;viol('belt')}}
@@ -1578,6 +1579,7 @@ function eduTick(dt){
     if(o.merging===1){o.cruise=Math.max(6,S.spd*.97);o.mT-=dt;if(o.mT<=0){const d=Math.sign(S.x-o.x)||1;o.x+=d*1.1*dt;o.lane=laneOf(o.x);o.drift=1;
         if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=.25;if(Math.abs(LX[o.home]-o.x)>2.6||o.z>4||o.z<-40){o.merging=3;o.lane=laneOf(o.x);if(!S.evDone.has('merge')&&!S.endT)good('You avoided the swerving car. A quick honk warns them too.','merge')}}}
     if(o.merging===2){o.x+=(LX[o.home]-o.x)*2.2*dt;if(Math.abs(LX[o.home]-o.x)<.1){o.x=LX[o.home];o.lane=o.home;o.merging=3}}
+    if(o.t==='works'&&!S.blinkF){S.blinkF=1;const on=(S.t*2.2)%1<.5;BLINKL.emissiveIntensity=on?3.5:.15;BLINKS.opacity=on?(NIGHT?1:.35):0}
     if(o.t==='trike'&&!o.said&&o.z>-90){o.said=1;sayC(`Tricycle sa ${ROADN}?! Ingat.`,'warn')}
     if(o.t==='enf'){const ud=o.m.userData;
       if(!o.wh&&o.z>-110){o.wh=1;whistle();if(gmode==='school')sayC('Enforcer ahead: STOP','warn')}
