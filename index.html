@@ -525,6 +525,12 @@ const NITE=[];const FM={};const fmat=k=>FM[k]||(FM[k]=(()=>{const rm=facadeRM(k)
 function bgeo(w,h,d){const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv,dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*dims[f][0]/12,uv.getY(j)*dims[f][1]/12)}return g}
 const SHOPS=[['BOTIKA NI JUAN','#2a9d4b','#fff'],['LUGAW EXPRESS','#fcd116','#c8202f'],['SANGLAAN · PAWNSHOP','#c8202f','#fff'],['PANADERIA · Pandesal','#8a5a2b','#fff'],['MONEY CHANGER','#0d3a9e','#fcd116'],['24/7 MART','#ef6f1a','#fff'],['KARINDERYA NI ALING NENA','#1f6fd1','#fff'],['CELLPHONE REPAIR','#111','#3fe07f'],['HARDWARE & PAINTS','#7b2cbf','#fff'],['SILOG HOUSE','#e4002b','#fcd116'],['DENTAL CLINIC','#ffffff','#1f6fd1'],['MILK TEA','#f2e3c6','#6b3a2a']];
 const ADS=[['LECHON NI ALING NENA','Crispy since 1987','#c8202f','#fcd116'],['HALO-HALO ₱50','Pampalamig sa init!','#7b2cbf','#fff'],['DRIVE SAFE','Huwag maging kamote','#0d3a9e','#fcd116'],['BUKO PIE','Pasalubong stop','#2a9d4b','#fff'],['CONDO NEAR MRT','₱12k/month · Move-in ready','#111','#fcd116'],['MEGA SALE','Up to 70% off this weekend','#e4002b','#fff'],['KAMOTESIMULATOR','Can you survive EDSA?','#fcd116','#0d3a9e'],['SIOPAO KING','Steamed fresh, 24 hours','#f2f2f2','#c8202f']];
+function sponsorTex(v){return texs['spon'+v]||(texs['spon'+v]=cvs(768,384,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0a6cff');gr.addColorStop(1,'#0040b8');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<6;i++){g.beginPath();g.arc(w*.85,h*.2,60+i*55,0,7);g.fill()}
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff';g.font='900 130px Arial, sans-serif';g.fillText('GCash',44,150);
+  g.font='900 76px Arial, sans-serif';g.fillStyle='#fcd116';g.fillText(v?'Cash In Dito!':'Cash In Dito',48,250);
+  const bw=v?440:360;g.fillStyle='#fff';g.fillRect(44,282,bw,70);g.fillStyle='#0040b8';g.font='900 42px Arial, sans-serif';g.fillText(v?'at PESO OUTLET':'PESO OUTLET',72,331);
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10)}))}
 const adTex=i=>signTex('ad'+i,512,256,ADS[i][2],[[ADS[i][0],100,56,ADS[i][3]],[ADS[i][1],180,32,ADS[i][3]==='#fff'?'#fff':'#ffffffdd','600']],'#00000044');
 function storeTex(i){return texs['sf'+i]||(texs['sf'+i]=cvs(512,160,(g,w,h)=>{
   if(i===2){g.fillStyle='#8d9196';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6){g.fillStyle='#a5a9ad';g.fillRect(0,y,w,3)}g.fillStyle='#55595e';g.fillRect(0,0,w,8)}
@@ -542,8 +548,8 @@ function building(p){clear(p);const s=p.userData.s,r=Math.random();
   board(p,storeTex(Math.floor(Math.random()*3)),d*.92,3.3,face,1.65,0,ry);
   board(p,signTex('shop'+sh,512,96,S2[1],[[S2[0],50,44,S2[2]]]),d*.92,1.3,face-s*.02,4.0,0,ry);
   mk(BOX,0x6b6e73,1.4,.12,d*.92,face-s*.7,3.3,0,p);
-  if(h>14&&Math.random()<.45){const bw=Math.min(w*.85,14),bh=Math.min(bw*.5,h*.4);board(p,adTex(Math.floor(Math.random()*ADS.length)),bw,bh,fx,h-bh/2-1.5,d/2+.08,0)}
-  if(h<30&&Math.random()<.3){const a=Math.floor(Math.random()*ADS.length);for(const dz of[-3,3])mk(CYL,0x555a60,.3,5,.3,fx,h+2.5,dz,p);board(p,adTex(a),9,4.5,fx,h+5,0,-s*.6)}
+  if(h>14&&Math.random()<.45){const bw=Math.min(w*.85,14),bh=Math.min(bw*.5,h*.4);board(p,Math.random()<.4?sponsorTex(Math.random()<.5?1:0):adTex(Math.floor(Math.random()*ADS.length)),bw,bh,fx,h-bh/2-1.5,d/2+.08,0)}
+  if(h<30&&Math.random()<.3){const a=Math.floor(Math.random()*ADS.length);for(const dz of[-3,3])mk(CYL,0x555a60,.3,5,.3,fx,h+2.5,dz,p);board(p,Math.random()<.45?sponsorTex(a%2):adTex(a),9,4.5,fx,h+5,0,-s*.6)}
   if(Math.random()<.35)tree(p,s>0?9.8:-31.8,rnd(-6,6));
 }
 const stripsArr=[];
@@ -618,10 +624,10 @@ function mergeInto(acc,geo,kind){const g=geo.index?geo.toNonIndexed():geo,pos=g.
   for(const gr of groups){const roof=gr.materialIndex===0,key=roof?'roof':kind,a=acc[key]||(acc[key]={p:[],n:[],u:[]}),sc=roof?1/20:1/12;
     const shop=!roof&&kind.startsWith('shop');for(let i=gr.start;i<gr.start+gr.count;i++){a.p.push(pos[i*3],pos[i*3+1],pos[i*3+2]);a.n.push(nor[i*3],nor[i*3+1],nor[i*3+2]);if(shop)a.u.push((pos[i*3]*nor[i*3+2]-pos[i*3+2]*nor[i*3])/12,(1-uv[i*2+1])/4);else a.u.push(uv[i*2]*sc,uv[i*2+1]*sc)}}}
 const _pm=new T.Matrix4();function propInto(acc,geo,x,y,z,sx,sy,sz){const g=geo.toNonIndexed();_pm.makeScale(sx,sy,sz).setPosition(x,y,z);g.applyMatrix4(_pm);const a=acc.prop||(acc.prop={p:[],n:[],u:[]}),P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv.array;for(let i=0;i<P.length;i++)a.p.push(P[i]);for(let i=0;i<N.length;i++)a.n.push(N[i]);for(let i=0;i<U.length;i++)a.u.push(U[i]);g.dispose()}
-const SHOPN=['SARI-SARI','BOTIKA','LUGAWAN','MILK TEA','PAWNSHOP','BAKERY','KARINDERYA','GCASH · LOAD','HARDWARE','BARBERSHOP','LAUNDRY','SIOMAI','MINI MART','EYE CLINIC','DENTAL','REMITTANCE'];
+const SHOPN=['SARI-SARI','BOTIKA','LUGAWAN','GCASH CASH IN DITO','PAWNSHOP','BAKERY','KARINDERYA','MILK TEA','PESO OUTLET','BARBERSHOP','LAUNDRY','SIOMAI','MINI MART','EYE CLINIC','DENTAL','REMITTANCE'];
 const SHOPC=['#d62839','#1f6fd1','#2a9d4b','#f2a900','#7b2cbf','#ef6f1a','#0b8f8f','#c2185b'];
 const SM={},shopMat=k=>SM[k]||(SM[k]=(()=>{const n=+k.slice(4),t=cvs(512,170,(g,w,h)=>{g.fillStyle='#3a3b40';g.fillRect(0,0,w,h);
-  for(let i=0;i<3;i++){const x0=i*w/3+6,sw=w/3-12,c=SHOPC[(n*3+i)%SHOPC.length],nm=SHOPN[(n*5+i*3)%SHOPN.length];
+  for(let i=0;i<3;i++){const x0=i*w/3+6,sw=w/3-12,nm=SHOPN[(n*5+i*3)%SHOPN.length],c=/GCASH|PESO OUTLET/.test(nm)?'#005ce6':SHOPC[(n*3+i)%SHOPC.length];
     g.fillStyle=c;g.fillRect(x0,8,sw,40);g.fillStyle='#fff';g.font='bold 22px Arial';g.textAlign='center';g.textBaseline='middle';let fs=22;while(g.measureText(nm).width>sw-14&&fs>12){fs--;g.font=`bold ${fs}px Arial`}g.fillText(nm,x0+sw/2,29);
     for(let k=0;k<8;k++){g.fillStyle=k%2?'#f4f4f4':c;g.beginPath();g.moveTo(x0+k*sw/8,52);g.lineTo(x0+(k+1)*sw/8,52);g.lineTo(x0+(k+1)*sw/8-2,70);g.lineTo(x0+k*sw/8-2,70);g.fill()}
     const gr=g.createLinearGradient(0,72,0,h);gr.addColorStop(0,'#6f8396');gr.addColorStop(1,'#26323d');g.fillStyle=gr;g.fillRect(x0+4,74,sw-8,h-78);
@@ -643,6 +649,12 @@ function buildChunk(g){const s0=g.userData.s0,acc={};
     const m=new T.Mesh(bg,key==='roof'?ROOF:key==='prop'?PROP:key.startsWith('shop')?shopMat(key):fmat(key));m.castShadow=m.receiveShadow=true;m.userData.own=1;g.add(m)}
   g.userData.built=true}
 function dropChunk(g){g.traverse(o=>{if(o.userData.own&&o.geometry)o.geometry.dispose()});while(g.children.length)g.remove(g.children[0]);g.userData.built=false}
+const BBM={};function bbMat(key,tex){return BBM[key]||(BBM[key]=(()=>{const m=MT({map:tex,roughness:.55,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:NIGHT?.7:0});NITE.push([m,.7]);return m})())}
+function makeBillboard(g,side,k){const spon=k%2===0,tex=spon?sponsorTex((k>>1)%2):adTex(k%ADS.length),x=side>0?11.8:-33.6,ry=side>0?-.42:.42,W=12,H=6,y=9.2;
+  for(const dx of[-2.6,2.6])mk(CYL,0x50555c,.32,y,.32,x+dx*Math.cos(ry),y/2,-dx*Math.sin(ry),g);
+  const back=mk(BOX,0x2b2e33,W+.5,H+.5,.3,x,y,0,g);back.rotation.y=ry;
+  const m=new T.Mesh(PLANE,bbMat(spon?'sp'+((k>>1)%2):'ad'+(k%ADS.length),tex));m.scale.set(W,H,1);m.position.set(x+Math.sin(ry)*.17,y,Math.cos(ry)*.17);m.rotation.y=ry;g.add(m);
+  const lamp=mk(BOX,0x222428,W*.8,.15,.6,x+Math.sin(ry)*.6,y+H/2+.3,Math.cos(ry)*.6,g);lamp.rotation.y=ry}
 function buildOSM(){const byC={};
   for(const b of OSM.b){let m=1e9;for(let i=1;i<b[3].length;i+=2)m=Math.min(m,b[3][i]);(byC[Math.floor(m/CHK)]||(byC[Math.floor(m/CHK)]=[])).push(b)}
   for(const c in byC){const g=new T.Group();g.userData={s0:c*CHK,list:byC[c],built:false};g.visible=false;scene.add(g);osmChunks.push(g)}
@@ -650,6 +662,7 @@ function buildOSM(){const byC={};
   const item=(sv,fn)=>{const g=new T.Group();fn(g);g.visible=false;scene.add(g);osmItems.push({g,s:sv})};
   if(OSM.mrt!==false)for(const [sv,name] of OSM.stations)item(sv,g=>makeStation(g,name));
   for(const sv of OSM.bridges)item(sv,makeBridge);
+  {let side=1,k=0;for(let sv=260;sv<OSM.L-120;sv+=360+((sv*7)%180)){const sd=side,kk=k++;side=-side;item(sv,g=>makeBillboard(g,sd,kk))}}
   for(const [sv,name] of OSM.exits){const nx=[...new Set(OSM.stations.filter(x=>x[0]>sv).map(x=>x[1]).concat(OSM.stations.map(x=>x[1])))].slice(0,2);item(sv-150,g=>makeGantry(g,ROADN+' ↑',nx.join(' · '),'EXIT →',name))}}
 const realOn=()=>realMode&&!!OSM;
 function applyMap(){const r=realOn();procGroups.forEach(g=>g.visible=!r);if(!r){osmChunks.forEach(g=>g.visible=false);osmItems.forEach(i=>i.g.visible=false);viaduct.visible=true;piers.forEach(g=>g.visible=true)}
