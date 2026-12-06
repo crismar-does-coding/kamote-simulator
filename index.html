@@ -1612,7 +1612,7 @@ function showQ(){const q=(QL==='fil'?QUIZ_FIL:QUIZ)[QZ.list[QZ.i]];QZ.hist=QZ.hi
   h.ord.forEach((oi,k)=>{const b=document.createElement('button');b.textContent=q[1][oi];b.onclick=()=>{if(h.pick>=0)return;h.pick=k;QZ.ans=1;if(oi===0){QZ.score++;QZ.lastOk=1}done()};$('qOpts').appendChild(b)});
   if(h.pick>=0)done();else{$('qExp').hidden=true;$('qNext').hidden=true}}
 $('qPrev').onclick=()=>{if(QZ&&QZ.i>0){QZ.i--;showQ()}};
-$('qNext').onclick=()=>{QZ.i++;if(QZ.i<QZ.list.length)return showQ();$('qText').textContent=QT[QL].got(QZ.score,QZ.list.length);$('qProg').textContent=QZ.mock?(QZ.score>=30?(QL==='fil'?'✅ PASADO! Kailangan ng 30/40 sa totoong exam.':'✅ PASSED! The real exam needs 30/40.'):(QL==='fil'?'❌ Hindi pa pasado. Kailangan ng 30/40. Subukan ulit!':'❌ Not yet. You need 30/40 to pass. Try again!')):QZ.score===QZ.list.length?QT[QL].perf:QT[QL].again;$('qOpts').innerHTML='';$('qExp').hidden=true;$('qNext').hidden=true;$('qPrev').hidden=true};
+$('qNext').onclick=()=>{QZ.i++;if(QZ.i<QZ.list.length)return showQ();if(QZ.mock&&!QZ.sent){QZ.sent=1;statPost(QZ.score>=30?'pass':'exam')}$('qText').textContent=QT[QL].got(QZ.score,QZ.list.length);$('qProg').textContent=QZ.mock?(QZ.score>=30?(QL==='fil'?'✅ PASADO! Kailangan ng 30/40 sa totoong exam.':'✅ PASSED! The real exam needs 30/40.'):(QL==='fil'?'❌ Hindi pa pasado. Kailangan ng 30/40. Subukan ulit!':'❌ Not yet. You need 30/40 to pass. Try again!')):QZ.score===QZ.list.length?QT[QL].perf:QT[QL].again;$('qOpts').innerHTML='';$('qExp').hidden=true;$('qNext').hidden=true;$('qPrev').hidden=true};
 $('qBack').onclick=()=>{hideAll();$(QZ&&QZ.back||'ovStart').hidden=false};
 $('lessonBox').addEventListener('toggle',()=>{if(!$('lessonBox').open)return;setTimeout(()=>{const ov=$('ovOver'),r=$('lessonBox').getBoundingClientRect(),ar=document.querySelector('.acts').getBoundingClientRect(),over=r.bottom-(ar.top-10);if(over>0)ov.scrollBy({top:over,behavior:'smooth'})},40)});
 function renderLesson(t){const r=RULES[CRASH_RULE[t]||'lane'],cnt={};for(const v of S.viol)cnt[v]=(cnt[v]||0)+1;const ks=Object.keys(cnt);let tot=0;
@@ -1628,7 +1628,7 @@ function showStats(j){if(!j||!j.players)return;const f=n=>n.toLocaleString('en-P
   const add=h=>{const s=document.createElement('span');s.innerHTML=h;el.append(s)};
   add(`🍠 <b>${f(j.players)}</b> played`);
   if(j.online)add(`<i class="dot"></i><b>${f(j.online)}</b> driving now`);
-  if(j.school)add(`🎓 <b>${f(j.school)}</b> enrolled`);if(j.grad)add(`🏆 <b>${f(j.grad)}</b> graduated`);el.hidden=false}
+  if(j.school)add(`🎓 <b>${f(j.school)}</b> enrolled`);if(j.grad)add(`🏆 <b>${f(j.grad)}</b> graduated`);if(j.exam)add(`📝 <b>${f(j.exam)}</b> took the LTO mock exam${j.pass?` · <b>${f(j.pass)}</b> passed`:''}`);el.hidden=false}
 function statGet(){fetch(STATS).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}
 function statPost(ev){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev}),keepalive:true}).catch(()=>{})}catch(e){}}
 statGet();setInterval(()=>{if(running&&!paused)statPost('ping');else if(!$('ovStart').hidden&&!document.hidden)statGet()},30000);
