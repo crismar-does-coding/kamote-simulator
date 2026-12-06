@@ -268,6 +268,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .info[open] summary{font-size:0;background:#fff;border-color:#fff}.info[open] summary:after{content:'✕';font:700 17px/1 Rubik,sans-serif;font-style:normal;color:#111}
 .cred{cursor:default}.cred .ct span{font-size:12.5px}.cred a{color:inherit}.info summary{position:relative;z-index:7}
 .qnav{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}.qnav .big{margin:0}
+#bMusic,#pOwn,#pOwnTip,#hSong{display:none!important}
 .c1{background:var(--y)}.c2{background:#2a9d4b;color:#fff}.c3{background:#fff}
 .how{width:min(380px,90vw);text-align:left}.how summary{cursor:pointer;font-weight:800;color:var(--y);min-height:44px;display:flex;align-items:center;justify-content:center;list-style:none}.how summary::-webkit-details-marker{display:none}.how ul{margin:6px 0}
 #ncapMsg:empty{display:none}
@@ -878,7 +879,7 @@ const ro=new ResizeObserver(fit);ro.observe(game);
 
 // ================= sound =================
 let A=null,muted=false,mode='on',snd='all';
-try{snd=localStorage.getItem('kamoteSnd')||'all';mode=localStorage.getItem('kamoteMusicMode')==='off'?'off':'on'}catch(e){}muted=snd==='off';
+try{snd=localStorage.getItem('kamoteSnd')||'all';if(snd==='music')snd='all';mode=localStorage.getItem('kamoteMusicMode')==='off'?'off':'on'}catch(e){}muted=snd==='off';
 const songEl=new Audio();songEl.preload='auto';
 // one recorded-style engine cycle: 4-cylinder combustion pulses with natural jitter, 8 cycles so it never repeats robotically
 function engineBuf(ctx,heavy){const sr=ctx.sampleRate,cyc=.12,n=8,len=Math.floor(sr*cyc*n),b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0),step=cyc/4;
@@ -978,7 +979,7 @@ let ti=Math.floor(Math.random()*TRACKS.length),synT=null,synStep=0,synNext=0,syn
 function synStart(id){synStop();if(!A)return;const tr=SYN[id],st=60/tr.bpm/4;synStep=0;synLoops=0;synNext=A.ctx.currentTime+.06;
   synT=setInterval(()=>{if(!A)return;while(synNext<A.ctx.currentTime+.15){tr.play(synStep,synNext,st);synNext+=st;if(++synStep>=64){synStep=0;if(++synLoops>=tr.loops){nextTrack();return}}}},25)}
 function synStop(){clearInterval(synT);synT=null}
-let OWN=false;try{OWN=localStorage.getItem('kamoteOwn')==='1'}catch(e){}
+let OWN=true; // game songs are off for now: sound effects only, mixing with Spotify or any music app
 function setSession(){try{if(navigator.audioSession)navigator.audioSession.type=OWN?'ambient':'auto'}catch(e){}}setSession();
 function setOwn(v){OWN=v;try{localStorage.setItem('kamoteOwn',v?'1':'0')}catch(e){}setSession();if(running&&!paused)playTrack();else syncSoundBtns();
   if(running&&typeof sayC==='function')sayC(v?'🎧 Play Spotify or any app. Game sounds will mix in.':'♪ '+TRACKS[ti].name,'good')}
@@ -993,16 +994,16 @@ function audioTick(){if(!A)return;const t=A.ctx.currentTime,on=running&&!paused,
   const v=S.spd/MAX;A.rg.gain.setTargetAtTime(on?v*.3:0,t,.1);A.hg.gain.setTargetAtTime(on?v*.05:0,t,.1);A.wg.gain.setTargetAtTime(on?v*v*.09:0,t,.1);A.cg.gain.setTargetAtTime(on?.08:0,t,.3);
   A.tg.gain.setTargetAtTime(on?S.trainNear*.45:0,t,.2);
   A.sf1.frequency.setTargetAtTime(2300+Math.random()*600,t,.03);A.sf2.frequency.setTargetAtTime(3100+Math.random()*700,t,.03);A.sg.gain.setTargetAtTime(on?S.screech*.2*(.7+Math.random()*.3):0,t,.04)}
-function syncSoundBtns(){$('bMute').classList.remove('off');$('hSong').textContent=running?(OWN?'🎧 Your music':'♪ '+TRACKS[ti].name):'';const o=$('pOwn');if(o)o.textContent=OWN?'♪ Use the game music':'🎧 Use my own music (Spotify, etc.)'}
+function syncSoundBtns(){$('bMute').classList.remove('off');$('hSong').textContent='';const o=$('pOwn');if(o)o.textContent=OWN?'♪ Use the game music':'🎧 Use my own music (Spotify, etc.)'}
 $('bMusic').addEventListener('click',()=>{audioInit();if(OWN){ti=0;setOwn(false);return}if(ti===TRACKS.length-1){setOwn(true);return}ti=ti+1;if(running&&!paused)playTrack();else syncSoundBtns();if(running&&typeof sayC==='function')sayC('♪ '+TRACKS[ti].name,'good')});
 $('bMusic').setAttribute('aria-label','Next song');
 const SND_ICON={all:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
   music:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 5v8.3a2.3 2.3 0 1 0 1.6 2.2V8.5H22V5z"/></svg>',
   off:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15.5 9.2l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>'};
-const SND_LABEL={all:'All sounds',music:'Music only',off:'Silent'};
+const SND_LABEL={all:'Sound on',music:'Sound on',off:'Silent'};
 function applySnd(){muted=snd==='off';if(A){A.master.gain.setTargetAtTime(muted?0:1,A.ctx.currentTime,.05);A.sfx.gain.setTargetAtTime(snd==='music'?0:1,A.ctx.currentTime,.05)}songEl.muted=muted;
   const b=$('bMute');b.innerHTML=SND_ICON[snd];b.setAttribute('aria-label','Sound: '+SND_LABEL[snd]);b.title=SND_LABEL[snd]}
-$('bMute').addEventListener('click',()=>{snd=snd==='all'?'music':snd==='music'?'off':'all';audioInit();applySnd();try{localStorage.setItem('kamoteSnd',snd)}catch(e){}if(running&&typeof sayC==='function')sayC(SND_LABEL[snd],'good');syncSoundBtns()});
+$('bMute').addEventListener('click',()=>{snd=snd==='off'?'all':'off';audioInit();applySnd();try{localStorage.setItem('kamoteSnd',snd)}catch(e){}if(running&&typeof sayC==='function')sayC(SND_LABEL[snd],'good');syncSoundBtns()});
 applySnd();
 setTimeout(syncSoundBtns,0);
 
