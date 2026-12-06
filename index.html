@@ -232,6 +232,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 #ovTrail{justify-content:flex-start;overflow-y:auto}#trBack{position:fixed;z-index:3}
 .pers{width:clamp(120px,36vw,170px);margin-bottom:-8px;animation:wob 1.6s ease-in-out infinite}.pers svg{width:100%;display:block;overflow:visible;filter:drop-shadow(3px 4px 0 #0007)}
 .rule .site{color:var(--y);font-weight:800;font-size:14px;text-decoration:none;margin-top:4px}
+#ovStart{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .live{margin:-4px 0 2px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;font-size:13px}.live span{background:#ffffff1a;border:1px solid #ffffff26;border-radius:20px;padding:4px 10px;white-space:nowrap}.live b{color:var(--y)}.live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2bd94a;margin-right:5px;animation:blink 1.4s infinite}
 .pline{margin:-4px 0 0;font-style:italic;font-weight:700;color:#fff}
 .logo{display:flex;align-items:center;gap:4px;margin-bottom:-4px}
@@ -244,7 +245,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .logo .k2{font-size:clamp(17px,5vw,28px);color:#fff;background:#ce1126;padding:4px 10px 2px;border-radius:8px;text-shadow:none;transform:rotate(3deg);margin-top:4px;box-shadow:3px 3px 0 #000a}
 @media (prefers-reduced-motion:reduce){.mascot *{animation:none!important}}
 .card:disabled{opacity:.5;cursor:wait}
-.info{position:absolute;z-index:5;right:max(4vw,14px);top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(300px,80vw)}
+.info{position:fixed;z-index:5;right:max(4vw,14px);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;max-width:min(300px,80vw)}
 .info summary{list-style:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #ffffff80;display:grid;place-items:center;font:700 16px Georgia,serif;font-style:italic;cursor:pointer;color:#fff;background:#ffffff14}
 .info summary::-webkit-details-marker{display:none}
 .tt{position:absolute;left:max(4vw,14px);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:24px;background:#000c;border:1px solid #ffffff2e;color:#fff;text-decoration:none;box-shadow:0 4px 12px #0007}
