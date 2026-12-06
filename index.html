@@ -349,6 +349,8 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <h2>Paused</h2>
     <button class="big" id="btnResume">Keep driving</button>
     <button class="ghost" id="pMenu">Menu</button>
+    <button class="ghost" id="pOwn">🎧 Use my own music (Spotify, etc.)</button>
+    <p class="small" id="pOwnTip">Turns off the game songs so music from Spotify or any app can keep playing while you drive.</p>
   </div>
   <div class="ov" id="ovOver" hidden>
     <button class="ib topl menu" aria-label="Back to menu"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
@@ -976,7 +978,11 @@ let ti=Math.floor(Math.random()*TRACKS.length),synT=null,synStep=0,synNext=0,syn
 function synStart(id){synStop();if(!A)return;const tr=SYN[id],st=60/tr.bpm/4;synStep=0;synLoops=0;synNext=A.ctx.currentTime+.06;
   synT=setInterval(()=>{if(!A)return;while(synNext<A.ctx.currentTime+.15){tr.play(synStep,synNext,st);synNext+=st;if(++synStep>=64){synStep=0;if(++synLoops>=tr.loops){nextTrack();return}}}},25)}
 function synStop(){clearInterval(synT);synT=null}
-function playTrack(){synStart(TRACKS[ti].syn);syncSoundBtns()}
+let OWN=false;try{OWN=localStorage.getItem('kamoteOwn')==='1'}catch(e){}
+function setSession(){try{if(navigator.audioSession)navigator.audioSession.type=OWN?'ambient':'auto'}catch(e){}}setSession();
+function setOwn(v){OWN=v;try{localStorage.setItem('kamoteOwn',v?'1':'0')}catch(e){}setSession();if(running&&!paused)playTrack();else syncSoundBtns();
+  if(running&&typeof sayC==='function')sayC(v?'🎧 Play Spotify or any app. Game sounds will mix in.':'♪ '+TRACKS[ti].name,'good')}
+function playTrack(){if(OWN){synStop();syncSoundBtns();return}synStart(TRACKS[ti].syn);syncSoundBtns()}
 function nextTrack(){ti=(ti+1)%TRACKS.length;if(running&&!paused)playTrack();else syncSoundBtns()}
 function musicStart(){audioInit();playTrack()}
 function musicStop(){synStop()}
@@ -987,8 +993,8 @@ function audioTick(){if(!A)return;const t=A.ctx.currentTime,on=running&&!paused,
   const v=S.spd/MAX;A.rg.gain.setTargetAtTime(on?v*.3:0,t,.1);A.hg.gain.setTargetAtTime(on?v*.05:0,t,.1);A.wg.gain.setTargetAtTime(on?v*v*.09:0,t,.1);A.cg.gain.setTargetAtTime(on?.08:0,t,.3);
   A.tg.gain.setTargetAtTime(on?S.trainNear*.45:0,t,.2);
   A.sf1.frequency.setTargetAtTime(2300+Math.random()*600,t,.03);A.sf2.frequency.setTargetAtTime(3100+Math.random()*700,t,.03);A.sg.gain.setTargetAtTime(on?S.screech*.2*(.7+Math.random()*.3):0,t,.04)}
-function syncSoundBtns(){$('bMute').classList.remove('off');$('hSong').textContent=running?'♪ '+TRACKS[ti].name:''}
-$('bMusic').addEventListener('click',()=>{audioInit();ti=(ti+1)%TRACKS.length;if(running&&!paused)playTrack();else syncSoundBtns();if(running&&typeof sayC==='function')sayC('♪ '+TRACKS[ti].name,'good')});
+function syncSoundBtns(){$('bMute').classList.remove('off');$('hSong').textContent=running?(OWN?'🎧 Your music':'♪ '+TRACKS[ti].name):'';const o=$('pOwn');if(o)o.textContent=OWN?'♪ Use the game music':'🎧 Use my own music (Spotify, etc.)'}
+$('bMusic').addEventListener('click',()=>{audioInit();if(OWN){ti=0;setOwn(false);return}if(ti===TRACKS.length-1){setOwn(true);return}ti=ti+1;if(running&&!paused)playTrack();else syncSoundBtns();if(running&&typeof sayC==='function')sayC('♪ '+TRACKS[ti].name,'good')});
 $('bMusic').setAttribute('aria-label','Next song');
 const SND_ICON={all:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
   music:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 5v8.3a2.3 2.3 0 1 0 1.6 2.2V8.5H22V5z"/></svg>',
@@ -1593,7 +1599,7 @@ function showResult(pass,k){running=false;musicStop();for(const kk in keys)keys[
   ruleCard($('rRule'),pass?'Remember':'What went wrong: '+(RULES[k]||RULES.lane).name,pass?RULES[m.rule]:(RULES[k]||RULES.lane),pass&&mi+1>=MISSIONS.length?'You finished Driving School!':'');
   $('rNext').hidden=!pass||mi+1>=MISSIONS.length;$('rRetry').hidden=pass;$('ovResult').hidden=false;updateSchoolBtn()}
 $('rNext').onclick=()=>startSchool(mi+1);$('rRetry').onclick=()=>startSchool(mi);$('rQuiz').onclick=()=>startQuiz(3,'ovResult');
-$('pMenu').onclick=()=>{const sch=gmode==='school';menu();if(!sch)pickMap(()=>{gmode='kamote';start()})};
+$('pOwn').onclick=()=>{audioInit();setOwn(!OWN)};$('pMenu').onclick=()=>{const sch=gmode==='school';menu();if(!sch)pickMap(()=>{gmode='kamote';start()})};
 function menu(){const sch=gmode==='school';running=false;paused=false;musicStop();gmode='kamote';hideAll();$('mis').hidden=true;$('phone').hidden=true;$('belt').hidden=true;updateSchoolBtn();if(sch)showTrail();else $('ovStart').hidden=false}
 document.querySelectorAll('.menu').forEach(b=>b.addEventListener('click',menu));
 $('btnSchool').onclick=()=>startSchool(Math.min(schoolSaved(),MISSIONS.length-1));$('btnQuiz').onclick=()=>{hideAll();$('ovQPick').hidden=false};$('qpBack').onclick=()=>{hideAll();$('ovStart').hidden=false};$('qpMock').onclick=()=>startQuiz(40,'ovQPick',true);$('qpQuick').onclick=()=>startQuiz(10,'ovQPick');
