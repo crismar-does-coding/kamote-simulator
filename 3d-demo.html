@@ -14,6 +14,7 @@ html,body,#v{margin:0;width:100%;height:100%;overflow:hidden;background:#000;fon
 button,select{font:700 14px system-ui;border:0;border-radius:12px;padding:11px 14px;background:#fcd116;color:#111;cursor:pointer}
 button.alt,select{background:#2b2f36;color:#fff}
 #key{position:absolute;inset:0;display:grid;place-items:center;background:#0b1530;color:#fff;z-index:9;padding:20px}
+#key[hidden]{display:none}
 #key .box{max-width:420px;width:100%;display:grid;gap:12px}
 #key h1{font-size:22px;margin:0}
 #key p{margin:0;font-size:14px;line-height:1.45;color:#cfd6e4}
@@ -34,7 +35,7 @@ button.alt,select{background:#2b2f36;color:#fff}
 </div>
 <div id="key"><div class="box">
  <h1>Google 3D test</h1>
- <p>Paste a Google Maps Platform API key with the <b>Map Tiles API</b> enabled. It stays only in this browser (localStorage) and is sent only to Google. Each page load = 1 billable 3D root load (1,000 free per month).</p>
+ <p>Paste a Google Maps Platform API key: a normal key with <b>Map Tiles API</b> (street-level driver view), or a <b>Maps Demo Key</b> (switches to Google's 3D Maps, chase-cam view). It stays only in this browser (localStorage) and is sent only to Google. Each page load = 1 billable 3D root load (1,000 free per month).</p>
  <input id="k" placeholder="AIza…" autocomplete="off" spellcheck="false">
  <button id="go">Load 3D EDSA</button>
  <div id="err"></div>
@@ -59,7 +60,7 @@ async function start(key){
   const ts=await Cesium.createGooglePhotorealistic3DTileset(undefined,{showCreditsOnScreen:true});
   viewer.scene.primitives.add(ts);
   ts.tileLoad.addEventListener(()=>{tiles++});
-  ts.tileFailed.addEventListener(e=>{if(!tiles)$('err').textContent='Google refused the tiles: '+(e.message||'check the key / Map Tiles API / billing');});
+  
   try{localStorage.setItem('gkey',key)}catch(e){}
   $('key').hidden=true;setup();
   view(0);$('st').textContent='Loading 3D tiles of EDSA… (heights)';
@@ -68,8 +69,21 @@ async function start(key){
    const hs=r.map(c=>c&&c.height).filter(h=>h!=null&&isFinite(h)).sort((a,b)=>a-b),med=hs.length?hs[hs.length>>1]:30;
    H=r.map(c=>{const h=c&&c.height;return h!=null&&isFinite(h)&&Math.abs(h-med)<7?h:med})}catch(e){H=PATH.map(()=>30)}
   view(0);viewer.scene.preRender.addEventListener(tick);
- }catch(e){$('key').hidden=false;try{viewer&&viewer.destroy()}catch(_){}viewer=null;$('err').textContent='Google said no: '+(e.message||e)+'. Check that the key is right, the Map Tiles API is enabled, billing is on, and the key allows kamotesimulator.com.'}
+ }catch(e){try{viewer&&viewer.destroy()}catch(_){}viewer=null;$('v').innerHTML='';startJS(key,e)}
 }
+let M3=null,eng='tiles';
+function loadMaps(key){return new Promise((ok,no)=>{window.__gm=ok;window.gm_authFailure=()=>no(new Error('Google rejected the key for Maps JavaScript'));const sc=document.createElement('script');sc.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(key)+'&v=beta&callback=__gm';sc.onerror=()=>no(new Error('Could not load Maps JavaScript'));document.head.appendChild(sc)})}
+async function startJS(key,first){
+ try{await loadMaps(key);const {Map3DElement}=await google.maps.importLibrary('maps3d');setup();
+  const p=at(0);M3=new Map3DElement({center:{lat:p.lat,lng:p.lon,altitude:0},range:45,tilt:74,heading:p.hd*180/Math.PI,mode:'SATELLITE'});M3.style.cssText='width:100%;height:100%;display:block';$('v').appendChild(M3);
+  eng='js';try{localStorage.setItem('gkey',key)}catch(e){}$('key').hidden=true;
+  window.gm_authFailure=()=>{$('key').hidden=false;$('err').textContent='Google rejected the key. Check it is right and allowed on this site.'};
+  requestAnimationFrame(loopJS);
+ }catch(e2){$('key').hidden=false;$('err').textContent='Google said no. Map Tiles API: '+((first&&first.message)||'failed')+' · 3D Maps: '+(e2.message||e2)+'. Check the key, that it allows kamotesimulator.com, and that the API is enabled.'}}
+function loopJS(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+ if(drive){dist+=(+$('spd').value/3.6)*dt;if(dist>=total){dist=total;drive=false;$('play').textContent='↺ Again'}}
+ if(mode==='cab'){const p=at(dist);M3.center={lat:p.lat,lng:p.lon,altitude:0};M3.heading=p.hd*180/Math.PI;M3.range=45;M3.tilt=74}
+ $('st').innerHTML=`${(dist/1000).toFixed(2)} / ${(total/1000).toFixed(2)} km · engine: <b>Google 3D Maps</b> (chase cam)`;requestAnimationFrame(loopJS)}
 let last=performance.now();
 function tick(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
  if(drive){dist+=(+$('spd').value/3.6)*dt;if(dist>=total){dist=total;drive=false;$('play').textContent='↺ Again'}}
@@ -79,7 +93,7 @@ function view(s){const p=at(s);viewer.camera.setView({destination:Cesium.Cartesi
 $('go').onclick=()=>{const k=$('k').value.trim();if(!/^AIza[\w-]{20,}$/.test(k)){$('err').textContent='That does not look like a Google API key (starts with AIza).';return}start(k)};
 $('play').onclick=()=>{if(dist>=total)dist=0;mode='cab';drive=!drive;$('play').textContent=drive?'⏸ Pause':'▶ Drive'};
 $('cab').onclick=()=>{mode='cab'};
-$('air').onclick=()=>{mode='air';drive=false;$('play').textContent='▶ Drive';viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(121.0215,14.5440,520),orientation:{heading:Cesium.Math.toRadians(30),pitch:Cesium.Math.toRadians(-28),roll:0},duration:3})};
+$('air').onclick=()=>{mode='air';drive=false;$('play').textContent='▶ Drive';if(eng==='js'){M3.flyCameraTo({endCamera:{center:{lat:14.5545,lng:121.0245,altitude:0},range:1400,tilt:62,heading:30},durationMillis:3000});return}viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(121.0215,14.5440,520),orientation:{heading:Cesium.Math.toRadians(30),pitch:Cesium.Math.toRadians(-28),roll:0},duration:3})};
 $('forget').onclick=()=>{try{localStorage.removeItem('gkey')}catch(e){}location.reload()};
 try{const k=localStorage.getItem('gkey');if(k){$('k').value=k}}catch(e){}
 </script></body></html>
