@@ -3,14 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>KamoteSimulator · Real street drive (Mapillary test)</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mapillary-js@4.1.2/dist/mapillary.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
-#mly{position:absolute;inset:0}
+#mly{position:absolute;inset:0;width:100%;height:100%;display:block}
+#dash{position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:4}
+#buf{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#000a;padding:8px 14px;border-radius:12px;font-size:13px;z-index:5;display:none}
+#cr{position:absolute;left:10px;top:92px;font-size:10px;color:#fffb;z-index:5;text-shadow:0 1px 2px #000}
 #hud{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:5}
 .pill{background:#000b;border-radius:12px;padding:7px 11px;font-size:12.5px;line-height:1.3}.pill b{color:#fcd116}
 #prog{position:absolute;left:0;top:0;height:4px;background:#fcd116;z-index:6;width:0}
-#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000c);z-index:5}
+#bar{position:absolute;left:0;right:0;bottom:150px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000c);z-index:5}
 button,select{font:700 14px system-ui;border:0;border-radius:12px;padding:10px 14px;background:#2b2f36;color:#fff;cursor:pointer}
 button.y{background:#fcd116;color:#111}
 #key{position:absolute;inset:0;display:grid;place-items:center;background:#0b1530;z-index:9;padding:20px}
@@ -20,7 +22,7 @@ button.y{background:#fcd116;color:#111}
 #key input{font:14px ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid #445;background:#111a33;color:#fff}
 #msg{color:#ffd27a;font-size:13px;min-height:1em;line-height:1.4}
 </style></head><body>
-<div id="mly"></div><div id="prog"></div>
+<canvas id="mly"></canvas><canvas id="dash"></canvas><div id="buf">Loading road ahead…</div><div id="cr">Photos © Mapillary contributors (CC BY-SA)</div><div id="prog"></div>
 <div id="hud"><div class="pill"><b>EDSA southbound</b> · Guadalupe · 1 km of real street photos</div><div class="pill" id="st">–</div></div>
 <div id="bar"><button class="y" id="play">▶ Drive</button><select id="spd"><option value="30">30 km/h</option><option value="50" selected>50 km/h</option><option value="80">80 km/h</option></select><button id="back">⏮ Start</button><button id="forget">Change token</button></div>
 <div id="key"><div class="box">
@@ -30,7 +32,6 @@ button.y{background:#fcd116;color:#111}
  <button class="y" id="go">Load the drive</button>
  <div id="msg"></div>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/mapillary-js@4.1.2/dist/mapillary.js"></script>
 <script>
 const PATH=[[14.567468,121.045546],[14.567098,121.045444],[14.566782,121.045364],[14.566636,121.045318],[14.565638,121.045033],[14.565112,121.044889],[14.56449,121.044647],[14.564142,121.044496],[14.56366,121.044241],[14.56333,121.044052],[14.562756,121.043655],[14.562683,121.043603],[14.562265,121.043263],[14.561852,121.042883],[14.561752,121.042782],[14.561707,121.042737],[14.561668,121.042699],[14.561315,121.042286],[14.559966,121.040679],[14.559823,121.040509],[14.559384,121.040012]]; // EDSA southbound centerline, © OpenStreetMap contributors
 const $=id=>document.getElementById(id),R=Math.PI/180;
@@ -40,30 +41,57 @@ function project(q){let best={d:1e9};for(const g of SEG){const dx=g.b[0]-g.a[0],
 let viewer=null,LIST=[],idx=0,playing=false,timer=null,TOKEN='';
 async function fetchImages(){const boxes=[];for(let s=0;s<=TOT;s+=110){let g=SEG.find(g=>s<=g.d0+g.l)||SEG[SEG.length-1];const t=(s-g.d0)/g.l,x=g.a[0]+(g.b[0]-g.a[0])*t,y=g.a[1]+(g.b[1]-g.a[1])*t,lat=lat0+y/KY,lon=PATH[0][1]+x/KX,dl=.0007;boxes.push([lon-dl,lat-dl,lon+dl,lat+dl].map(v=>v.toFixed(6)).join(','))}
  const all=new Map();let fail=null;
- await Promise.all(boxes.map(async bb=>{try{const r=await fetch(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(TOKEN)}&fields=id,computed_geometry,geometry,captured_at,compass_angle,computed_compass_angle,is_pano,sequence&bbox=${bb}&limit=2000`);const j=await r.json();if(!r.ok||j.error){fail=(j.error&&j.error.message)||('HTTP '+r.status);return}for(const im of j.data||[])all.set(im.id,im)}catch(e){fail=e.message}}));
+ await Promise.all(boxes.map(async bb=>{try{const r=await fetch(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(TOKEN)}&fields=id,computed_geometry,geometry,captured_at,compass_angle,computed_compass_angle,is_pano,sequence,thumb_1024_url&bbox=${bb}&limit=2000`);const j=await r.json();if(!r.ok||j.error){fail=(j.error&&j.error.message)||('HTTP '+r.status);return}for(const im of j.data||[])all.set(im.id,im)}catch(e){fail=e.message}}));
  if(!all.size&&fail)throw new Error(fail);return[...all.values()]}
 function pick(imgs){const c=[];for(const im of imgs){const g=(im.computed_geometry||im.geometry);if(!g)continue;const [lon,lat]=g.coordinates,pr=project(xy([lat,lon]));if(pr.d>16)continue;
-  const ang=im.computed_compass_angle??im.compass_angle,dir=ang==null?180:Math.abs(((ang-pr.hd)%360+540)%360-180);if(!im.is_pano&&dir>55)continue;c.push({id:im.id,s:pr.s,t:im.captured_at||0,seq:im.sequence,pano:im.is_pano})}
+  const ang=im.computed_compass_angle??im.compass_angle,dir=ang==null?180:Math.abs(((ang-pr.hd)%360+540)%360-180);if(im.is_pano||dir>55||!im.thumb_1024_url)continue;const off=((ang-pr.hd)%360+540)%360-180;c.push({id:im.id,s:pr.s,t:im.captured_at||0,seq:im.sequence,url:im.thumb_1024_url,off})}
  const cnt={};c.forEach(x=>cnt[x.seq]=(cnt[x.seq]||0)+1);
- const bins=new Map();for(const x of c){const b=Math.floor(x.s/9);const o=bins.get(b);const score=v=>(cnt[v.seq]||0)*1e13+v.t;if(!o||score(x)>score(o))bins.set(b,x)}
+ const bins=new Map();for(const x of c){const b=Math.floor(x.s/6);const o=bins.get(b);const score=v=>(cnt[v.seq]||0)*1e13+v.t;if(!o||score(x)>score(o))bins.set(b,x)}
  return[...bins.values()].sort((a,b)=>a.s-b.s)}
 async function load(){TOKEN=$('k').value.trim();if(!/^MLY\|/.test(TOKEN)){$('msg').textContent='The Client Token starts with MLY|';return}
- if(!window.mapillary){$('msg').textContent='Could not load the street viewer library. Check your connection.';return}
  $('msg').textContent='Finding street photos along EDSA…';
  try{const imgs=await fetchImages();LIST=pick(imgs);
   if(LIST.length<8){$('msg').textContent=`Only ${LIST.length} usable photos found on this stretch (${imgs.length} nearby). Mapillary has thin coverage here.`;if(!LIST.length)return}
   try{localStorage.setItem('mlyToken',TOKEN)}catch(e){}
-  $('key').hidden=true;
-  viewer=new mapillary.Viewer({accessToken:TOKEN,container:'mly',imageId:LIST[0].id,component:{cover:false,sequence:false,direction:false}});
-  viewer.on('image',e=>{const i=LIST.findIndex(x=>x.id===e.image.id);if(i>=0)idx=i;const d=e.image.capturedAt?new Date(e.image.capturedAt):null;
-   $('st').innerHTML=`${(LIST[idx].s/1000).toFixed(2)} / ${(TOT/1000).toFixed(2)} km · photo ${idx+1}/${LIST.length}${d?` · taken <b>${d.toLocaleDateString('en-PH',{month:'short',year:'numeric'})}</b>`:''}`;$('prog').style.width=(LIST[idx].s/TOT*100)+'%'});
+  $('key').hidden=true;start();
  }catch(e){$('msg').textContent='Mapillary said: '+e.message+'. Check the token.'}}
-function step(){if(!playing)return;if(idx>=LIST.length-1){playing=false;$('play').textContent='↺ Again';return}
- const nx=idx+1,gap=Math.max(3,LIST[nx].s-LIST[idx].s),ms=gap/(+$('spd').value/3.6)*1000,t0=performance.now();
- viewer.moveTo(LIST[nx].id).catch(()=>{}).finally(()=>{idx=nx;timer=setTimeout(step,Math.max(60,ms-(performance.now()-t0)))})}
+// ---------- smooth "hyperlapse" player ----------
+const cv=$('mly'),g=cv.getContext('2d'),dc=$('dash'),dg=dc.getContext('2d');let DPR=Math.min(2,devicePixelRatio||1);
+function size(){for(const [c,h] of [[cv,innerHeight],[dc,150]]){c.width=innerWidth*DPR;c.height=h*DPR}}addEventListener('resize',size);size();
+let pos=0,spd=0,last=performance.now(),off=0;const IMG={};
+function want(i){const x=LIST[i];if(!x||IMG[x.id])return;const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.src=x.url;IMG[x.id]=im}
+function ready(i){const im=LIST[i]&&IMG[LIST[i].id];return im&&im.complete&&im.naturalWidth>0}
+function seg(s){let i=0;while(i<LIST.length-2&&LIST[i+1].s<=s)i++;return i}
+function drawImg(im,zoom,alpha,shift){const W=cv.width,H=cv.height,r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*zoom,w=im.naturalWidth*r,h=im.naturalHeight*r;
+ g.globalAlpha=alpha;g.drawImage(im,(W-w)/2+shift*r,(H-h)/2-H*.04*(zoom-1),w,h);g.globalAlpha=1}
+const K=.32,PPD=1024/68; // forward dolly per photo gap, pixels per degree of a ~68° dashcam
+function start(){for(let i=0;i<14;i++)want(i);pos=LIST[0].s;requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ const i=seg(pos);for(let k=i;k<i+14;k++)want(k);
+ const target=playing?(+$('spd').value/3.6):0,canGo=ready(i)&&ready(i+1);$('buf').style.display=playing&&!canGo?'block':'none';
+ spd+=((canGo?target:0)-spd)*Math.min(1,dt*2.2);pos=Math.min(LIST[LIST.length-1].s,pos+spd*dt);
+ if(pos>=LIST[LIST.length-1].s&&playing){playing=false;$('play').textContent='↺ Again'}
+ const A=LIST[i],B=LIST[i+1]||A,t=B===A?0:Math.max(0,Math.min(1,(pos-A.s)/(B.s-A.s)));
+ off+=(((A.off*(1-t)+B.off*t)*PPD)-off)*Math.min(1,dt*3);
+ g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
+ if(ready(i)){drawImg(IMG[A.id],1+K*t,1,-off)}
+ if(B!==A&&ready(i+1)){const e=t<.35?0:(t-.35)/.65;drawImg(IMG[B.id],(1+K*t)/(1+K),e*e*(3-2*e),-off)}
+ // slight road bob
+ cv.style.transform=`translateY(${Math.sin(now/90)*spd*.04}px)`;
+ dash(spd*3.6);idx=i;
+ const d=A.t?new Date(A.t):null;$('st').innerHTML=`${((pos-LIST[0].s)/1000).toFixed(2)} / ${((LIST[LIST.length-1].s-LIST[0].s)/1000).toFixed(2)} km · ${LIST.length} photos${d?` · taken <b>${d.toLocaleDateString('en-PH',{month:'short',year:'numeric'})}</b>`:''}`;
+ $('prog').style.width=((pos-LIST[0].s)/(LIST[LIST.length-1].s-LIST[0].s)*100)+'%';
+ requestAnimationFrame(frame)}
+function dash(kmh){const W=dc.width,H=dc.height,s=DPR;dg.clearRect(0,0,W,H);
+ const gr=dg.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1d2026');gr.addColorStop(1,'#0c0d10');dg.fillStyle=gr;dg.beginPath();dg.moveTo(0,H*.32);dg.quadraticCurveTo(W/2,-H*.12,W,H*.32);dg.lineTo(W,H);dg.lineTo(0,H);dg.fill();
+ const cx=W/2,cy=H*.78,r=58*s;dg.strokeStyle='#3a3f48';dg.lineWidth=6*s;dg.beginPath();dg.arc(cx,cy,r,Math.PI*.8,Math.PI*2.2);dg.stroke();
+ dg.strokeStyle='#fcd116';dg.beginPath();dg.arc(cx,cy,r,Math.PI*.8,Math.PI*.8+Math.PI*1.4*Math.min(1,kmh/120));dg.stroke();
+ dg.fillStyle='#fff';dg.textAlign='center';dg.font=`800 ${30*s}px system-ui`;dg.fillText(Math.round(kmh),cx,cy+4*s);dg.font=`700 ${11*s}px system-ui`;dg.fillStyle='#9aa0aa';dg.fillText('km/h',cx,cy+20*s);
+ // steering wheel hint
+ dg.strokeStyle='#2a2d33';dg.lineWidth=14*s;dg.beginPath();dg.arc(W*.18,H*1.25,95*s,Math.PI*1.15,Math.PI*1.85);dg.stroke()}
 $('go').onclick=load;
-$('play').onclick=()=>{if(!viewer)return;if(idx>=LIST.length-1){idx=0;viewer.moveTo(LIST[0].id).catch(()=>{})}playing=!playing;$('play').textContent=playing?'⏸ Pause':'▶ Drive';clearTimeout(timer);if(playing)step()};
-$('back').onclick=()=>{if(!viewer)return;playing=false;clearTimeout(timer);$('play').textContent='▶ Drive';idx=0;viewer.moveTo(LIST[0].id).catch(()=>{})};
+$('play').onclick=()=>{if(!LIST.length)return;if(pos>=LIST[LIST.length-1].s)pos=LIST[0].s;playing=!playing;$('play').textContent=playing?'⏸ Pause':'▶ Drive'};
+$('back').onclick=()=>{if(!LIST.length)return;playing=false;$('play').textContent='▶ Drive';pos=LIST[0].s;spd=0};
 $('forget').onclick=()=>{try{localStorage.removeItem('mlyToken')}catch(e){}location.reload()};
 try{const t=localStorage.getItem('mlyToken');if(t)$('k').value=t}catch(e){}
 </script></body></html>
