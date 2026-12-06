@@ -280,7 +280,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .again{position:absolute;top:calc(var(--st) + 10px);right:max(4vw,12px);min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--y);color:#111;font:800 15px Rubik,sans-serif;box-shadow:0 4px 0 #a8870a;cursor:pointer}
 .big:disabled{opacity:.45;cursor:default}
 .sheetIn{background:#0b1f57;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:min(480px,100%);display:grid;gap:12px;justify-items:center}
-.big.alt{background:#2a9d4b;color:#fff;box-shadow:0 5px 0 #17602d}
+.big.alt{background:#2a9d4b;color:#fff;box-shadow:0 5px 0 #17602d}.big.prev{background:#fff;color:#111;box-shadow:0 5px 0 #9aa3b8}
 .rule{background:#ffffff14;border-left:4px solid var(--y);border-radius:10px;padding:10px 12px;text-align:left;width:min(380px,90vw);display:grid;gap:4px;font-size:15px}
 .rule b{color:var(--y)}.rule small{opacity:.8;font-size:13px}.rule:empty{display:none}
 .qtext{font-size:18px!important;font-weight:700}
@@ -387,7 +387,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
   <div class="ov" id="ovQuiz" hidden>
     <h2 id="qTitle">Traffic rules quiz</h2><div class="seg" id="qLang"><button data-ql="en">English</button><button data-ql="fil">Filipino</button></div><p class="small" id="qProg"></p><p class="qtext" id="qText"></p>
     <div class="qopts" id="qOpts"></div><div class="rule" id="qExp" hidden></div>
-    <div class="qnav"><button class="ghost" id="qPrev" hidden>‹ Previous</button><button class="big" id="qNext" hidden>Next</button></div><button class="ib topl" id="qBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+    <div class="qnav"><button class="big prev" id="qPrev" hidden>‹ Previous</button><button class="big" id="qNext" hidden>Next</button></div><button class="ib topl" id="qBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
   </div>
 </div>
 
