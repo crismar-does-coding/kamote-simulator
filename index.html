@@ -1005,9 +1005,9 @@ function audioTick(){if(!A)return;const t=A.ctx.currentTime,on=running&&!paused,
   A.tg.gain.setTargetAtTime(on?S.trainNear*.45:0,t,.2);
   A.sf1.frequency.setTargetAtTime(2300+Math.random()*600,t,.03);A.sf2.frequency.setTargetAtTime(3100+Math.random()*700,t,.03);A.sg.gain.setTargetAtTime(on?S.screech*.2*(.7+Math.random()*.3):0,t,.04)}
 function syncSoundBtns(){$('bMute').classList.remove('off');$('hSong').textContent='';const o=$('pOwn');if(o)o.textContent=OWN?'♪ Use the game music':'🎧 Use my own music (Spotify, etc.)'}
-$('bMusic').addEventListener('click',()=>{audioInit();if(running&&!paused)pause(true);$('ovPause').hidden=true;$('ovMusic').hidden=false});
+$('bMusic').addEventListener('click',()=>{audioInit();if(running&&!paused)pause(true);try{window.open('https://open.spotify.com/','_blank','noopener')}catch(e){location.href='https://open.spotify.com/'}});
 $('mBack').onclick=()=>{$('ovMusic').hidden=true;if(running)pause(false)};
-$('bMusic').setAttribute('aria-label','Play your music');
+$('bMusic').setAttribute('aria-label','Open Spotify');
 const SND_ICON={all:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
   music:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 5v8.3a2.3 2.3 0 1 0 1.6 2.2V8.5H22V5z"/></svg>',
   off:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15.5 9.2l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>'};
