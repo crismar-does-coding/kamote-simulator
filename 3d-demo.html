@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KamoteSimulator · Google 3D test (EDSA)</title>
+<meta name="robots" content="noindex">
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<style>
+html,body,#v{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.cesium-viewer-bottom{bottom:64px!important}
+#hud{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pill{background:#000b;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.3}
+.pill b{color:#fcd116}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;background:linear-gradient(transparent,#000c)}
+button,select{font:700 14px system-ui;border:0;border-radius:12px;padding:11px 14px;background:#fcd116;color:#111;cursor:pointer}
+button.alt,select{background:#2b2f36;color:#fff}
+#key{position:absolute;inset:0;display:grid;place-items:center;background:#0b1530;color:#fff;z-index:9;padding:20px}
+#key .box{max-width:420px;width:100%;display:grid;gap:12px}
+#key h1{font-size:22px;margin:0}
+#key p{margin:0;font-size:14px;line-height:1.45;color:#cfd6e4}
+#key input{font:15px ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid #445;background:#111a33;color:#fff}
+#err{color:#ff8a8a;font-size:13px;min-height:1em}
+</style></head><body>
+<div id="v"></div>
+<div id="hud">
+ <div class="pill"><b>EDSA southbound</b> · Guadalupe → Ayala · Google Photorealistic 3D Tiles</div>
+ <div class="pill" id="st">Loading…</div>
+</div>
+<div id="bar">
+ <button id="play">▶ Drive</button>
+ <select id="spd"><option value="40">40 km/h</option><option value="60" selected>60 km/h</option><option value="150">150 km/h (preview)</option></select>
+ <button class="alt" id="cab">🚗 Driver view</button>
+ <button class="alt" id="air">🚁 Aerial Makati</button>
+ <button class="alt" id="forget">Forget key</button>
+</div>
+<div id="key"><div class="box">
+ <h1>Google 3D test</h1>
+ <p>Paste a Google Maps Platform API key with the <b>Map Tiles API</b> enabled. It stays only in this browser (localStorage) and is sent only to Google. Each page load = 1 billable 3D root load (1,000 free per month).</p>
+ <input id="k" placeholder="AIza…" autocomplete="off" spellcheck="false">
+ <button id="go">Load 3D EDSA</button>
+ <div id="err"></div>
+</div></div>
+<script>window.CESIUM_BASE_URL='https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/';</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<script>
+const PATH=[[14.567468,121.045546],[14.567098,121.045444],[14.566782,121.045364],[14.566636,121.045318],[14.565638,121.045033],[14.565112,121.044889],[14.56449,121.044647],[14.564142,121.044496],[14.56366,121.044241],[14.56333,121.044052],[14.562756,121.043655],[14.562683,121.043603],[14.562265,121.043263],[14.561852,121.042883],[14.561752,121.042782],[14.561707,121.042737],[14.561668,121.042699],[14.561315,121.042286],[14.559966,121.040679],[14.559823,121.040509],[14.559384,121.040012],[14.55823,121.038613],[14.557977,121.038348],[14.5577,121.038117],[14.556777,121.037075],[14.556462,121.03667],[14.555953,121.036014],[14.555489,121.035488],[14.555253,121.035192],[14.555141,121.035032],[14.555021,121.034862],[14.554904,121.034677],[14.554809,121.034561],[14.554767,121.034509],[14.554592,121.034295],[14.554356,121.033998],[14.552003,121.03122],[14.551767,121.030951],[14.550744,121.02977]]; // OpenStreetMap EDSA southbound centerline (© OpenStreetMap contributors, ODbL)
+const $=id=>document.getElementById(id);
+let viewer,tiles=0,drive=false,dist=0,mode='cab',H=null,segs=[],total=0;
+function setup(){let d=0;segs=[];for(let i=0;i<PATH.length-1;i++){const a=PATH[i],b=PATH[i+1],dl=Math.hypot((b[0]-a[0])*111320,(b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180));segs.push({a,b,d0:d,dl,i});d+=dl}total=d}
+function at(s){s=Math.max(0,Math.min(total-.01,s));const g=segs.find(g=>s<g.d0+g.dl)||segs[segs.length-1],u=(s-g.d0)/g.dl;
+ const lat=g.a[0]+(g.b[0]-g.a[0])*u,lon=g.a[1]+(g.b[1]-g.a[1])*u,h=H?H[g.i]+(H[g.i+1]-H[g.i])*u:30;
+ const ahead=segs[Math.min(segs.length-1,g.i+(u>.7?1:0))],hd=Math.atan2((ahead.b[1]-ahead.a[1])*Math.cos(lat*Math.PI/180),ahead.b[0]-ahead.a[0]);return{lat,lon,h,hd}}
+async function start(key){
+ $('err').textContent='';
+ if(!window.Cesium){$('err').textContent='Could not load the 3D engine (CesiumJS). Check your connection.';return}
+ try{
+  viewer=new Cesium.Viewer('v',{globe:false,baseLayer:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,timeline:false,animation:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,skyAtmosphere:new Cesium.SkyAtmosphere()});
+  viewer.scene.skyBox.show=true;viewer.scene.camera.frustum.fov=Cesium.Math.toRadians(70);
+  Cesium.GoogleMaps.defaultApiKey=key;
+  const ts=await Cesium.createGooglePhotorealistic3DTileset(undefined,{showCreditsOnScreen:true});
+  viewer.scene.primitives.add(ts);
+  ts.tileLoad.addEventListener(()=>{tiles++});
+  ts.tileFailed.addEventListener(e=>{if(!tiles)$('err').textContent='Google refused the tiles: '+(e.message||'check the key / Map Tiles API / billing');});
+  try{localStorage.setItem('gkey',key)}catch(e){}
+  $('key').hidden=true;setup();
+  view(0);$('st').textContent='Loading 3D tiles of EDSA… (heights)';
+  // find road surface heights from the 3D mesh, ignore outliers (MRT viaduct, footbridges)
+  try{const pts=PATH.map(p=>Cesium.Cartographic.fromDegrees(p[1],p[0]));const r=await viewer.scene.sampleHeightMostDetailed(pts);
+   const hs=r.map(c=>c&&c.height).filter(h=>h!=null&&isFinite(h)).sort((a,b)=>a-b),med=hs.length?hs[hs.length>>1]:30;
+   H=r.map(c=>{const h=c&&c.height;return h!=null&&isFinite(h)&&Math.abs(h-med)<7?h:med})}catch(e){H=PATH.map(()=>30)}
+  view(0);viewer.scene.preRender.addEventListener(tick);
+ }catch(e){$('key').hidden=false;try{viewer&&viewer.destroy()}catch(_){}viewer=null;$('err').textContent='Google said no: '+(e.message||e)+'. Check that the key is right, the Map Tiles API is enabled, billing is on, and the key allows kamotesimulator.com.'}
+}
+let last=performance.now();
+function tick(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+ if(drive){dist+=(+$('spd').value/3.6)*dt;if(dist>=total){dist=total;drive=false;$('play').textContent='↺ Again'}}
+ if(mode==='cab')view(dist);
+ $('st').innerHTML=`${(dist/1000).toFixed(2)} / ${(total/1000).toFixed(2)} km · tiles loaded: <b>${tiles}</b> · billable 3D loads this visit: <b>1</b>`}
+function view(s){const p=at(s);viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(p.lon,p.lat,p.h+1.6),orientation:{heading:p.hd,pitch:Cesium.Math.toRadians(-4),roll:0}})}
+$('go').onclick=()=>{const k=$('k').value.trim();if(!/^AIza[\w-]{20,}$/.test(k)){$('err').textContent='That does not look like a Google API key (starts with AIza).';return}start(k)};
+$('play').onclick=()=>{if(dist>=total)dist=0;mode='cab';drive=!drive;$('play').textContent=drive?'⏸ Pause':'▶ Drive'};
+$('cab').onclick=()=>{mode='cab'};
+$('air').onclick=()=>{mode='air';drive=false;$('play').textContent='▶ Drive';viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(121.0215,14.5440,520),orientation:{heading:Cesium.Math.toRadians(30),pitch:Cesium.Math.toRadians(-28),roll:0},duration:3})};
+$('forget').onclick=()=>{try{localStorage.removeItem('gkey')}catch(e){}location.reload()};
+try{const k=localStorage.getItem('gkey');if(k){$('k').value=k}}catch(e){}
+</script></body></html>
