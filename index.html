@@ -268,7 +268,8 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .info[open] summary{font-size:0;background:#fff;border-color:#fff}.info[open] summary:after{content:'✕';font:700 17px/1 Rubik,sans-serif;font-style:normal;color:#111}
 .cred{cursor:default}.cred .ct span{font-size:12.5px}.cred a{color:inherit}.info summary{position:relative;z-index:7}
 .qnav{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}.qnav .big{margin:0}
-#bMusic,#pOwn,#pOwnTip,#hSong{display:none!important}
+#pOwn,#pOwnTip,#hSong{display:none!important}
+#ovMusic .cards{gap:10px}#ovMusic .card{min-height:0;padding:14px 16px;text-decoration:none}#ovMusic .card .ci{width:44px;height:44px;border-radius:12px;color:#fff;font:800 20px Rubik,sans-serif}
 .c1{background:var(--y)}.c2{background:#2a9d4b;color:#fff}.c3{background:#fff}
 .how{width:min(380px,90vw);text-align:left}.how summary{cursor:pointer;font-weight:800;color:var(--y);min-height:44px;display:flex;align-items:center;justify-content:center;list-style:none}.how summary::-webkit-details-marker{display:none}.how ul{margin:6px 0}
 #ncapMsg:empty{display:none}
@@ -345,6 +346,15 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <h2>Pick your road</h2>
     <div class="seg rtabs" id="rTabs" hidden><button data-reg="ncr">Metro Manila</button><button data-reg="luzon">Luzon</button><button data-reg="visayas">Visayas</button><button data-reg="mindanao">Mindanao</button></div>
     <div class="cards roads" id="roadList"></div>
+  </div>
+  <div class="ov" id="ovMusic" hidden>
+    <h2>Play your music</h2><p>Open your music app, start a song, then come back and tap Keep driving.</p>
+    <div class="cards">
+      <a class="card c3" href="https://open.spotify.com/" target="_blank" rel="noopener"><span class="ci" style="background:#1db954">♫</span><span class="ct"><b>Spotify</b></span></a>
+      <a class="card c3" href="https://music.youtube.com/" target="_blank" rel="noopener"><span class="ci" style="background:#ff0033">▶</span><span class="ct"><b>YouTube Music</b></span></a>
+      <a class="card c3" href="https://music.apple.com/" target="_blank" rel="noopener"><span class="ci" style="background:#fa2d48">♪</span><span class="ct"><b>Apple Music</b></span></a>
+    </div>
+    <button class="big" id="mBack">Keep driving</button>
   </div>
   <div class="ov" id="ovPause" hidden>
     <h2>Paused</h2>
@@ -995,8 +1005,9 @@ function audioTick(){if(!A)return;const t=A.ctx.currentTime,on=running&&!paused,
   A.tg.gain.setTargetAtTime(on?S.trainNear*.45:0,t,.2);
   A.sf1.frequency.setTargetAtTime(2300+Math.random()*600,t,.03);A.sf2.frequency.setTargetAtTime(3100+Math.random()*700,t,.03);A.sg.gain.setTargetAtTime(on?S.screech*.2*(.7+Math.random()*.3):0,t,.04)}
 function syncSoundBtns(){$('bMute').classList.remove('off');$('hSong').textContent='';const o=$('pOwn');if(o)o.textContent=OWN?'♪ Use the game music':'🎧 Use my own music (Spotify, etc.)'}
-$('bMusic').addEventListener('click',()=>{audioInit();if(OWN){ti=0;setOwn(false);return}if(ti===TRACKS.length-1){setOwn(true);return}ti=ti+1;if(running&&!paused)playTrack();else syncSoundBtns();if(running&&typeof sayC==='function')sayC('♪ '+TRACKS[ti].name,'good')});
-$('bMusic').setAttribute('aria-label','Next song');
+$('bMusic').addEventListener('click',()=>{audioInit();if(running&&!paused)pause(true);$('ovPause').hidden=true;$('ovMusic').hidden=false});
+$('mBack').onclick=()=>{$('ovMusic').hidden=true;if(running)pause(false)};
+$('bMusic').setAttribute('aria-label','Play your music');
 const SND_ICON={all:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
   music:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 5v8.3a2.3 2.3 0 1 0 1.6 2.2V8.5H22V5z"/></svg>',
   off:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15.5 9.2l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>'};
@@ -1736,7 +1747,7 @@ function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hid
   $('belt').hidden=false;$('phone').hidden=true;$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);W.next=gmode==='school'?1e9:rnd(100,200);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?(Math.random()<.15?'rainy':'sunny'):wxPref);if(WX==='rainy'&&gmode!=='school')W.next=rnd(30,50);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
   if(gmode==='school')say('Seatbelt first!');hud();musicStart()}
-function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;$('pMenu').textContent=gmode==='school'?'Back to lessons':'Change road';for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
+function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;if(!v)$('ovMusic').hidden=true;$('pMenu').textContent=gmode==='school'?'Back to lessons':'Change road';for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false;if(ROADS[ROAD]&&realMode)RTAB=(ROADLIST.find(r=>r.id===ROAD)||{}).reg||'ncr';renderRoads();$('ovMap').scrollTop=0}
 $('mapBack').onclick=()=>{afterMap=null;hideAll();$('ovStart').hidden=false};
 async function pickRoad(b){const real=b.dataset.map==='real';try{localStorage.setItem('kamoteMap',real?'real':'endless')}catch(e){}
