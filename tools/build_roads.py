@@ -13,12 +13,16 @@ ROADS = {
     "c5": {"name": "C-5", "re": r"^(Carlos P\. Garcia Avenue|C-5 Road|C\. P\. Garcia Avenue|Eulogio Rodriguez Jr\. Avenue|E\. Rodriguez Jr\. Avenue|C5 Road|Circumferential Road 5)$"},
     "ortigas": {"name": "Ortigas Avenue", "re": r"^Ortigas Avenue$"},
 }
-EPS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"]
+EPS = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 STEP = 5.0
 
 
+_LAST=[0]
 def q(ql):
-    for attempt in range(8):
+    for attempt in range(14):
+        w=25-(time.time()-_LAST[0])
+        if w>0: time.sleep(w)
+        _LAST[0]=time.time()
         ep = EPS[attempt % len(EPS)]
         try:
             req = urllib.request.Request(ep, data=urllib.parse.urlencode({"data": ql}).encode(),
@@ -27,7 +31,7 @@ def q(ql):
                 return json.loads(r.read())
         except Exception as e:
             print("overpass retry", ep, e, file=sys.stderr)
-            time.sleep(10)
+            time.sleep(60)
     raise SystemExit("overpass failed")
 
 
@@ -91,25 +95,46 @@ def build(rid, cfg):
     base = q(f"""[out:json][timeout:120];
 way[highway~"^(motorway|trunk|primary|secondary|tertiary)$"][name~"{rx}"]({cfg.get("bbox",BBOX)});
 out geom;""")
-    rids = [e["id"] for e in base["elements"] if e["type"] == "way"]
     seen = {("way", e["id"]) for e in base["elements"]}
     allel = list(base["elements"])
-    for k in range(0, len(rids), 40):
-        ids = ",".join(map(str, rids[k:k + 40]))
-        part = q(f"""[out:json][timeout:240];
-way(id:{ids})->.r;
-way(around.r:170)[building]; out geom;
-node(around.r:30)[highway=traffic_signals]; out;
-node(around.r:450)[railway=station][name]; out;
-way(around.r:25)[highway~"^(trunk|primary|secondary|tertiary)$"][name]; out geom;
-way(around.r:20)[bridge][highway]; out geom;""")
-        if part.get("remark"):
-            print("remark", part["remark"][:120], file=sys.stderr)
+    # tile the road's bounding area into small boxes (cheap bbox queries), then keep only what is near the road
+    rpts = [(g["lat"], g["lon"]) for e in base["elements"] if "geometry" in e for g in e["geometry"]]
+    T = 0.012
+    tiles = sorted({(math.floor(la / T), math.floor(lo / T)) for la, lo in rpts})
+    tiles = sorted({(a + da, b + db) for a, b in tiles for da in (-1, 0, 1) for db in (-1, 0, 1)
+                    if any(abs(la - (a + da + .5) * T) < T * 0.75 + 0.0045 and abs(lo - (b + db + .5) * T) < T * 0.75 + 0.0045 for la, lo in rpts)})
+    print(rid, "tiles", len(tiles), file=sys.stderr)
+    for k, (a, b) in enumerate(tiles):
+        bb = f"{a*T:.5f},{b*T:.5f},{(a+1)*T:.5f},{(b+1)*T:.5f}"
+        part = q(f"[out:json][timeout:90];(way[building]({bb});node[highway=traffic_signals]({bb});node[railway=station][name]({bb}););out geom;")
         for e in part["elements"]:
             key = (e["type"], e["id"])
             if key not in seen:
                 seen.add(key); allel.append(e)
-        time.sleep(1)
+    la = [p[0] for p in rpts]; lo = [p[1] for p in rpts]
+    BB = f"{min(la)-.003:.5f},{min(lo)-.003:.5f},{max(la)+.003:.5f},{max(lo)+.003:.5f}"
+    part = q(f'[out:json][timeout:90];(way[highway~"^(trunk|primary|secondary|tertiary)$"][name]({BB});way[bridge][highway]({BB}););out geom;')
+    for e in part["elements"]:
+        key = (e["type"], e["id"])
+        if key not in seen:
+            seen.add(key); allel.append(e)
+    # distance filter (meters) like the old around() queries
+    lat0r = sum(p[0] for p in rpts) / len(rpts); kx = 111320 * math.cos(math.radians(lat0r))
+    rxy = np.array([((lo) * kx, la * 111320) for la, lo in rpts]); rtree = cKDTree(rxy)
+    def near(e, r):
+        pts = [(g["lon"] * kx, g["lat"] * 111320) for g in e["geometry"]] if "geometry" in e else [(e["lon"] * kx, e["lat"] * 111320)] if "lat" in e else []
+        return bool(pts) and min(rtree.query(pts)[0]) <= r
+    keep = []; baseids = {x["id"] for x in base["elements"]}
+    for e in allel:
+        t = e.get("tags", {})
+        if e["type"] == "way" and e["id"] in baseids: keep.append(e); continue
+        if "building" in t: r = 170
+        elif t.get("highway") == "traffic_signals": r = 30
+        elif t.get("railway") == "station": r = 450
+        elif "bridge" in t: r = 20
+        else: r = 25
+        if near(e, r): keep.append(e)
+    allel = keep
     data = {"elements": allel}
     els = data["elements"]
     roads = [e for e in els if e["type"] == "way" and "geometry" in e and e.get("tags", {}).get("highway") in ("motorway", "trunk", "primary", "secondary", "tertiary")

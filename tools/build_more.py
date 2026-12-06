@@ -4,11 +4,11 @@ import build_roads as B
 
 MORE = {
     # Luzon
-    "nlex": {"name": "NLEX", "re": r"^North Luzon Expressway$", "bbox": "14.64,120.55,15.20,121.02", "region": "luzon"},
-    "slex": {"name": "SLEX", "re": r"^South Luzon Expressway$", "bbox": "14.00,120.95,14.55,121.12", "region": "luzon"},
-    "aguinaldo": {"name": "Aguinaldo Highway", "re": r"^(Emilio )?Aguinaldo Highway$", "bbox": "14.10,120.90,14.48,121.00", "region": "luzon"},
+    "nlex": {"name": "NLEX", "re": r"^North Luzon Expressway$", "bbox": "14.65,120.90,14.86,121.02", "region": "luzon"},
+    "slex": {"name": "SLEX", "re": r"^South Luzon Expressway$", "bbox": "14.18,121.02,14.40,121.13", "region": "luzon"},
+    "aguinaldo": {"name": "Aguinaldo Highway", "re": r"^(Emilio )?Aguinaldo Highway$", "bbox": "14.400,120.925,14.445,120.950", "region": "luzon"},
     "kennon": {"name": "Kennon Road", "re": r"^Kennon Road$", "bbox": "16.20,120.52,16.42,120.62", "region": "luzon"},
-    "macarthur": {"name": "MacArthur Highway", "re": r"^MacArthur Highway$", "bbox": "14.95,120.55,15.20,120.70", "region": "luzon"},
+    "macarthur": {"name": "MacArthur Highway", "re": r"^MacArthur Highway$", "bbox": "15.125,120.575,15.165,120.600", "region": "luzon"},
     # Visayas
     "osmena": {"name": "Osmeña Boulevard", "re": r"^Osmeña Boulevard$", "bbox": "10.28,123.87,10.34,123.91", "region": "visayas"},
     "bacalso": {"name": "N. Bacalso Avenue", "re": r"^(N\. |Natalio )?Bacalso Avenue$", "bbox": "10.24,123.83,10.31,123.91", "region": "visayas"},
