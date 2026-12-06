@@ -637,7 +637,25 @@ const PROP=M(0x9a9893,{roughness:.9});
 function osmLabel(g,name,f,h,s0){const right=f[0]>0;let edge=right?1e9:-1e9;for(let i=0;i<f.length;i+=2)edge=right?Math.min(edge,f[i]):Math.max(edge,f[i]);
   const ss=[];for(let i=0;i<f.length;i+=2)if(Math.abs(f[i]-edge)<4)ss.push(f[i+1]);const sm=ss.reduce((a,b)=>a+b,0)/ss.length,y=Math.min(h-2,10);if(y<3)return;
   const w=Math.min(18,3+name.length*.55);board(g,signTex('osm'+name,512,96,'#15171b',[[name.toUpperCase(),50,42,'#f4f4f4']]),w,w*.1875,edge+(right?-.1:.1),y,-(sm-s0),right?-Math.PI/2:Math.PI/2)}
-function buildChunk(g){const s0=g.userData.s0,acc={};
+// --- real stores from OpenStreetMap: shop-front + blade signs with the store's name (no brand logos) ---
+const PCAT={food:['#d62828','🍔'],coffee:['#6b3f2a','☕'],pharmacy:['#1f9d55','💊'],bank:['#0d3a9e','🏦'],conv:['#ef6f1a','🛒'],fuel:['#1b1d21','⛽'],pawn:['#b8860b','💍'],shop:['#7b2cbf','🛍️']};
+function poiTex(name,cat){const [bg,ic]=PCAT[cat]||PCAT.shop,c=document.createElement('canvas');c.width=512;c.height=112;const g=c.getContext('2d');
+  g.fillStyle=bg;g.fillRect(0,0,512,112);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,0,512,8);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,104,512,8);
+  g.fillStyle='#fff';g.beginPath();g.arc(56,56,38,0,7);g.fill();g.font='44px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ic,56,59);
+  g.fillStyle='#fff';let fs=50;g.font=`900 ${fs}px Arial, sans-serif`;g.textAlign='left';const nm=name.toUpperCase();while(g.measureText(nm).width>400&&fs>20){fs-=2;g.font=`900 ${fs}px Arial, sans-serif`}g.fillText(nm,104,58);
+  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+function poiMesh(tex,w,h){const m=new T.Mesh(PLANE,new T.MeshStandardMaterial({map:tex,roughness:.5,side:T.DoubleSide,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:NIGHT?.75:0}));m.scale.set(w,h,1);m.userData.ownMat=1;return m}
+function storeSigns(g,s0){const near=OSM.b;for(const [px,ps,name,cat] of g.userData.pois){const side=px>=0?1:-1;let best=null,bd=1e9;
+  for(const b of near){const f=b[3];let mn=1e9,lo=1e9,hi=-1e9,sx=0;for(let i=0;i<f.length;i+=2){mn=Math.min(mn,Math.abs(f[i]));lo=Math.min(lo,f[i+1]);hi=Math.max(hi,f[i+1]);sx+=f[i]}
+    if(Math.sign(sx)!==side||mn>48||ps<lo-6||ps>hi+6)continue;const d=Math.abs(mn-Math.abs(px))*.3+Math.max(0,lo-ps,ps-hi);if(d<bd){bd=d;best={mn,lo,hi}}}
+  const tex=poiTex(name,cat),z=-(ps-s0),w=Math.min(9,2.6+name.length*.36);
+  if(cat==='fuel'){const fx=side*(Math.max(14,Math.abs(px))+5);for(const dx of[-4,4])for(const dz of[-3,3])mk(CYL,0xd9d9d9,.35,5,.35,fx+dx,2.5,z+dz,g).userData.own=0;
+    const roof=mk(BOX,0xf2f2f2,11,.7,8,fx,5.2,z,g);const fm=poiMesh(tex,10.4,1.1);fm.position.set(fx,5.2,z+4.05);g.add(fm);
+    mk(CYL,0x9a9a9a,.3,7,.3,side*12.5,3.5,z+8,g);const pm=poiMesh(tex,4.6,1);pm.position.set(side*12.5,7.4,z+8);g.add(pm);continue}
+  if(best){const fx=side*(best.mn-.08);const fm=poiMesh(tex,Math.min(w,(best.hi-best.lo)*.95||w),Math.min(1.25,w*.2));fm.position.set(fx,4.45,z);fm.rotation.y=side>0?-Math.PI/2:Math.PI/2;g.add(fm);
+    const bw=Math.min(5.2,2.6+name.length*.2),bl=poiMesh(tex,bw,bw*.22);bl.position.set(fx-side*(bw/2+.25),5.9,z);g.add(bl);mk(BOX,0x3a3b40,.08,.08,.1,fx-side*.12,5.9,z,g)}
+  else{const fx=side*Math.max(9.5,Math.min(13,Math.abs(px)));mk(CYL,0x60656c,.25,5.2,.25,fx,2.6,z,g);const pm=poiMesh(tex,Math.min(5.6,w*.7),Math.min(5.6,w*.7)*.22);pm.position.set(fx,5.6,z);g.add(pm)}}}
+function buildChunk(g){const s0=g.userData.s0,acc={};if(g.userData.pois&&g.userData.pois.length)storeSigns(g,s0);
   for(const [k,h,name,f] of g.userData.list){const sh=new T.Shape();for(let i=0;i<f.length;i+=2){const x=f[i],y=f[i+1]-s0;i?sh.lineTo(x,y):sh.moveTo(x,y)}
     let mx=1e9,cx=0,cz=0,n=0;for(let i=0;i<f.length;i+=2){mx=Math.min(mx,Math.abs(f[i]));cx+=f[i];cz+=f[i+1]-s0;n++}cx/=n;cz/=n;const shopBand=mx<42&&h>=7;
     if(shopBand){const g0=new T.ExtrudeGeometry(sh,{depth:4,bevelEnabled:false});g0.rotateX(-Math.PI/2);mergeInto(acc,g0,'shop'+(Math.abs(Math.round(cx*7+cz*3))%4));g0.dispose();
@@ -648,7 +666,7 @@ function buildChunk(g){const s0=g.userData.s0,acc={};
   for(const key in acc){const a=acc[key],bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(a.p,3));bg.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));bg.setAttribute('uv',new T.Float32BufferAttribute(a.u,2));
     const m=new T.Mesh(bg,key==='roof'?ROOF:key==='prop'?PROP:key.startsWith('shop')?shopMat(key):fmat(key));m.castShadow=m.receiveShadow=true;m.userData.own=1;g.add(m)}
   g.userData.built=true}
-function dropChunk(g){g.traverse(o=>{if(o.userData.own&&o.geometry)o.geometry.dispose()});while(g.children.length)g.remove(g.children[0]);g.userData.built=false}
+function dropChunk(g){g.traverse(o=>{if(o.userData.own&&o.geometry)o.geometry.dispose();if(o.userData.ownMat){o.material.map&&o.material.map.dispose();o.material.dispose()}});while(g.children.length)g.remove(g.children[0]);g.userData.built=false}
 // ================= landmarks =================
 const STUC=0xe9dfcb,STONE=0xb9ad97;
 const LMK={ // hand-placed signature landmarks (s along the road, x: + right / - left)
@@ -699,7 +717,8 @@ function makeBillboard(g,side,k){const spon=k%2===0,tex=spon?sponsorTex((k>>1)%2
   const lamp=mk(BOX,0x222428,W*.8,.15,.6,x+Math.sin(ry)*.6,y+H/2+.3,Math.cos(ry)*.6,g);lamp.rotation.y=ry}
 function buildOSM(){const byC={};const clr=lmClear(ROAD);if(!OSM._lmc){OSM.b=OSM.b.filter(b=>!clr(b));OSM._lmc=1}
   for(const b of OSM.b){let m=1e9;for(let i=1;i<b[3].length;i+=2)m=Math.min(m,b[3][i]);(byC[Math.floor(m/CHK)]||(byC[Math.floor(m/CHK)]=[])).push(b)}
-  for(const c in byC){const g=new T.Group();g.userData={s0:c*CHK,list:byC[c],built:false};g.visible=false;scene.add(g);osmChunks.push(g)}
+  const byP={};for(const pp of OSM.pois||[]){const c=Math.floor(pp[1]/CHK);(byP[c]||(byP[c]=[])).push(pp);byC[c]||(byC[c]=[])}
+  for(const c in byC){const g=new T.Group();g.userData={s0:c*CHK,list:byC[c],pois:byP[c]||[],built:false};g.visible=false;scene.add(g);osmChunks.push(g)}
   OSM.named=[];for(const b of OSM.b)if(b[2]){let m=0,c=0;for(let i=1;i<b[3].length;i+=2){m+=b[3][i];c++}OSM.named.push([m/c,b[2]])}
   const item=(sv,fn)=>{const g=new T.Group();fn(g);g.visible=false;scene.add(g);osmItems.push({g,s:sv})};
   if(OSM.mrt!==false)for(const [sv,name] of OSM.stations)item(sv,g=>makeStation(g,name));
