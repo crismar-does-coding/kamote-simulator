@@ -649,19 +649,68 @@ function buildChunk(g){const s0=g.userData.s0,acc={};
     const m=new T.Mesh(bg,key==='roof'?ROOF:key==='prop'?PROP:key.startsWith('shop')?shopMat(key):fmat(key));m.castShadow=m.receiveShadow=true;m.userData.own=1;g.add(m)}
   g.userData.built=true}
 function dropChunk(g){g.traverse(o=>{if(o.userData.own&&o.geometry)o.geometry.dispose()});while(g.children.length)g.remove(g.children[0]);g.userData.built=false}
+// ================= landmarks =================
+const STUC=0xe9dfcb,STONE=0xb9ad97;
+const LMK={ // hand-placed signature landmarks (s along the road, x: + right / - left)
+ edsa:[{t:'shrine',s:12560,x:-40}],
+ ortigas:[],
+ ayala:[{t:'triangle',s0:830,s1:1200,side:-1}],
+ roxas:[{t:'bay',s0:300,s1:2300,side:1}],
+ commonwealth:[{t:'qmc',s:40,x:-44}],
+ osmena:[{t:'fuente',s:860,x:27}]};
+const ARCH={commonwealth:'QUEZON CITY',c5:'C-5 ROAD',roxas:'MANILA',ortigas:'ORTIGAS',ayala:'MAKATI',buendia:'MAKATI',bgc:'BONIFACIO GLOBAL CITY',
+ osmena:'CEBU CITY',bacalso:'CEBU',lacson:'BACOLOD CITY',realst:'TACLOBAN CITY',quimpo:'DAVAO CITY',jplaurel:'DAVAO CITY',cmrecto_cdo:'CAGAYAN DE ORO',veterans:'ZAMBOANGA CITY'};
+const flagTex=()=>texs.phflag||(texs.phflag=cvs(192,96,(g,w,h)=>{g.fillStyle='#0038a8';g.fillRect(0,0,w,h/2);g.fillStyle='#ce1126';g.fillRect(0,h/2,w,h/2);g.fillStyle='#fff';g.beginPath();g.moveTo(0,0);g.lineTo(h*.87,h/2);g.lineTo(0,h);g.fill();g.fillStyle='#fcd116';g.beginPath();g.arc(h*.3,h/2,h*.12,0,7);g.fill()}));
+function lmClear(id){const z=[];for(const l of LMK[id]||[]){if(l.t==='fuente')z.push(b=>{const c=bcen(b);return Math.hypot(c[0]-l.x,c[1]-l.s)<24});if(l.t==='bay')z.push(b=>{const c=bcen(b);return c[1]>l.s0&&c[1]<l.s1&&c[0]*l.side>0});if(l.t==='shrine')z.push(b=>{const c=bcen(b);return Math.hypot(c[0]-l.x,c[1]-l.s)<16})}return b=>z.some(f=>f(b))}
+function bcen(b){const f=b[3];let x=0,y=0,n=0;for(let i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1];n++}return[x/n,y/n]}
+function cross(g,x,y,z){mk(BOX,0xf4f1ea,.25,2.2,.25,x,y+1.1,z,g);mk(BOX,0xf4f1ea,1.3,.25,.25,x,y+1.5,z,g)}
+function makeArch(g,name){const col=REGBG[(ROADLIST.find(r=>r.id===ROAD)||{}).reg]||'#1d3557',c=new T.Color(col).getHex();
+  for(const x of[-9.2,9.2]){mk(BOX,STUC,1.6,8.6,1.6,x,4.3,0,g);mk(BOX,c,2,.6,2,x,8.8,0,g);mk(SPH,0xfcd116,1.1,1.1,1.1,x,9.7,0,g)}
+  mk(BOX,c,20,2.6,.9,0,8,0,g);const t=signTex('arch_'+name,1024,128,col,[[`WELCOME TO ${name}`,58,50,'#ffffff'],['Drive safely · Huwag maging kamote',108,24,'#fcd116','600']]);board(g,t,19,2.4,0,8,.47,0);board(g,t,19,2.4,0,8,-.47,Math.PI)}
+function makeChurch(g,b,kind){const f=b[3],h=b[1],c=bcen(b);let fx=c[0],fs=c[1],m=1e9;for(let i=0;i<f.length;i+=2)if(Math.abs(f[i])<m){m=Math.abs(f[i]);fx=f[i];fs=f[i+1]}
+  const z=-(fs-c[1])*.0,th=h+9;
+  if(kind==='mosque'){mk(SPH,0x2a9d4b,7,7,7,c[0],h,0,g);mk(SPH,0xfcd116,.8,.8,.8,c[0],h+3.6,0,g);mk(CYL,0xf4f1ea,1.4,h+12,1.4,fx,(h+12)/2,0,g);mk(CONE,0x2a9d4b,1.8,2.6,1.8,fx,h+13.3,0,g);return}
+  mk(BOX,STUC,4.4,th,4.4,fx,th/2,0,g);mk(BOX,STONE,4.8,.5,4.8,fx,th*.55,0,g);mk(BOX,0x3a3027,1.6,2.4,4.5,fx,th-2.6,0,g);mk(BOX,0x3a3027,4.5,2.4,1.6,fx,th-2.6,0,g);
+  const r=mk(CONE,0x8b3a2b,3.6,4.2,3.6,fx,th+2.1,0,g);r.geometry=new T.ConeGeometry(.5,1,4);r.rotation.y=Math.PI/4;cross(g,fx,th+4.2,0);
+  if(kind==='shrine'){mk(CYL,STONE,2.2,6,2.2,c[0],h+3,0,g);mk(CONE,0x8a6a3a,1.6,5,1.6,c[0],h+8.5,0,g);mk(SPH,0x8a6a3a,1.1,1.1,1.1,c[0],h+11.4,0,g)}}
+function makeCapitol(g,b){const c=bcen(b),h=b[1];mk(CYL,STUC,9,4,9,c[0],h+2,0,g);mk(SPH,0xd8d2c2,8.6,8.6,8.6,c[0],h+4,0,g);mk(CYL,0xd8d2c2,1.2,3,1.2,c[0],h+9,0,g);
+  const px=c[0]+(c[0]>0?-12:12);mk(CYL,0xdddddd,.18,12,.18,px,6,6,g);const fl=board(g,flagTex(),3,1.5,px+1.5,11,6,0);return fl}
+function makeHospital(g,b){const c=bcen(b),h=b[1];const t=texs.redx||(texs.redx=cvs(128,128,(q,w)=>{q.fillStyle='#fff';q.fillRect(0,0,w,w);q.fillStyle='#d62828';q.fillRect(48,16,32,96);q.fillRect(16,48,96,32)}));board(g,t,4,4,c[0]+(c[0]>0?-6:6),h+2.4,0,c[0]>0?-1.2:1.2);mk(CYL,0x777777,.15,2.4,.15,c[0]+(c[0]>0?-6:6),h+1.2,0,g)}
+function makeShrineEDSA(g,l){mk(BOX,STONE,26,6,18,l.x,3,0,g);mk(BOX,0x6f7a80,10,10,10,l.x+2,11,0,g).rotation.y=Math.PI/4;
+  mk(CYL,STONE,3,8,3,l.x-6,10,0,g);const st=new T.Group();st.position.set(l.x-6,14,0);g.add(st);mk(CONE,0x6b5a3a,2.6,8,2.6,0,4,0,st);mk(SPH,0x6b5a3a,1.4,1.6,1.4,0,8.6,0,st);mk(BOX,0x6b5a3a,6,.6,.8,0,6.4,0,st);
+  const t=signTex('edsashrine',512,96,'#2b2e33',[['EDSA SHRINE',58,46,'#fcd116']]);board(g,t,10,1.9,l.x+4,7.3,9.05,0)}
+function makeQMC(g,l){for(let i=0;i<3;i++){const a=i*Math.PI*2/3,x=l.x+Math.cos(a)*4,z=Math.sin(a)*4;mk(BOX,0xe7e2d6,2.6,50,2.6,x,25,z,g);mk(SPH,0xd9cba3,1.6,3,1.6,x,51.5,z,g)}
+  mk(CYL,0xd6cfbf,16,4,16,l.x,2,0,g);mk(CYL,0x6c8f4e,60,.3,60,l.x,.15,0,g);const t=signTex('qmc',512,96,'#2b2e33',[['QUEZON MEMORIAL CIRCLE',58,34,'#fff']]);board(g,t,12,2.2,l.x+30,2.4,0,-Math.PI/2)}
+function makeFuente(g,l){mk(CYL,0x6c8f4e,30,.35,30,l.x,.18,0,g);mk(CYL,STONE,16,1,16,l.x,.6,0,g);mk(CYL,0x2f7fa8,14.6,.3,14.6,l.x,1.05,0,g);
+  mk(CYL,STONE,3,3,3,l.x,2,0,g);const jm=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:.2});for(let i=0;i<8;i++){const a=i*Math.PI/4;mk(CONE,jm,.5,2.6,.5,l.x+Math.cos(a)*5,2.4,Math.sin(a)*5,g)}mk(CONE,jm,1,5,1,l.x,5.6,0,g);
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;palm(g,l.x+Math.cos(a)*13,Math.sin(a)*13,rnd(6,8))}
+  const t=signTex('fuente',512,96,'#2b2e33',[['FUENTE OSMEÑA',58,46,'#fcd116']]);board(g,t,10,1.9,l.x-15.5,1.6,0,-Math.PI/2)}
+function palm(g,x,z,h){const tr=mk(CYL,0x7a6248,.3,h,.3,x,h/2,z,g);tr.rotation.z=rnd(-.08,.08);for(let i=0;i<7;i++){const a=i/7*Math.PI*2,lf=mk(BOX,0x3f7a33,.5,.08,3.2,x+Math.cos(a)*1.3,h-.2,z+Math.sin(a)*1.3,g);lf.rotation.y=-a+Math.PI/2;lf.rotation.x=.45;lf.castShadow=false}}
+const WATER=()=>texs.waterM||(texs.waterM=MT({color:0x2d6c8c,roughness:.12,metalness:.35,envMapIntensity:1.4}));
+function makeBaySeg(g,side,len){const x0=side*13.5;mk(BOX,0xbdb6a6,8*1,.25,len,side*17,.12,-len/2,g);mk(BOX,0x9c9584,.8,1.1,len,side*21.4,.55,-len/2,g);mk(BOX,0x6f6a5f,2,.2,len,side*22.6,.1,-len/2,g);
+  const w=new T.Mesh(PLANE,WATER());w.scale.set(900,len,1);w.rotation.x=-Math.PI/2;w.position.set(side*(21.8+450),.22,-len/2);w.renderOrder=1;g.add(w);
+  for(let z=4;z<len;z+=14)palm(g,side*15.2,-z,rnd(7,9.5))}
+function makeTriangle(g,side,len){mk(BOX,0x5f8f45,24,.25,len,side*26,.13,-len/2,g);for(let z=6;z<len;z+=9){const x=side*rnd(15,36),hh=rnd(5,8);mk(CYL,0x5b4838,.35,hh,.35,x,hh/2,-z,g);mk(SPH,0x3e7a34,rnd(4,6),rnd(3.5,5),rnd(4,6),x,hh+1.6,-z,g)}}
 const BBM={};function bbMat(key,tex){return BBM[key]||(BBM[key]=(()=>{const m=MT({map:tex,roughness:.55,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:NIGHT?.7:0});NITE.push([m,.7]);return m})())}
 function makeBillboard(g,side,k){const spon=k%2===0,tex=spon?sponsorTex((k>>1)%2):adTex(k%ADS.length),x=side>0?11.8:-33.6,ry=side>0?-.42:.42,W=12,H=6,y=9.2;
   for(const dx of[-2.6,2.6])mk(CYL,0x50555c,.32,y,.32,x+dx*Math.cos(ry),y/2,-dx*Math.sin(ry),g);
   const back=mk(BOX,0x2b2e33,W+.5,H+.5,.3,x,y,0,g);back.rotation.y=ry;
   const m=new T.Mesh(PLANE,bbMat(spon?'sp'+((k>>1)%2):'ad'+(k%ADS.length),tex));m.scale.set(W,H,1);m.position.set(x+Math.sin(ry)*.17,y,Math.cos(ry)*.17);m.rotation.y=ry;g.add(m);
   const lamp=mk(BOX,0x222428,W*.8,.15,.6,x+Math.sin(ry)*.6,y+H/2+.3,Math.cos(ry)*.6,g);lamp.rotation.y=ry}
-function buildOSM(){const byC={};
+function buildOSM(){const byC={};const clr=lmClear(ROAD);if(!OSM._lmc){OSM.b=OSM.b.filter(b=>!clr(b));OSM._lmc=1}
   for(const b of OSM.b){let m=1e9;for(let i=1;i<b[3].length;i+=2)m=Math.min(m,b[3][i]);(byC[Math.floor(m/CHK)]||(byC[Math.floor(m/CHK)]=[])).push(b)}
   for(const c in byC){const g=new T.Group();g.userData={s0:c*CHK,list:byC[c],built:false};g.visible=false;scene.add(g);osmChunks.push(g)}
   OSM.named=[];for(const b of OSM.b)if(b[2]){let m=0,c=0;for(let i=1;i<b[3].length;i+=2){m+=b[3][i];c++}OSM.named.push([m/c,b[2]])}
   const item=(sv,fn)=>{const g=new T.Group();fn(g);g.visible=false;scene.add(g);osmItems.push({g,s:sv})};
   if(OSM.mrt!==false)for(const [sv,name] of OSM.stations)item(sv,g=>makeStation(g,name));
   for(const sv of OSM.bridges)item(sv,makeBridge);
+  if(ARCH[ROAD])item(90,g=>makeArch(g,ARCH[ROAD]));
+  for(const b of OSM.b){if(!b[2])continue;const nm=b[2],c=bcen(b);let mn=1e9;for(let i=0;i<b[3].length;i+=2)mn=Math.min(mn,Math.abs(b[3][i]));if(mn>95)continue;
+    const k=/mosque|masjid/i.test(nm)?'mosque':/edsa shrine/i.test(nm)?'shrine':/church|cathedral|parish|chapel|basilica|shrine|iglesia/i.test(nm)&&!/school|college|memorial chapels|columbarium|food|hall$/i.test(nm)?'church':/capitol|city hall|municipal hall/i.test(nm)?'capitol':/hospital|medical cent/i.test(nm)?'hospital':'';
+    if(!k)continue;const bb=b;item(c[1],g=>{k==='capitol'?makeCapitol(g,bb):k==='hospital'?makeHospital(g,bb):makeChurch(g,bb,k)})}
+  for(const l of LMK[ROAD]||[]){if(l.t==='shrine')item(l.s,g=>makeShrineEDSA(g,l));else if(l.t==='qmc')item(l.s,g=>makeQMC(g,l));else if(l.t==='fuente')item(l.s,g=>makeFuente(g,l));
+    else if(l.t==='bay'||l.t==='triangle'){for(let sv=l.s0;sv<l.s1;sv+=100){const len=Math.min(100,l.s1-sv);item(sv,g=>l.t==='bay'?makeBaySeg(g,l.side,len):makeTriangle(g,l.side,len))}
+      if(l.t==='triangle')item(l.s0+20,g=>board(g,signTex('ayt',512,96,'#2b2e33',[['AYALA TRIANGLE GARDENS',58,34,'#fff']]),11,2.1,l.side*14.5,2.4,0,l.side*Math.PI/2))}}
   {let side=1,k=0;for(let sv=260;sv<OSM.L-120;sv+=360+((sv*7)%180)){const sd=side,kk=k++;side=-side;item(sv,g=>makeBillboard(g,sd,kk))}}
   for(const [sv,name] of OSM.exits){const nx=[...new Set(OSM.stations.filter(x=>x[0]>sv).map(x=>x[1]).concat(OSM.stations.map(x=>x[1])))].slice(0,2);item(sv-150,g=>makeGantry(g,ROADN+' ↑',nx.join(' · '),'EXIT →',name))}}
 const realOn=()=>realMode&&!!OSM;
