@@ -350,7 +350,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
   <div class="ov" id="ovMap" hidden>
     <button class="ib topl" id="mapBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
     <h2>Pick your road</h2>
-    <div class="rhero" id="rHero"><svg class="phmap" id="phMap" viewBox="0 0 100 140" aria-label="Philippines map: tap a region"></svg><div class="rinfo"><small id="rKick">Island group</small><b id="rName">Luzon</b><span id="rStat"></span><div class="rcities" id="rCities"></div></div></div>
+    <div class="rhero" id="rHero"><svg class="phmap" id="phMap" viewBox="0 0 100 140" aria-label="Philippines map: tap a region"></svg><div class="rinfo"><b id="rName">Luzon</b><span id="rStat"></span><div class="rcities" id="rCities"></div></div></div>
     <div class="seg rtabs" id="rTabs"><button data-reg="ncr">Luzon</button><button data-reg="visayas">Visayas</button><button data-reg="mindanao">Mindanao</button></div>
     <div class="cards roads" id="roadList"></div>
   </div>
@@ -600,7 +600,7 @@ function phMapSVG(){const P=x=>x;let h='<g transform="translate(-16 -6) scale(.9
   const cs=[...new Set(ROADLIST.filter(r=>r.reg===reg).map(r=>r.city))].map(c=>CITYXY[c]).filter(Boolean),seen=new Set();for(const [x,y] of cs){const k=x+','+y;if(seen.has(k))continue;seen.add(k);h+=`<circle class="cty${reg===RTAB?' pulse':''}" cx="${x}" cy="${y}" r="2.2"/>`}h+='</g>'}return h+'</g>'}
 function renderRoads(){const L=$('roadList'),list=ROADLIST.filter(r=>r.reg===RTAB);document.querySelectorAll('#rTabs [data-reg]').forEach(b=>{b.classList.toggle('sel',b.dataset.reg===RTAB);const n=ROADLIST.filter(r=>r.reg===b.dataset.reg).length;b.innerHTML=`${REGN[b.dataset.reg][0]}<i>${n}</i>`});
   try{localStorage.setItem('kamoteRegion',RTAB)}catch(e){}
-  $('rHero').style.setProperty('--rbg',REGBG[RTAB]);$('rName').textContent=REGN[RTAB][0];$('rKick').textContent=RTAB==='ncr'?'Island group · Metro Manila':'Island group';
+  $('rHero').style.setProperty('--rbg',REGBG[RTAB]);$('rName').textContent=REGN[RTAB][0];
   const km=list.reduce((a,r)=>a+r.km,0),cities=[...new Set(list.map(r=>r.city))];$('rStat').textContent=`${list.length} roads · ${Math.round(km)} km of driving`;
   $('rCities').innerHTML=(RTAB==='ncr'?['Metro Manila']:cities).map(c=>`<span>📍 ${c}</span>`).join('');
   const svg=$('phMap');svg.innerHTML=phMapSVG();svg.querySelectorAll('[data-preg]').forEach(g=>g.addEventListener('click',()=>{RTAB=g.dataset.preg;renderRoads()}));
