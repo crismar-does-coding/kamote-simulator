@@ -276,6 +276,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .mis b{display:block;color:var(--y);font:400 13px Bungee,sans-serif}
 .radio{position:fixed;z-index:3;display:flex;align-items:center;gap:6px;height:24px;box-sizing:border-box;padding:0 8px 0 5px;border-radius:7px;background:linear-gradient(#0a1a1f,#07262b);border:1.5px solid #2b3036;box-shadow:inset 0 0 8px #00e5c433,0 3px 8px #0008;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
 .radio.on{opacity:1}
+#bMusic.on{color:#ffd84a;box-shadow:inset 0 0 0 2px #ffd84a99}
 @media (orientation:landscape) and (max-height:520px){.charm{width:18px;left:calc(50% - min(15vw,105px) + 10px);margin-left:0;transform-origin:9px 0;top:calc(var(--st) + 54px)}}
 .radio .fq{flex:none;font:800 9px/1 ui-monospace,Menlo,monospace;color:#00211c;background:#5cf2d2;border-radius:4px;padding:3px 4px;letter-spacing:.3px}
 .radio .eq{flex:none;display:flex;gap:1.5px;align-items:flex-end;height:11px}.radio .eq i{width:2px;background:#5cf2d2;animation:eq .5s infinite alternate}.radio .eq i:nth-child(2){animation-delay:.15s}.radio .eq i:nth-child(3){animation-delay:.3s}
@@ -1356,7 +1357,8 @@ const EXTRA={
  bossa:{bpm:118,loops:12,c:{ch:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,61,64,67]],k:[0,3,8,11],kg:.5,sn:[3,6,10,13],sng:.12,snf:3500,snd:.06,h:'8',hg:.6,b:[0,6,8,14],bm:[1,1.5,1,1.5],bl:3,bg:.35,stab:[3,6,10,13],m:[{0:81,4:79,6:77,10:76},{0:74,4:76,8:77},{0:79,4:76,6:74,10:72},{0:73,6:74,8:76}],mt:'sine',md:.4,mg:.07}}};
 const TRACKS=[{name:'EDSA Drift',syn:'drift'},{name:'Busway Bounce',syn:'trap'},{name:'Midnight Lo-fi',syn:'lofi'},{name:'Jeepney Funk',syn:'funk'},{name:'Tricycle Dembow',syn:'dembow'},{name:'Ulan sa Bintana',syn:'rain'},{name:'Expressway Synthwave',syn:'synth'},{name:'Davao Budots Bounce',syn:'budots'},{name:'8-bit Kalesa',syn:'chip'},{name:'Sunset sa Roxas',syn:'bossa'},{name:'Lo-fi Beats to Be Stuck on EDSA To',syn:'stuck'},{name:'Bayad Po, Sukli Po (Chill Mix)',syn:'bayad'},{name:'Sana All, Green Light',syn:'sanaall'}];
 const SYN={drift:{bpm:132,loops:18,play:driftStep},trap:{bpm:140,loops:16,play:trapStep},lofi:{bpm:84,loops:10,play:lofiStep}};for(const k in EXTRA)SYN[k]={bpm:EXTRA[k].bpm,loops:EXTRA[k].loops,play:mkStep(EXTRA[k].c)};
-let ti=Math.floor(Math.random()*TRACKS.length),synT=null,synStep=0,synNext=0,synLoops=0;
+const LOFI=TRACKS.map((t,i)=>['stuck','bayad','sanaall'].includes(t.syn)?i:-1).filter(i=>i>=0);
+let ti=LOFI[Math.floor(Math.random()*LOFI.length)],synT=null,synStep=0,synNext=0,synLoops=0;
 function synStart(id){synStop();if(!A)return;const tr=SYN[id],st=60/tr.bpm/4;synStep=0;synLoops=0;synNext=A.ctx.currentTime+.06;
   synT=setInterval(()=>{if(!A)return;while(synNext<A.ctx.currentTime+.15){tr.play(synStep,synNext,st);synNext+=st;if(++synStep>=64){synStep=0;if(++synLoops>=tr.loops){nextTrack();return}}}},25)}
 function synStop(){clearInterval(synT);synT=null}
@@ -1365,7 +1367,7 @@ function setSession(){try{if(navigator.audioSession)navigator.audioSession.type=
 function setOwn(v){OWN=v;try{localStorage.setItem('kamoteOwn',v?'1':'0')}catch(e){}setSession();if(running&&!paused)playTrack();else syncSoundBtns();
   if(running&&typeof sayC==='function')sayC(v?'🎧 Play Spotify or any app. Game sounds will mix in.':'♪ '+TRACKS[ti].name,'good')}
 function playTrack(){if(OWN){synStop();syncSoundBtns();return}synStart(TRACKS[ti].syn);syncSoundBtns()}
-function nextTrack(){ti=(ti+1)%TRACKS.length;if(running&&!paused)playTrack();else syncSoundBtns()}
+function nextTrack(){ti=LOFI[(LOFI.indexOf(ti)+1)%LOFI.length];if(running&&!paused)playTrack();else syncSoundBtns()}
 function musicStart(){audioInit();playTrack()}
 function musicStop(){synStop()}
 function audioTick(){if(!A)return;const t=A.ctx.currentTime,on=running&&!paused,r=Math.max(.75,S.rpm),thr=keys.G?1:0;
@@ -1376,9 +1378,11 @@ function audioTick(){if(!A)return;const t=A.ctx.currentTime,on=running&&!paused,
   A.tg.gain.setTargetAtTime(on?S.trainNear*.45:0,t,.2);
   A.sf1.frequency.setTargetAtTime(2300+Math.random()*600,t,.03);A.sf2.frequency.setTargetAtTime(3100+Math.random()*700,t,.03);A.sg.gain.setTargetAtTime(on?S.screech*.2*(.7+Math.random()*.3):0,t,.04)}
 function syncSoundBtns(){$('bMute').classList.remove('off');$('hSong').textContent='';const o=$('pOwn');if(o)o.textContent=OWN?'♪ Use the game music':'🎧 Use my own music (Spotify, etc.)'}
-$('bMusic').addEventListener('click',()=>{audioInit();if(running&&!paused)pause(true);try{window.open('https://open.spotify.com/','_blank','noopener')}catch(e){location.href='https://open.spotify.com/'}});
+// ♪ button: tap to play our lo-fi (loops through the 3 tracks), tap again for the next song; after the last one it turns off
+$('bMusic').addEventListener('click',()=>{audioInit();if(OWN){OWN=false;ti=LOFI[0];try{localStorage.setItem('kamoteOwn','0')}catch(e){}setSession()}else{const k=LOFI.indexOf(ti);if(k===LOFI.length-1){OWN=true;try{localStorage.setItem('kamoteOwn','1')}catch(e){}setSession();synStop();syncSoundBtns();$('bMusic').classList.remove('on');if(running)sayC('♪ Music off','good');return}ti=LOFI[k+1]}
+  if(running&&!paused)playTrack();else syncSoundBtns();$('bMusic').classList.add('on');if(running)sayC('♪ '+TRACKS[ti].name,'good')});
 $('mBack').onclick=()=>{$('ovMusic').hidden=true;if(running)pause(false)};
-$('bMusic').setAttribute('aria-label','Open Spotify');
+$('bMusic').setAttribute('aria-label','Music');
 const SND_ICON={all:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
   music:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 5v8.3a2.3 2.3 0 1 0 1.6 2.2V8.5H22V5z"/></svg>',
   off:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15.5 9.2l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>'};
