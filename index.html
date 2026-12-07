@@ -189,7 +189,7 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
   <div class="mis" id="mis" hidden><b id="misT"></b><span id="misP"></span></div>
   <div class="phone" id="phone" hidden><b id="phFrom"></b><p id="phMsg"></p><div><button class="rp" id="phReply">Reply</button><button class="ig" id="phIgnore">Ignore</button></div></div>
   <div class="navm" id="navm" hidden><div class="nvb"><b id="nvRoad"></b><span id="nvNext"></span></div><canvas id="tmap" width="240" height="160" aria-label="Traffic map"></canvas><div class="note" id="note" hidden><div class="nh"><i id="noteAv"></i><b id="noteFrom"></b><em>now</em><u id="noteN">1</u></div><span id="noteMsg"></span><s>Tap to reply ›</s></div></div>
-  <div class="toasts" id="toasts"></div><div class="radio" id="radio"><b class="fq">FM 87.5</b><span class="eq"><i></i><i></i><i></i></span><div class="rt"><span id="radioT"></span></div></div>
+  <div class="toasts" id="toasts"></div><div id="turnFx"></div><div class="radio" id="radio"><b class="fq">FM 87.5</b><span class="eq"><i></i><i></i><i></i></span><div class="rt"><span id="radioT"></span></div></div>
   <div class="flash" id="flash"></div>
 
 <style>
@@ -276,6 +276,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .mis b{display:block;color:var(--y);font:400 13px Bungee,sans-serif}
 .radio{position:fixed;z-index:3;display:flex;align-items:center;gap:6px;height:24px;box-sizing:border-box;padding:0 8px 0 5px;border-radius:7px;background:linear-gradient(#0a1a1f,#07262b);border:1.5px solid #2b3036;box-shadow:inset 0 0 8px #00e5c433,0 3px 8px #0008;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
 .radio.on{opacity:1}
+#turnFx{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at 50% 40%,#0b122ecc,#05081a)}#turnFx.on{opacity:1}
 #bMusic.on{color:#ffd84a;box-shadow:inset 0 0 0 2px #ffd84a99}
 @media (orientation:landscape) and (max-height:520px){.charm{width:18px;left:calc(50% - min(15vw,105px) + 10px);margin-left:0;transform-origin:9px 0;top:calc(var(--st) + 54px)}}
 .radio .fq{flex:none;font:800 9px/1 ui-monospace,Menlo,monospace;color:#00211c;background:#5cf2d2;border-radius:4px;padding:3px 4px;letter-spacing:.3px}
@@ -926,7 +927,7 @@ function osmUpdate(){const L=OSM.L,rs=((S.dist+OSM_START)%L+L)%L,wrap=(v,back)=>
   if(S&&running&&gmode==='kamote'&&OSM.lights&&!S.tl&&!S.endT)for(const sv of OSM.lights){const r=wrap(sv,50);if(r>130&&r<240&&S.lastTL!==sv){S.lastTL=sv;spawnTL(-r,true);break}}
   let best='',bd=1e9;for(const [sv,n] of OSM.stations){const r=((sv-rs)%L+L)%L;if(r<bd){bd=r;best=n}}
   if(S&&SEASON.xmas){const m=bd<900&&/cubao|araneta|ortigas|megamall|shaw|greenhills|galleria|robinsons|glorietta|ayala|trinoma|north ave|sm |mall|divisoria|quiapo|baclaran/i.test(best);if(m&&!S.mall&&running)sayC(`🎄 Christmas rush malapit sa ${best}!`,'warn');S.mall=m}
-  $('hLoc').textContent=`Next: ${best} · ${bd<1000?Math.round(bd/10)*10+' m':(bd/1000).toFixed(1)+' km'}`}
+  $('hLoc').textContent=`Next: ${best} · ${bd<1000?Math.round(bd/10)*10+' m':(bd/1000).toFixed(1)+' km'}`;if(S&&S.jn&&S.jn.d<700)$('hLoc').textContent=`${S.jn.j.dir==='L'?'↰':'↱'} ${S.jn.j.name} · ${Math.max(0,Math.round(S.jn.d/10)*10)} m`}
 
 {let sv='edsa';try{sv=localStorage.getItem('kamoteRoad')||'edsa'}catch(e){}loadRoad(sv).then(applyMap).catch(()=>loadRoad('edsa').then(applyMap)).catch(()=>{OSM=null;applyMap()})}
 
@@ -1532,7 +1533,7 @@ function update(dt){
   S.next-=d;if(S.next<=0)spawn();
   S.otk-=dt;if(S.otk<=0){S.otk=rnd(5,10)*(gmode==='school'?2:1);if(S.spd<30)overtaker()}
   if(gmode==='kamote'&&!XWAY&&!S.endT){splitters(dt);stopLife()}
-  if(gmode!=='school'){stuckTick(dt);centerTick(dt)}
+  if(gmode!=='school'){stuckTick(dt);centerTick(dt);junctionTick(dt)}
   if(!XWAY&&!S.endT&&!S.drill)sidewalk(dt);
   decor(dt);eduTick(dt);if(!running)return;
   for(const o of S.obs){
@@ -2054,6 +2055,27 @@ function homeTick(){if(!A){homeBtn();return}const want=homeVisible()&&!muted&&!h
 setInterval(homeTick,400);
 document.addEventListener('pointerdown',()=>{if(homeVisible()&&!homeMute&&!muted)audioInit()},{capture:true});
 $('hMus').onclick=e=>{e.stopPropagation();homeMute=!homeMute;try{localStorage.setItem('kamoteHomeMus',homeMute?'0':'1')}catch(_){}if(!homeMute)audioInit();homeTick()};
+// ---- linked Metro Manila: turn onto another road at real junctions ----
+// s = distance along this road (m), to = road id, ts = where that road meets this one, dir = which way you turn
+const JUNC={
+  edsa:[{s:12609,to:'ortigas',ts:2592,dir:'L',name:'Ortigas Ave'},{s:22871,to:'roxas',ts:5451,dir:'L',name:'Roxas Blvd'}],
+  ortigas:[{s:2592,to:'edsa',ts:12609,dir:'R',name:'EDSA'},{s:4660,to:'c5',ts:3048,dir:'R',name:'C-5'}],
+  c5:[{s:3048,to:'ortigas',ts:4660,dir:'L',name:'Ortigas Ave'}],
+  taft:[{s:5180,to:'edsa',ts:21975,dir:'R',name:'EDSA'}]};
+function junctionTick(dt){if(!S||!realOn()||gmode!=='kamote'||S.endT||S.turning){if(S)S.jn=null;return}const L=OSM.L,pos=((S.dist+OSM_START)%L+L)%L;let best=null;
+  for(const j of JUNC[ROAD]||[]){if(!ROADS[j.to])continue;const d=j.s-pos;if(d>-8&&d<900&&(!best||d<best.d))best={j,d}}S.jn=best;if(!best)return;const j=best.j;
+  if(best.d<700&&!ROADCACHE[j.to]&&!j.pf){j.pf=1;mapJSON(ROADS[j.to].f).then(x=>ROADCACHE[j.to]=x).catch(()=>{j.pf=0})}
+  if(best.d<420&&S.jnSaid!==j){S.jnSaid=j;sayC(`${j.dir==='L'?'↰':'↱'} ${j.name} in 400 m. Signal ${j.dir==='L'?'left':'right'} and take the ${j.dir==='L'?'left':'right'}most lane to turn`,'warn')}
+  const lane=laneOf(S.x),want=j.dir==='L'?-1:1,okLane=j.dir==='L'?lane===0:lane===3;
+  const sig=S.sig===want||(S.lastSigD===want&&S.t-(S.lastSigT||-99)<15);if(best.d<14&&best.d>-6&&sig&&okLane&&ROADCACHE[j.to])turnOnto(j);
+  if(best.d<-4&&best.d>-8&&okLane&&!sig&&S.jnMiss!==j){S.jnMiss=j;sayC(`No signal, no turn. Keep going on ${ROADN}`,'warn')}}
+async function turnOnto(j){S.turning=1;const fx=$('turnFx');fx.classList.add('on');if(A)tone({type:'triangle',f0:420,f1:620,dur:.35,gain:.05});
+  await new Promise(r=>setTimeout(r,280));
+  try{const keep=S.x;await loadRoad(j.to,false);applyMap();OSM_START=j.ts-S.dist;S.laps=Math.floor((S.dist+OSM_START)/OSM.L);
+    for(const o of S.obs){scene.remove(o.m);o.cleanup&&o.cleanup()}S.obs.length=0;S.tl=null;S.enf=null;S.next=rnd(25,45);S.x=keep;setSig(0);S.jn=null;S.jnSaid=null;
+    S.pts+=100;S.turns=(S.turns||0)+1;sayC(`${j.dir==='L'?'↰':'↱'} Welcome to ${ROADN}! Nice signal +100`,'good');statPost&&0}
+  catch(e){console.warn(e)}
+  setTimeout(()=>{fx.classList.remove('on');S.turning=0},120)}
 // dashboard radio: in driving modes every alert is "announced" on the car radio instead of popping over the road
 const RADIO={q:[],busy:false,t:0};
 function radioPlace(){const r=$('radio'),tr=$('trip'),W=innerWidth,H=innerHeight;const b=tr&&tr.getBoundingClientRect();
@@ -2094,7 +2116,7 @@ function good(t,k){S.pts+=GOOD[k]||40;if(k)S.evDone.add(k);if(gmode!=='school'&&
 function ruleCard(el,title,r,extra){el.innerHTML='';const b=document.createElement('b');b.textContent=title;const w=document.createElement('span');w.textContent=r.what;const l=document.createElement('small');l.textContent=r.law+(r.fine?` Fine: ₱${r.fine.toLocaleString('en-PH')}.`:'');el.append(b,w,l);if(extra){const x=document.createElement('small');x.textContent=extra;el.append(x)}}
 
 // --- controls: signals, seatbelt, phone ---
-function setSig(d){if(!S)return;S.sig=d&&S.sig!==d?d:0;S.sigAge=0;S.sigCancel=0;$('sigL').classList.toggle('on',S.sig===-1);$('sigR').classList.toggle('on',S.sig===1)}
+function setSig(d){if(!S)return;S.sig=d&&S.sig!==d?d:0;if(S.sig){S.lastSigD=S.sig;S.lastSigT=S.t}S.sigAge=0;S.sigCancel=0;$('sigL').classList.toggle('on',S.sig===-1);$('sigR').classList.toggle('on',S.sig===1)}
 let beltHold=false,beltP=0,beltSnd=null;
 function beltDown(){if(!running||!S||S.belt)return;audioInit();beltHold=true;if(A&&!beltSnd){const c=A.ctx,s=c.createBufferSource();s.buffer=A.white;s.loop=true;const f=A.filt('bandpass',1300,1.6),g=c.createGain();g.gain.value=.06;s.connect(f);f.connect(g);g.connect(A.sfx);s.start();beltSnd={s,f}}}
 function beltUp(){beltHold=false;if(beltSnd){try{beltSnd.s.stop()}catch(e){}beltSnd=null}}
