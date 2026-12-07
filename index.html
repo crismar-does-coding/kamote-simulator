@@ -1185,6 +1185,15 @@ const laneOf=x=>x<-3.5?0:x<0?1:x<3.5?2:3;
 function say(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),1600);while($('toasts').children.length>2)$('toasts').lastChild.remove()}
 function add(o,z,list){o.z=o.pz=z;o.m.position.set(o.x,o.y||0,z);scene.add(o.m);(list||S.obs).push(o);return o}
 
+// motorbikes lane-splitting between the lanes (more of them, in lines, when traffic is slow)
+function splitters(dt){S.spl=(S.spl==null?rnd(4,7):S.spl)-dt;
+  if(S.spl<=0){const jam=S.spd<8;S.spl=jam?rnd(3,6):rnd(9,16);let lines=[-3.5,0,3.5].filter(l=>Math.abs(l-S.x)>1.15&&Math.abs(l-S.x)<2.7);if(!lines.length)lines=[[-3.5,0,3.5].sort((a,b)=>Math.abs(b-S.x)-Math.abs(a-S.x))[0]];
+    const line=pick(lines),n=jam?2+Math.floor(Math.random()*4):1+Math.floor(Math.random()*2);let z=16;
+    for(let i=0;i<n;i++){const b=vehicle('moto'),vt=Math.max(S.spd+rnd(3,5.5),rnd(7,10));add({t:'moto',split:1,ai:0,w:.75,l:2,m:b.m,v:vt,vt,lane:-1,x:line,lx:line,wph:rnd(0,6)},z);z+=rnd(4.5,8)}}
+  for(const o of S.obs){if(!o.split||o.wreck)continue;const ph=S.t*1.7+o.wph;o.x=o.lx+Math.sin(ph)*.16;o.m.rotation.z=-Math.cos(ph)*.05;
+    // the gap is blocked by you: wait behind and beep
+    if(Math.abs(S.x-o.lx)<1.3&&o.z>-3&&o.z<14){o.v=Math.min(o.v,Math.max(0,S.spd-.3));if(!o.beep&&o.z<9){o.beep=1;if(A)tone({type:'square',f0:880,f1:820,dur:.09,gain:.04,lp:2400})}}
+    else o.v+=(o.vt-o.v)*Math.min(1,dt*1.5)}}
 function spawn(){
   const diff=Math.min(1,S.dist/4000),r=Math.random();
   let lane=Math.floor(Math.random()*4);if(S.obs.some(o=>o.lane===lane&&o.z<-150))lane=(lane+1+Math.floor(Math.random()*3))%4;
@@ -1262,6 +1271,7 @@ function update(dt){
   if(!realOn())$('hLoc').textContent='Next: '+ST[(station.position.z<0?stIdx:stIdx+1)%ST.length];
   S.next-=d;if(S.next<=0)spawn();
   S.otk-=dt;if(S.otk<=0){S.otk=rnd(5,10)*(gmode==='school'?2:1);if(S.spd<30)overtaker()}
+  if(gmode==='kamote'&&!XWAY&&!S.endT)splitters(dt);
   decor(dt);eduTick(dt);if(!running)return;
   for(const o of S.obs){
     if(o.ai){
