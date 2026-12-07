@@ -100,7 +100,14 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
 #ovPause>button.big{background:var(--y);color:#111;box-shadow:0 5px 0 #a8870a,0 5px 0 3px #111}
 #ovPause>button.ghost{background:#0d2259;color:#fff}#ovPause>button.ghost:active,#ovPause>button.big:active{transform:translateY(3px);box-shadow:0 2px 0 #000a}
 #ovPause #pOwnTip{display:none}#ovPause .vol{padding:12px 16px 10px}
-.lbbtn{margin:6px auto 0;display:block;font-weight:800}
+.homefoot{display:flex;gap:10px;align-items:stretch;width:100%;margin:12px auto 0;box-sizing:border-box}
+.homefoot .lbbtn{flex:1;margin:0;display:flex;align-items:center;gap:12px;padding:11px 16px 11px 12px;border:0;border-radius:22px;background:linear-gradient(135deg,#6b35a0,#41206e);color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 0 #2a1248,0 10px 22px #0006;font-family:Rubik,sans-serif}
+.homefoot .lbbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #2a1248}
+.homefoot .lbi{width:44px;height:44px;flex:none;border-radius:14px;background:#ffffff1c;display:grid;place-items:center;font-size:24px}
+.homefoot .lbt{display:grid;gap:2px;flex:1}.homefoot .lbt b{font:800 17px/1.1 'Bungee',Rubik,sans-serif;letter-spacing:.3px;color:#ffd84a}.homefoot .lbt small{font-size:12.5px;opacity:.85}
+.homefoot .lbgo{font-size:26px;opacity:.7;padding-left:4px}
+.homefoot .info{position:static;flex:none;max-width:none}
+.homefoot .info summary{width:66px;height:100%;min-height:66px;box-sizing:border-box;border-radius:22px;border:1.5px solid #ffffff38;background:#ffffff12;font-size:22px}
 #ovBoard,#ovName{gap:10px}#ovBoard>*:not(h2),#ovName>*:not(h2):not(.small){width:min(340px,88vw);box-sizing:border-box}
 .lbtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lbtabs button{font:800 15px Rubik,sans-serif;border:3px solid #111;border-radius:14px;padding:9px;background:#0d2259;color:#fff;box-shadow:0 4px 0 #000a}.lbtabs button.sel{background:var(--y);color:#111}
 #lbRoad,#nmIn{font:700 16px Rubik,sans-serif;border:3px solid #111;border-radius:14px;padding:10px 12px;background:#fff;color:#111}
@@ -154,6 +161,7 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
 .cluster svg{width:100%;display:block}
 .wheel{position:absolute;left:50%;bottom:calc(-1 * clamp(70px,15vh,120px));width:clamp(200px,52vw,330px);aspect-ratio:1;margin-left:calc(-1 * clamp(100px,26vw,165px));pointer-events:none}
 .wheel svg{width:100%;height:100%}
+.wheel.arms svg{overflow:visible}
 .ctl{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end}
 .ctl.l{left:max(10px,env(safe-area-inset-left))}
 .ctl.r{right:max(10px,env(safe-area-inset-right));flex-direction:column-reverse}
@@ -256,7 +264,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <text x="158" y="76" fill="#fcd116" font-family="Rubik,sans-serif" font-weight="800" font-size="13" text-anchor="middle" id="dGear">N</text>
     <text x="158" y="84" fill="#8ab4ff" font-family="Rubik,sans-serif" font-size="6.5" text-anchor="middle">x1000 rpm</text>
   </svg></div>
-  <div class="wheel" id="wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#2b2d33" stroke-width="18"/><circle cx="100" cy="100" r="88" fill="none" stroke="#3c3f47" stroke-width="4" stroke-dasharray="6 10"/><path d="M14 100h50M136 100h50M100 136v50" stroke="#2b2d33" stroke-width="16"/><circle cx="100" cy="100" r="34" fill="#2b2d33"/></svg></div>
+  <div class="wheel" id="wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#2b2d33" stroke-width="18"/><circle cx="100" cy="100" r="88" fill="none" stroke="#3c3f47" stroke-width="4" stroke-dasharray="6 10"/><path d="M14 100h50M136 100h50M100 136v50" stroke="#2b2d33" stroke-width="16"/><circle cx="100" cy="100" r="34" fill="#2b2d33"/></svg></div><div class="wheel arms" id="arms"><svg viewBox="0 0 200 200"><g id="armL"></g><g id="armR"></g></svg></div><div class="wheel arms" id="hands"><svg viewBox="0 0 200 200"><g id="handL"></g><g id="handR"></g></svg></div>
   <div class="ctl l">
     <button data-k="L" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
     <button data-k="R" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
@@ -410,8 +418,8 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
       <button class="card c2" id="btnSchool"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><path d="M88 12l46 16-46 16-46-16z" fill="#111"/><path d="M66 34v12c14 9 30 9 44 0V34l-22 8z" fill="#2a2a2a"/><path d="M88 28l40 6v20" stroke="#fcd116" stroke-width="3" fill="none"/><circle cx="128" cy="56" r="5" fill="#fcd116"/></svg></span><span class="ct"><b>Driving School</b><span id="schoolSub">7 missions on real traffic rules</span></span></button>
       <button class="card c3" id="btnQuiz"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><rect x="114" y="70" width="46" height="56" rx="5" fill="#fff" stroke="#ccc" stroke-width="2" transform="rotate(8 137 98)"/><path d="M122 86l5 5 9-10" stroke="#2a9d4b" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(8 137 98)"/><path d="M124 104l10 10M134 104l-10 10" stroke="#ce1126" stroke-width="4" stroke-linecap="round" transform="rotate(8 137 98)"/><path d="M142 88h10M142 108h10" stroke="#bbb" stroke-width="3" transform="rotate(8 137 98)"/><ellipse cx="116" cy="100" rx="8" ry="6" fill="#a8507e"/></svg></span><span class="ct"><b>LTO Exam Reviewer</b><span>Practice for your driver's license: a 40-item mock exam or a quick quiz</span></span></button>
     </div>
-    <button class="ghost lbbtn" id="btnBoard">🏆 Leaderboard</button>
-    <details class="info"><summary aria-label="About and credits">i</summary><div class="infop"><a class="card c4" href="https://www.tiktok.com/@kamote.simulator" target="_blank" rel="noopener"><span class="ci tavc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><rect x="122" y="56" width="30" height="50" rx="6" fill="#222"/><rect x="126" y="62" width="22" height="34" rx="2" fill="#7fd4ff"/><circle cx="137" cy="72" r="5" fill="#ff3b3b"/><ellipse cx="124" cy="100" rx="8" ry="6" fill="#a8507e"/><text x="150" y="40" font-family="Arial" font-weight="900" font-size="11" fill="#ff3b3b">REC</text></svg></span><span class="ct"><b>@kamote.simulator</b><span>Follow us on TikTok for new roads, updates and kamote clips</span></span></a><div class="card c3 cred"><span class="ci"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg></span><span class="ct"><b>Credits</b><span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</span></span></div></div></details>
+    <div class="homefoot"><button class="lbbtn" id="btnBoard"><span class="lbi">🏆</span><span class="lbt"><b>Leaderboard</b><small>Top kamote drivers this week</small></span><span class="lbgo">›</span></button>
+    <details class="info"><summary aria-label="About and credits">i</summary><div class="infop"><a class="card c4" href="https://www.tiktok.com/@kamote.simulator" target="_blank" rel="noopener"><span class="ci tavc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><rect x="122" y="56" width="30" height="50" rx="6" fill="#222"/><rect x="126" y="62" width="22" height="34" rx="2" fill="#7fd4ff"/><circle cx="137" cy="72" r="5" fill="#ff3b3b"/><ellipse cx="124" cy="100" rx="8" ry="6" fill="#a8507e"/><text x="150" y="40" font-family="Arial" font-weight="900" font-size="11" fill="#ff3b3b">REC</text></svg></span><span class="ct"><b>@kamote.simulator</b><span>Follow us on TikTok for new roads, updates and kamote clips</span></span></a><div class="card c3 cred"><span class="ci"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg></span><span class="ct"><b>Credits</b><span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</span></span></div></div></details></div>
     <p class="small" id="loadMsg"></p>
   </div>
   <div class="ov" id="ovMap" hidden>
@@ -1524,7 +1532,7 @@ function render(){
   if(Math.abs(LOOK.y)>.55&&S.spd>5){LOOK.away=(LOOK.away||0)+1/60;if(LOOK.away>1.6&&!LOOK.warned){LOOK.warned=1;sayC('👀 Eyes on the road!','warn')}}else{LOOK.away=0;if(Math.abs(LOOK.y)<.2)LOOK.warned=0}cam.rotation.set(-.04,-S.steer*(.06+S.screech*.05)+LOOK.y,-S.steer*.03);
   const f=baseFov+S.spd*.25;if(Math.abs(cam.fov-f)>.2){cam.fov=f;cam.updateProjectionMatrix()}
   hood.position.x=body.position.x=S.x;hood.visible=!(S.inv>0&&S.inv<5&&Math.floor(S.t*12)%2);
-  $('wheel').style.transform=`rotate(${S.steer*70}deg)`;
+  $('wheel').style.transform=`rotate(${S.steer*70}deg)`;HANDS(S.steer*70);
   renderer.setScissorTest(false);renderer.setViewport(0,0,GW,GH);if(high)renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
   renderer.setScissorTest(true);
   for(const m of mirrors){const r=m.r;if(!r||r.w<4)continue;renderer.setViewport(r.x,r.y,r.w,r.h);renderer.setScissor(r.x,r.y,r.w,r.h);
@@ -1850,6 +1858,52 @@ const QUIZ=[
 
 // --- feedback ---
 const KEEP_GOOD=/^(🏁|👑|\+1|♪|🎧|Sound|Music|Mute|Seatbelt on)/,QUIET=/^(🌧️|☀️|Rain:|🚦|🚗 Medyo|🎄|🧳|Tricycle|🧥|💧|Jeepney stopping|Jeepney loading|Maligayang|Manigong)/;
+// driver's hands at 10 and 2: hands turn with the wheel, forearms reach up from below; random skin + wrist accessories per session
+const HANDS=(()=>{const skin=pick(['#c68a5e','#b97a4f','#d9a27a','#a86b43','#e0b08a']),sk2='#00000022',shirt=pick(['#2f5d8a','#8a2f3b','#2f6b45','#444a55','#c9a227','#e8e8e8','#6b3fa0']);
+  const ACC={
+    watch:()=>`<rect x="-14" y="-4" width="28" height="8" rx="2" fill="#1b1c20"/><circle r="8" fill="#c0c4ca"/><circle r="6.3" fill="#f7f7f2"/><path d="M0 0V-4.3M0 0L3 1.5" stroke="#222" stroke-width="1" stroke-linecap="round"/>`,
+    smart:()=>`<rect x="-14" y="-4" width="28" height="8" rx="2" fill="#ff6b6b"/><rect x="-7" y="-8" width="14" height="16" rx="3.5" fill="#111"/><rect x="-5" y="-6" width="10" height="12" rx="2" fill="#16301f"/><text y="2" text-anchor="middle" font-size="5.5" font-weight="800" fill="#5cf28a" font-family="monospace">10k</text>`,
+    rosary:()=>{let o='';for(let i=-12;i<=12;i+=4)o+=`<circle cx="${i}" r="2.1" fill="#6b4226"/>`;return o+`<path d="M2 3v8M-1 6h6" stroke="#d4af37" stroke-width="1.6"/>`},
+    beads:()=>{let o='';const c=['#ff4d6d','#ffd23f','#3bceac','#5e60ce','#ff8c42'];for(let i=-12,k=0;i<=12;i+=3.4,k++)o+=`<circle cx="${i}" r="1.9" fill="${c[k%5]}"/>`;return o},
+    red:()=>`<path d="M-13 0Q0 2 13 0" stroke="#d62828" stroke-width="1.6" fill="none"/><path d="M8 1l2 6M9 1l-1 6" stroke="#d62828" stroke-width="1"/>`,
+    rubber:()=>`<rect x="-13" y="-5" width="26" height="2.6" rx="1.3" fill="#ffd60a"/><rect x="-13" y="-1" width="26" height="2.6" rx="1.3" fill="#3a86ff"/><rect x="-13" y="3" width="26" height="2.6" rx="1.3" fill="#111"/>`,
+    gold:()=>{let o='';for(let i=-12;i<=12;i+=3)o+=`<ellipse cx="${i}" rx="1.9" ry="1.3" fill="none" stroke="#e0b100" stroke-width="1.1"/>`;return o},
+    scrunchie:()=>`<rect x="-14" y="-4.5" width="28" height="9" rx="4.5" fill="#ff8fab"/><path d="M-10 -4v9M-5 -4v9M0 -4v9M5 -4v9M10 -4v9" stroke="#e5688a" stroke-width="1"/>`,
+    tattoo:()=>`<g transform="translate(0 34) rotate(90)"><path d="M0 4C-9-3-5-10 0-5C5-10 9-3 0 4Z" fill="none" stroke="#2c3e60" stroke-width="1.2"/><text y="-9" text-anchor="middle" font-size="5" font-weight="800" fill="#2c3e60" font-family="serif">MAMA</text></g>`};
+  const keys=Object.keys(ACC),L=[pick(['watch','watch','smart',...keys])],R=[pick(keys.filter(k=>k!=='watch'&&k!=='smart'))];if(Math.random()<.45)R.push(pick(['beads','red','rubber','gold'].filter(k=>k!==R[0])));
+  const ring=Math.random()<.5;
+  const sh=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(k<0?c*(1+k):c+(255-c)*k)));return'#'+[n>>16,n>>8&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
+  const lt=sh(skin,.16),dk=sh(skin,-.24),dk2=sh(skin,-.4),nail=sh(skin,.45);
+  $('hands').querySelector('svg').insertAdjacentHTML('afterbegin',`<defs><linearGradient id="hgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".55" stop-color="${skin}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <radialGradient id="hgK" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${skin}"/></radialGradient>
+    <linearGradient id="hgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <filter id="hgS" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#000" flood-opacity=".45"/></filter></defs>`);
+  $('arms').querySelector('svg').insertAdjacentHTML('afterbegin',`<defs><filter id="agS"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".4"/></filter></defs>`);
+  const fist=(right)=>{const tip=[-10.5,-3.6,3.4,10.2];let f='';
+    // fingertips curling round the inner edge of the rim
+    for(const x of tip)f+=`<rect x="${x-3.3}" y="2" width="6.6" height="10.5" rx="3.3" fill="${dk}"/><path d="M${x-2.4} 9.2h4.8" stroke="${dk2}" stroke-width=".8" opacity=".7"/>`;
+    // back of the hand over the rim, knuckle bumps on the near edge
+    f+=`<path d="M-11.5 -26C-16.5 -15 -16 -2 -14.5 3C-13 6.5 -8 6.5 -7 4.5C-5.8 7 -1.6 7 -.3 4.8C1 7 5.2 7 6.5 4.6C7.8 6.7 12.4 6.4 13.6 3.2C15.6 -2 16.6 -15 11.5 -26C5 -29 -5 -29 -11.5 -26Z" fill="url(#hgB)"/>`;
+    for(const x of tip)f+=`<ellipse cx="${x}" cy="1.6" rx="3" ry="2.2" fill="url(#hgK)"/><ellipse cx="${x-.6}" cy=".9" rx="1.3" ry=".7" fill="#fff" opacity=".28"/>`;
+    f+=`<path d="M-7 4.3V-6M-.3 4.6V-7M6.5 4.4V-6" stroke="${dk}" stroke-width=".9" opacity=".55" stroke-linecap="round"/><path d="M-11 -12C-5 -14 5 -14 11 -12" stroke="${dk}" stroke-width=".8" opacity=".35" fill="none"/>`;
+    f+=`<path d="M-9 -17l1.5 2M-3 -18l1 2.2M4 -18l-.6 2.2" stroke="${dk2}" stroke-width=".6" opacity=".35"/>`;
+    // thumb laid along the inner side of the rim, with a nail
+    f+=`<g transform="translate(9 3) rotate(-28)"><rect x="-4.4" y="-3" width="20" height="9" rx="4.5" fill="url(#hgT)"/><path d="M5 -2.6v8" stroke="${dk}" stroke-width=".8" opacity=".55"/><ellipse cx="12.3" cy="1.2" rx="3.1" ry="2.6" fill="${nail}" stroke="${dk}" stroke-width=".5"/><ellipse cx="11.6" cy=".4" rx="1.2" ry=".7" fill="#fff" opacity=".55"/></g>`;
+    if(ring&&right)f+=`<rect x="-6.2" y="-1" width="6" height="3.2" rx="1.2" fill="#e8c34a" stroke="#9a7a12" stroke-width=".5"/><rect x="-5" y="-.6" width="2" height="1" rx=".4" fill="#fff8" />`;
+    return `<g filter="url(#hgS)"${right?' transform="scale(-1 1)"':''}>${f}</g>`};
+  const sleeve=()=>`<g filter="url(#agS)"><path class="fa" stroke="${skin}" stroke-width="22" stroke-linecap="round" fill="none"/><path class="sh" stroke="${dk}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/><path class="hl" stroke="${lt}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/><g class="acc"></g><path class="sl" stroke="${shirt}" stroke-width="34" stroke-linecap="round" fill="none"/><path class="hem" stroke="${sh(shirt,-.3)}" stroke-width="4" fill="none"/></g>`;
+  $('armL').innerHTML=sleeve();$('armR').innerHTML=sleeve();
+  $('armL').querySelector('.acc').innerHTML=L.map(k=>ACC[k]()).join('');$('armR').querySelector('.acc').innerHTML=R.map((k,i)=>`<g transform="translate(0 ${i*9})">${ACC[k]()}</g>`).join('');
+  $('handL').innerHTML=fist(false);$('handR').innerHTML=fist(true);
+  const D=Math.PI/180,G=[[-125,-30,270,'handL','armL'],[-55,230,270,'handR','armR']];let last=null;
+  return function(deg){if(last!==null&&Math.abs(deg-last)<.2)return;last=deg;$('hands').style.transform=`rotate(${deg}deg)`;
+    for(const [a,sx,sy,h,ar] of G){const r=a*D,hx=100+88*Math.cos(r),hy=100+88*Math.sin(r);$(h).setAttribute('transform',`translate(${hx} ${hy}) rotate(${a+90})`);
+      const t=(a+deg)*D,px=100+88*Math.cos(t),py=100+88*Math.sin(t),dx=sx-px,dy=sy-py,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,wx=px+ux*10,wy=py+uy*10,g=$(ar);
+      const fa=`M${wx} ${wy}L${sx} ${sy}`;g.querySelector('.fa').setAttribute('d',fa);g.querySelector('.sl').setAttribute('d',`M${px+ux*len*.62} ${py+uy*len*.62}L${sx+ux*20} ${sy+uy*20}`);
+      g.querySelector('.sh').setAttribute('d',`M${wx+uy*8} ${wy-ux*8}L${px+ux*len*.6+uy*8} ${py+uy*len*.6-ux*8}`);g.querySelector('.hl').setAttribute('d',`M${wx-uy*6} ${wy+ux*6}L${px+ux*len*.6-uy*6} ${py+uy*len*.6+ux*6}`);
+      {const hx0=px+ux*len*.62,hy0=py+uy*len*.62;g.querySelector('.hem').setAttribute('d',`M${hx0-uy*17} ${hy0+ux*17}L${hx0+uy*17} ${hy0-ux*17}`)}
+      g.querySelector('.acc').setAttribute('transform',`translate(${px+ux*33} ${py+uy*33}) rotate(${Math.atan2(uy,ux)/D-90})`)}}})();
+HANDS(0);
 // dashboard radio: in driving modes every alert is "announced" on the car radio instead of popping over the road
 const RADIO={q:[],busy:false,t:0};
 function radioPlace(){const r=$('radio'),tr=$('trip'),W=innerWidth,H=innerHeight;const b=tr&&tr.getBoundingClientRect();
