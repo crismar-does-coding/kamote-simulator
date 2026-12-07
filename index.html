@@ -73,9 +73,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .stats{background:#000a;border-radius:12px;padding:6px 12px;font-size:14px;text-align:right;line-height:1.35}
 .stats b{font-weight:800;white-space:nowrap}
 .hearts{display:flex;gap:2px;justify-content:flex-end;height:22px}
-.navm{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 10px);z-index:2;padding:3px;border-radius:12px;background:#0c0d10;box-shadow:0 0 0 1.5px #33363d,0 6px 14px #000a;pointer-events:auto;cursor:pointer}
+.navm{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) + 12px);z-index:2;padding:3px;border-radius:12px;background:#0c0d10;box-shadow:0 0 0 1.5px #33363d,0 6px 14px #000a;pointer-events:auto;cursor:pointer}
 .navm[hidden]{display:none}.navm::after{content:'';position:absolute;left:50%;bottom:-9px;width:22px;height:9px;transform:translateX(-50%);background:#1a1b1f;border-radius:0 0 6px 6px}
-#tmap{display:block;width:108px;height:72px;border-radius:9px;background:#1b2433;transition:width .2s,height .2s}.navm.big #tmap{width:180px;height:120px}
+#tmap{display:block;width:124px;height:64px;border-radius:0 0 9px 9px;background:#1b2433;transition:width .2s,height .2s}
+.nvb{width:124px;box-sizing:border-box;background:#0f7a3c;color:#fff;border-radius:9px 9px 0 0;padding:3px 6px 2px;display:grid;line-height:1.15;text-align:left}.navm.big .nvb,.navm.msg .nvb{width:180px}
+.nvb b{font:400 10px Bungee,Impact,sans-serif;color:#fcd116;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvb span{font:600 10px/1.2 Rubik,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body:has(#navm:not([hidden])) .loc{display:none}.stats{display:none!important}.navm.big #tmap{width:180px;height:120px}
 .navm .note{position:absolute;left:3px;right:3px;top:3px;bottom:3px;border-radius:9px;background:#f4f4f6;color:#111;display:grid;align-content:center;gap:2px;padding:6px 8px;font:500 11px/1.2 Rubik,sans-serif;text-align:left;animation:notePop .25s ease-out}
 .navm .note[hidden]{display:none}.navm .note{background:linear-gradient(#ffffff,#eef1f7);gap:3px}
 .navm .nh{display:flex;align-items:center;gap:5px}.navm .nh i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 10px Rubik,sans-serif;color:#fff;font-style:normal;flex:none}
@@ -84,10 +87,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 @keyframes pulse{50%{transform:scale(1.18)}}
 .navm.msg #tmap{width:180px;height:120px}.navm.msg{box-shadow:0 0 0 2px #fcd116,0 6px 14px #000a;animation:buzz .12s 4}
 @keyframes notePop{from{transform:translateY(-8px);opacity:0}}@keyframes buzz{50%{transform:translateX(calc(-50% + 3px))}}
-body:has(#navm.msg) .toasts{bottom:calc(var(--dh) + 118px)}
-body:has(#navm:not([hidden])) .toasts{bottom:calc(var(--dh) + 70px)}body:has(#navm:not([hidden])) #belt{bottom:calc(var(--dh) + 70px)}
-body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 128px)}body:has(#navm.big) .toasts{bottom:calc(var(--dh) + 118px)}
+body:has(#navm.msg) .toasts{bottom:calc(var(--dh) + 160px)}
+body:has(#navm:not([hidden])) .toasts{bottom:calc(var(--dh) + 118px)}body:has(#navm:not([hidden])) #belt{bottom:calc(var(--dh) + 116px)}
+body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 172px)}body:has(#navm.big) .toasts{bottom:calc(var(--dh) + 160px)}
 #btnRecap{margin:4px auto 0;display:block}
+/* pause menu: one column, every control the same width, height and cartoon outline */
+#ovPause{gap:14px}#ovPause>button,#ovPause .vol{width:min(320px,86vw);box-sizing:border-box}
+#ovPause>button{min-height:60px;border-radius:18px;border:3px solid #111;box-shadow:0 5px 0 #000a;font:800 19px Rubik,sans-serif;padding:10px 16px;margin:0}
+#ovPause>button.big{background:var(--y);color:#111;box-shadow:0 5px 0 #a8870a,0 5px 0 3px #111}
+#ovPause>button.ghost{background:#0d2259;color:#fff}#ovPause>button.ghost:active,#ovPause>button.big:active{transform:translateY(3px);box-shadow:0 2px 0 #000a}
+#ovPause #pOwnTip{display:none}#ovPause .vol{padding:12px 16px 10px}
 .vol{width:min(300px,86vw);background:#0d2259;border:3px solid #111;border-radius:18px;padding:10px 14px 8px;box-shadow:0 5px 0 #000a;display:grid;gap:6px}
 .volh{display:flex;justify-content:space-between;align-items:baseline;font:400 15px Bungee,Impact,sans-serif;color:#fff;letter-spacing:.5px}.volh b{font:400 18px Bungee,Impact,sans-serif;color:var(--y);text-shadow:2px 2px 0 var(--r)}
 .volr{display:flex;align-items:center;gap:8px}.volr svg{width:22px;height:22px;fill:var(--y);flex:none;filter:drop-shadow(1px 1px 0 #000)}
@@ -124,14 +133,14 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
   <div class="kamote" id="kam">KAMOTE MODE x2</div>
   <div class="mis" id="mis" hidden><b id="misT"></b><span id="misP"></span></div>
   <div class="phone" id="phone" hidden><b id="phFrom"></b><p id="phMsg"></p><div><button class="rp" id="phReply">Reply</button><button class="ig" id="phIgnore">Ignore</button></div></div>
-  <div class="navm" id="navm" hidden><canvas id="tmap" width="240" height="160" aria-label="Traffic map"></canvas><div class="note" id="note" hidden><div class="nh"><i id="noteAv"></i><b id="noteFrom"></b><em>now</em><u id="noteN">1</u></div><span id="noteMsg"></span><s>Tap to reply ›</s></div></div>
+  <div class="navm" id="navm" hidden><div class="nvb"><b id="nvRoad"></b><span id="nvNext"></span></div><canvas id="tmap" width="240" height="160" aria-label="Traffic map"></canvas><div class="note" id="note" hidden><div class="nh"><i id="noteAv"></i><b id="noteFrom"></b><em>now</em><u id="noteN">1</u></div><span id="noteMsg"></span><s>Tap to reply ›</s></div></div>
   <div class="toasts" id="toasts"></div>
   <div class="flash" id="flash"></div>
 
 <style>
 .dash{position:absolute;left:0;right:0;bottom:0;height:var(--dh);background:radial-gradient(130% 90% at 50% 0,#3b3d44,#1e1f23 42%,#111215),#17181c;border-radius:50% 50% 0 0/42px 42px 0 0;box-shadow:0 -4px 0 var(--b) inset,0 -6px 20px #0008;pointer-events:none}
 .dash::after{content:"";position:absolute;left:8%;right:8%;top:16px;border-top:1px dashed #ffffff22;border-radius:50%}
-.cluster{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 92px);width:min(214px,48vw);pointer-events:none;filter:drop-shadow(0 -2px 6px #0009)}
+.cluster{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 92px);z-index:1;width:min(214px,48vw);pointer-events:none;filter:drop-shadow(0 -2px 6px #0009)}
 .cluster svg{width:100%;display:block}
 .wheel{position:absolute;left:50%;bottom:calc(-1 * clamp(70px,15vh,120px));width:clamp(200px,52vw,330px);aspect-ratio:1;margin-left:calc(-1 * clamp(100px,26vw,165px));pointer-events:none}
 .wheel svg{width:100%;height:100%}
@@ -207,7 +216,12 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
   <div class="kb">W / ↑ Gas · S / ↓ Brake, hold to reverse · tap A / D Change lane · hold A / D Look around · ← → Steer · Q / E Signal · Space Horn · hold B Seatbelt · P Pause · M Sound</div>
   <div id="strap"></div>
   <div class="dash"></div>
-  <div class="cluster"><svg viewBox="0 0 220 86">
+  <div class="cluster"><svg viewBox="0 -30 220 116">
+    <g id="trip"><path d="M4 -1 L10 -29 H210 L216 -1Z" fill="#0d0e11" stroke="#2c2e35" stroke-width="2"/><rect x="13" y="-26" width="194" height="22" rx="4" fill="#07140d" stroke="#1d3a26" stroke-width="1.2"/>
+      <text x="18" y="-10" fill="#5dff8f" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="13" id="tPts">0</text><text x="50" y="-10" fill="#5dff8f" font-family="ui-monospace,Menlo,monospace" font-size="8" opacity=".75" id="tPtsL">PTS</text>
+      <text x="104" y="-10" fill="#ffcc4d" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="13" text-anchor="end" id="tTix">0</text><text x="106" y="-10" fill="#ffcc4d" font-family="ui-monospace,Menlo,monospace" font-size="8" opacity=".8">TIX</text>
+      <text x="170" y="-10" fill="#8ab4ff" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="12" text-anchor="end" id="tKm">0.00km</text>
+      <g id="tLiv"></g></g>
     <path d="M6 86 Q10 6 110 4 Q210 6 214 86Z" fill="#0d0e11" stroke="#2c2e35" stroke-width="2"/>
     <circle cx="62" cy="50" r="34" fill="#050608" stroke="#3a3d45" stroke-width="2"/><circle cx="158" cy="50" r="34" fill="#050608" stroke="#3a3d45" stroke-width="2"/>
     <path id="iL" d="M101 12 l-9 7 l9 7z" fill="#2bd94a" opacity=".12"/><path id="iR" d="M119 12 l9 7 l-9 7z" fill="#2bd94a" opacity=".12"/>
@@ -1504,7 +1518,11 @@ function tmapTick(){const c=$('tmap'),box=$('navm');const map=realOn()&&!!OSM&&!
     for(let k=0;k<=6;k++){const[a,b]=X(tmapAt((sgi+k/6)/n));k?g.lineTo(a,b):g.moveTo(a,b)}g.stroke()}
   const[px,py]=X(tmapAt(f)),[qx,qy]=X(tmapAt(Math.min(1,f+.012))),ang=Math.atan2(qy-py,qx-px);
   g.save();g.translate(px,py);g.rotate(ang);g.fillStyle='#fff';g.beginPath();g.arc(0,0,13,0,7);g.fill();g.fillStyle='#1a73e8';g.beginPath();g.moveTo(11,0);g.lineTo(-7,-8);g.lineTo(-3,0);g.lineTo(-7,8);g.closePath();g.fill();g.restore()}
-function hud(){tmapTick();const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.revLock&&!S.endT,bb=$('bBrk');if(bb.dataset.rv!==String(rv)){bb.dataset.rv=rv;bb.innerHTML=rv?REV_HTML:BRK_HTML;bb.classList.toggle('rv',rv)}}
+function tripTick(){const p=Math.floor(S.pts||0),t=(S.viol||[]).length,school=gmode==='school';
+  $('tPts').textContent=school?'—':p;$('tPtsL').setAttribute('x',18+String(school?'—':p).length*8+2);$('tTix').textContent=t;$('tKm').textContent=(S.dist/1000).toFixed(2)+'km';
+  const lv=school?0:Math.max(0,S.lives|0);if($('tLiv').dataset.n!==String(lv)){$('tLiv').dataset.n=lv;let h='';for(let i=0;i<3;i++)h+=`<ellipse cx="${179+i*10}" cy="-13.5" rx="4" ry="4.8" fill="${i<lv?'#a8507e':'#22332a'}"/><path d="M${177.5+i*10} -18.5l1.5-2.6 1.5 2.6" stroke="${i<lv?'#3fae4f':'#22332a'}" stroke-width="1.3" fill="none"/>`;$('tLiv').innerHTML=lv?h:''}
+  const r=$('hRoad').textContent,n=$('hLoc').textContent;if($('nvRoad').textContent!==r)$('nvRoad').textContent=r;if($('nvNext').textContent!==n)$('nvNext').textContent=n}
+function hud(){tmapTick();tripTick();const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.revLock&&!S.endT,bb=$('bBrk');if(bb.dataset.rv!==String(rv)){bb.dataset.rv=rv;bb.innerHTML=rv?REV_HTML:BRK_HTML;bb.classList.toggle('rv',rv)}}
   $('nS').setAttribute('transform',`rotate(${ang(Math.min(k,140),140)} 62 50)`);$('nT').setAttribute('transform',`rotate(${ang(S.rpm,8)} 158 50)`);$('dSpd').textContent=Math.round(k);$('dGear').textContent=S.gear||'N';
   $('hDst').textContent=(S.dist/1000).toFixed(2)+' km';$('wBelt').setAttribute('opacity',!S.belt&&Math.floor(S.t*2)%2?1:.15);$('iL').setAttribute('opacity',S.sig===-1&&S.sigOn?1:.12);$('iR').setAttribute('opacity',S.sig===1&&S.sigOn?1:.12);$('hPts').textContent=Math.floor(S.pts);{const hm=$('hMul');hm.hidden=S.mult<=1||gmode!=='kamote';hm.textContent='×'+S.mult}
   {const n=Math.max(0,S.lives);if(S.livShown!==n){S.livShown=n;const el=$('hLiv');el.innerHTML='';for(let i=0;i<3;i++){const sp=document.createElement('span');sp.className=i<n?'':'lost';sp.innerHTML=KLIFE;el.append(sp)}el.setAttribute('aria-label',n+' lives left')}}}
