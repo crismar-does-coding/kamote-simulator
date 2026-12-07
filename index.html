@@ -924,6 +924,26 @@ function busModel(){const c=pick([0xf2f2f2,0x1f5fbf,0xd62839,0x2a9d4b,0xf2f2f2])
   for(const sx of[-1,1]){const t=new T.Mesh(BOX,bl);t.scale.set(.22,.5,.05);t.position.set(sx*1.08,1.05,rz);p.add(t)}
   plateOn(p,0,.85,rz+.01,.56,.18);p.userData.bl=bl;return{m:p,w:2.55,l:12}}
 const JSEAT=[0x5a1414,0x1e2b52,0x40291a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.85})),JFLOOR=new T.MeshStandardMaterial({color:0x2a2b2f,roughness:.7,metalness:.3}),JINNER=new T.MeshStandardMaterial({color:0x141518,roughness:.9});
+// seated jeepney passengers, merged into one mesh per jeepney (one draw call)
+const JPASS=new T.MeshStandardMaterial({vertexColors:true,roughness:.8});const PASSETS=[];
+function mergeParts(parts){let nv=0,ni=0;for(const p of parts){nv+=p.g.attributes.position.count;ni+=p.g.index.count}
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=new Float32Array(nv*3),I=new Uint32Array(ni),v=new T.Vector3(),nm=new T.Matrix3();let o=0,k=0;
+  for(const p of parts){const pa=p.g.attributes.position,na=p.g.attributes.normal;nm.getNormalMatrix(p.m);
+    for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(p.m);P.set([v.x,v.y,v.z],(o+i)*3);v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],(o+i)*3);C.set([p.c.r,p.c.g,p.c.b],(o+i)*3)}
+    for(let i=0;i<p.g.index.count;i++)I[k++]=p.g.index.array[i]+o;o+=pa.count}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(new T.BufferAttribute(I,1));return g}
+function passengerSet(){const parts=[],col=h=>new T.Color(h).convertSRGBToLinear(),w=2.2;
+  const SH=[0xf2f2f2,0xd62839,0x1f6fd1,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xef6f1a,0x8ecae6,0xe76f9a],PA=[0x2b3f66,0x1d1e22,0x3b5b8c,0x5a4632,0x2f3a2a],HA=[0x161210,0x2a1d14,0x3b2a1e];
+  const slots=[-.35,.3,.95,1.6,2.25];
+  for(const side of[-1,1]){const used=slots.filter(()=>Math.random()<.62);
+    for(const z of used){const sk=col(pick(SKINS)),sh=col(pick(SH)),pa=col(pick(PA)),hr=col(pick(HA)),phone=Math.random()<.35,lean=rnd(-.08,.08);
+      const base=new T.Matrix4().compose(new T.Vector3(side*(w/2-.4),1.2,z),new T.Quaternion().setFromEuler(new T.Euler(0,side<0?-Math.PI/2:Math.PI/2,0)),new T.Vector3(1,1,1));
+      const add=(geo,c,x,y,zz,sx,sy,sz,rx=0)=>{const m=new T.Matrix4().compose(new T.Vector3(x,y,zz),new T.Quaternion().setFromEuler(new T.Euler(rx+lean,0,0)),new T.Vector3(sx,sy,sz));parts.push({g:geo,m:base.clone().multiply(m),c})};
+      add(CYL,sh,0,.3,0,.34,.52,.22);add(SPH,sh,0,.54,0,.4,.15,.24);add(CYL,sk,0,.64,0,.09,.1,.09);add(SPH,sk,0,.8,phone?-.03:0,.22,.26,.24);add(SPH,hr,0,.87,.02,.235,.19,.25);
+      for(const s of[-1,1]){add(BOX,pa,s*.09,-.01,-.2,.15,.14,.44);add(BOX,pa,s*.09,-.25,-.42,.12,.42,.12);add(BOX,col(0x1a1a1a),s*.09,-.47,-.48,.11,.08,.24);
+        if(phone){add(CYL,sh,s*.2,.32,-.12,.09,.42,.09,.7);add(SPH,sk,s*.12,.2,-.3,.08,.08,.08)}else{add(CYL,sh,s*.22,.3,-.04,.09,.45,.09,.2);add(SPH,sk,s*.22,.08,-.13,.08,.08,.08)}}
+      if(phone)add(BOX,col(0x111111),0,.22,-.33,.08,.14,.02,-.6)}}
+  return mergeParts(parts)}
 const JB=['MAX|20|PASSENGERS','PARA PO!|BAYAD|DITO'];function jeepBoard(i){return texs['jb'+i]||(texs['jb'+i]=cvs(96,144,(g,w,h)=>{g.fillStyle='#f2c200';g.fillRect(0,0,w,h);g.strokeStyle='#c8202f';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';
   JB[i].split('|').forEach((t,k)=>{g.font=`900 ${k===1&&i===0?46:i===0?14:18}px Arial`;g.fillText(t,w/2,30+k*(i===0?42:40))})}))}
 const JT=['GOD BLESS OUR TRIP','KAMOTE EXPRESS','BIYAHENG MAYNILA','LOLO JUAN TRANSPORT'];function jeepTop(i){return texs['jt'+i]||(texs['jt'+i]=cvs(512,42,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#e9ecf0');gr.addColorStop(.5,'#9aa3ad');gr.addColorStop(1,'#e9ecf0');g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -932,7 +952,8 @@ function jeepModel(){const c=pick(JEEP),bl=brakeMat(),p=inst(jeepG(),{seat:JSEAT
   {const L=new T.Mesh(PLANE,MT({map:jeepBoard(0),roughness:.5}));L.scale.set(.42,.52,1);L.position.set(-.82,1.72,2.92);p.add(L);
    const sp=Math.random()<.4,R=new T.Mesh(PLANE,sp?bbMat('spJ',sponsorTex(Math.floor(Math.random()*3))):MT({map:jeepBoard(1),roughness:.5}));R.scale.set(.44,sp?.22:.52,1);R.position.set(.82,1.72,2.92);p.add(R);
    const top=new T.Mesh(PLANE,MT({map:jeepTop(Math.floor(Math.random()*4)),roughness:.35,metalness:.3}));top.scale.set(2.1,.17,1);top.position.set(0,2.13,2.912);p.add(top);
-   plateOn(p,0,.72,2.912,.5,.16)}
+   plateOn(p,0,.72,2.912,.5,.16);
+   if(PASSETS.length<8)PASSETS.push(passengerSet());const pm=new T.Mesh(pick(PASSETS),JPASS);pm.castShadow=false;p.add(pm)}
   const s=new T.Sprite(BUB);s.scale.set(3.2,1.2,1);s.position.set(0,4,0);s.visible=false;p.add(s);p.userData.bub=s;p.userData.bl=bl;return{m:p,w:2.2,l:5.8}}
 function motoModel(){const bl=brakeMat(),p=inst(motoG(),{paint:paintM(pick([0x111111,0xd62839,0x1f6fd1,0xbfc3c7])),shirt:paintM(pick([0xf2f2f2,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe4002b]),'matte'),helmet:paintM(pick([0x111111,0xd62839,0xfcd116,0xf2f2f2])),tail:bl});
   if(Math.random()<.5){const b=new T.Mesh(MOTOBOX,paintM(pick([0x2a9d4b,0xef6f1a,0xe4002b,0x0b8fd6]),'matte'));b.position.set(0,1.32,.78);b.castShadow=true;p.add(b)}
