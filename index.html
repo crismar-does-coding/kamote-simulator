@@ -118,8 +118,8 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
 #volR:active::-webkit-slider-thumb{transform:scale(1.12)}
 .kamote{position:absolute;top:calc(var(--st) + clamp(128px,28vw,170px));left:50%;transform:translateX(-50%) scale(.8);background:var(--r);color:var(--y);font:400 14px Bungee,sans-serif;padding:6px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .kamote.on{opacity:1;transform:translateX(-50%) scale(1)}
-.toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 2px);width:min(44vw,300px);display:grid;justify-items:center;gap:4px;pointer-events:none;z-index:2}
-.toast{font:700 clamp(11.5px,3.1vw,13.5px)/1.2 Rubik,sans-serif;color:var(--y);background:#0b0c0fe6;border:1px solid #ffffff22;padding:5px 10px;border-radius:10px;text-align:center;box-shadow:0 4px 12px #0008;animation:pop 1.8s forwards}
+.toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 2px);width:min(62vw,280px);display:grid;justify-items:center;gap:3px;pointer-events:none;z-index:2}
+.toast{font:700 clamp(10.5px,2.8vw,12.5px)/1.2 Rubik,sans-serif;opacity:.92;max-width:min(62vw,280px);color:var(--y);background:#0b0c0fe6;border:1px solid #ffffff22;padding:3px 9px;border-radius:9px;text-align:center;box-shadow:0 3px 8px #0007;animation:pop 1.8s forwards}
 @keyframes pop{0%{transform:scale(.6);opacity:0}12%{transform:scale(1.1);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 .flash{position:absolute;inset:0;background:#ff2a3a;opacity:0;pointer-events:none;transition:opacity .4s}
 .flash.on{opacity:.45;transition:none}
@@ -200,7 +200,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .sig button{height:34px;width:52px}
   #belt{min-height:42px;bottom:calc(var(--dh) + 4px)}
   /* landscape: phone mount sits low, in the gap between the steering arrows and the wheel, off the windshield */
-  .toasts,body:has(#navm:not([hidden])) .toasts,body:has(#navm.msg) .toasts{top:calc(var(--st) + clamp(58px,9vw,78px));bottom:auto;width:min(40vw,320px)}.toast{font-size:12.5px;padding:4px 10px}
+  .toasts,body:has(#navm:not([hidden])) .toasts,body:has(#navm.msg) .toasts{top:calc(var(--st) + clamp(58px,9vw,78px));bottom:auto;width:min(40vw,320px)}.toast{font-size:11.5px;padding:3px 9px}
   .navm{left:max(calc(env(safe-area-inset-left) + 166px),calc(50% - 252px));transform:none;bottom:calc(8px + env(safe-area-inset-bottom))}.navm::after{display:none}
   .navm.big #tmap,.navm.msg #tmap{width:150px;height:100px}@keyframes buzz{50%{transform:translateX(3px)}}
   body:has(#navm:not([hidden])) .toasts,body:has(#navm.msg) .toasts,body:has(#navm.big) .toasts{bottom:calc(var(--dh) - 2px)}body:has(#navm:not([hidden])) #belt{bottom:calc(var(--dh) + 4px)}
@@ -1476,7 +1476,7 @@ function update(dt){
     if(o.ai&&Math.sign(o.pz+1)!==Math.sign(o.z+1))passBy(o,S.spd-o.v);
     if(!o.dead&&!o.nocol&&Math.abs(o.x-S.x)<(1.8+o.w)/2*.85&&o.z+o.l/2>-4.2&&o.z-o.l/2<2.4){
       if(o.t==='coin'){o.dead=1;if(gmode==='kamote'&&S.lives<3){S.lives++;sayC('+1 🍠','good');sDing()}else S.pts+=50}
-      else if(o.t==='flood'){if(!o.hit){o.hit=1;sayC('Baha! Slow down.','warn');sSplash()}S.flood=.5}
+      else if(o.t==='flood'){if(!o.hit){o.hit=1;sayC(pick(['Flood control? Saan? 🙃','Flood control budget: ✅ Flood: ✅','Baha na naman, boss 🌊']),'warn');sSplash()}S.flood=.5}
       else{const side=Math.min(o.z+o.l/2+4.2,2.4-o.z+o.l/2)>1.6,rel=side?S.spd:o.z<0?S.spd-o.v:o.v-S.spd;
         // hit from behind by traffic while you were slower: their fault, not yours
         if(!side&&o.z>0&&o.t!=='amb'&&o.v>S.spd){o.v=Math.max(0,S.spd);o.z=Math.max(o.z,2.4+o.l/2+.25);o.brk=1.5;if(!o.rearHit&&rel>1){o.rearHit=1;S.shake=.25;sayC('Nabangga ka sa likod! Hindi mo kasalanan.','warn');if(A)honk(.12,0,.3,true,true)}}
@@ -1824,7 +1824,8 @@ const QUIZ=[
   ["A pedestrian is crossing at a crosswalk without traffic lights. What do you do?", ["Stop and let them finish crossing", "Honk so they hurry", "Drive around them", "Flash your lights and go"], "RA 4136, Sec. 42: in business and residential districts, yield to pedestrians crossing within a crosswalk."]];
 
 // --- feedback ---
-function sayC(t,c){const d=document.createElement('div');d.className='toast '+c;d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),1800);while($('toasts').children.length>2)$('toasts').lastChild.remove()}
+const KEEP_GOOD=/^(🏁|👑|\+1|♪|🎧|Sound|Music|Mute|Seatbelt on)/,QUIET=/^(🌧️|☀️|Rain:|🚦|🚗 Medyo|🎄|🧳|Tricycle|🧥|💧|Jeepney stopping|Jeepney loading|Maligayang|Manigong)/;
+function sayC(t,c){if(typeof gmode!=='undefined'&&gmode!=='school'&&((c==='good'&&!KEEP_GOOD.test(t)&&!Object.values(SND_LABEL).includes(t))||QUIET.test(t)))return;const d=document.createElement('div');d.className='toast '+c;d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),1800);while($('toasts').children.length>2)$('toasts').lastChild.remove()}
 function sBuzz(){tone({type:'sawtooth',f0:180,dur:.35,gain:.12,lp:900})}
 function sDing(){tone({type:'sine',f0:1046,dur:.15,gain:.12});tone({type:'sine',f0:1568,dur:.25,gain:.12,delay:.12})}
 function whistle(){for(let i=0;i<3;i++)tone({type:'sine',f0:2900,f1:3150,dur:.13,hold:.09,gain:.08,delay:i*.17})}
