@@ -101,11 +101,15 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
 #ovPause>button.ghost{background:#0d2259;color:#fff}#ovPause>button.ghost:active,#ovPause>button.big:active{transform:translateY(3px);box-shadow:0 2px 0 #000a}
 #ovPause #pOwnTip{display:none}#ovPause .vol{padding:12px 16px 10px}
 .homefoot{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px auto 0}
-.homefoot .lbbtn{display:flex;align-items:center;gap:6px;margin:0;padding:0 14px;height:36px;border-radius:18px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font:700 13px Rubik,sans-serif;cursor:pointer}
+.homefoot .lbbtn{display:flex;align-items:center;gap:7px;margin:0;padding:0 16px;height:40px;border-radius:20px;border:1.5px solid #ffd84a99;background:linear-gradient(#ffd84a26,#ffd84a10);color:#ffd84a;font:700 13px Rubik,sans-serif;cursor:pointer}
 .homefoot .lbbtn:active{background:#ffffff26}
-#btnStart .qr{justify-self:start;font:800 11px/1 Rubik,sans-serif;font-style:normal;letter-spacing:.5px;background:#1a1a1a;color:#ffd84a;padding:5px 9px;border-radius:10px;margin-top:3px}
+#btnStart{position:relative;padding-right:84px}
+#btnStart .qplay{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:62px;height:62px;border-radius:50%;background:#1a1a1a;display:grid;place-items:center;box-shadow:0 4px 0 #0006,0 0 0 4px #ffffff55;animation:qpulse 1.8s ease-in-out infinite}
+#btnStart .qplay svg{width:30px;height:30px;fill:#ffd84a;margin-left:3px}
+#btnStart .qplay:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 #0006}
+@keyframes qpulse{0%,100%{box-shadow:0 4px 0 #0006,0 0 0 4px #ffffff55}50%{box-shadow:0 4px 0 #0006,0 0 0 9px #ffffff22}}
 #btnStart.busy{opacity:.85;pointer-events:none}
-.homefoot .lbi{font-size:15px}.homefoot .lbt small,.homefoot .lbgo{display:none}.homefoot .lbt b{font:700 13px Rubik,sans-serif;color:#fff}
+.homefoot .lbi{font-size:15px}.homefoot .lbt small,.homefoot .lbgo{display:none}.homefoot .lbt b{font:800 14px Rubik,sans-serif;color:#ffd84a}
 .homefoot .info{position:static;flex:none;max-width:none}
 .homefoot .info summary{width:36px;height:36px;border-radius:50%;border:1px solid #ffffff2e;background:#ffffff14;font-size:15px}
 .homefoot .info[open] summary{visibility:hidden}
@@ -425,11 +429,11 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <p class="tag">Kaya mo bang mag-drive nang hindi kamote?</p>
     <p class="live" id="live" hidden></p>
     <div class="cards">
-      <button class="card c1" id="btnStart"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><path d="M10 98q6-24 32-26h96q26 2 32 26v24H10z" fill="#ce1126"/><path d="M24 98h132" stroke="#a00d1e" stroke-width="3"/><rect x="14" y="102" width="16" height="8" rx="3" fill="#fcd116"/><rect x="150" y="102" width="16" height="8" rx="3" fill="#fcd116"/><circle cx="46" cy="124" r="13" fill="#222"/><circle cx="134" cy="124" r="13" fill="#222"/><circle cx="46" cy="124" r="5" fill="#888"/><circle cx="134" cy="124" r="5" fill="#888"/></svg></span><span class="ct"><b>Kamote Mode</b><span id="qrTxt">Tap and drive right away. Dodge jeepneys and kamote riders, obey the lights, and get your own CCTV clip.</span><em class="qr">▶ QUICK RIDE</em></span></button>
+      <button class="card c1" id="btnStart"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><path d="M10 98q6-24 32-26h96q26 2 32 26v24H10z" fill="#ce1126"/><path d="M24 98h132" stroke="#a00d1e" stroke-width="3"/><rect x="14" y="102" width="16" height="8" rx="3" fill="#fcd116"/><rect x="150" y="102" width="16" height="8" rx="3" fill="#fcd116"/><circle cx="46" cy="124" r="13" fill="#222"/><circle cx="134" cy="124" r="13" fill="#222"/><circle cx="46" cy="124" r="5" fill="#888"/><circle cx="134" cy="124" r="5" fill="#888"/></svg></span><span class="ct"><b>Kamote Mode</b><span id="qrTxt">Tap and drive right away. Dodge jeepneys and kamote riders, obey the lights, and get your own CCTV clip.</span></span><span class="qplay" aria-label="Quick ride"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span></button>
       <button class="card c2" id="btnSchool"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><path d="M88 12l46 16-46 16-46-16z" fill="#111"/><path d="M66 34v12c14 9 30 9 44 0V34l-22 8z" fill="#2a2a2a"/><path d="M88 28l40 6v20" stroke="#fcd116" stroke-width="3" fill="none"/><circle cx="128" cy="56" r="5" fill="#fcd116"/></svg></span><span class="ct"><b>Driving School</b><span id="schoolSub">7 missions on real traffic rules</span></span></button>
       <button class="card c3" id="btnQuiz"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><rect x="114" y="70" width="46" height="56" rx="5" fill="#fff" stroke="#ccc" stroke-width="2" transform="rotate(8 137 98)"/><path d="M122 86l5 5 9-10" stroke="#2a9d4b" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(8 137 98)"/><path d="M124 104l10 10M134 104l-10 10" stroke="#ce1126" stroke-width="4" stroke-linecap="round" transform="rotate(8 137 98)"/><path d="M142 88h10M142 108h10" stroke="#bbb" stroke-width="3" transform="rotate(8 137 98)"/><ellipse cx="116" cy="100" rx="8" ry="6" fill="#a8507e"/></svg></span><span class="ct"><b>LTO Exam Reviewer</b><span>Practice for your driver's license: a 40-item mock exam or a quick quiz</span></span></button>
     </div>
-    <div class="homefoot"><button class="lbbtn" id="btnRoads"><span class="lbi">🗺️</span><span class="lbt"><b>Roads</b></span></button><button class="lbbtn" id="btnBoard"><span class="lbi">🏆</span><span class="lbt"><b>Leaderboard</b><small>Top kamote drivers this week</small></span><span class="lbgo">›</span></button>
+    <div class="homefoot"><button class="lbbtn" id="btnBoard"><span class="lbi">🏆</span><span class="lbt"><b>Leaderboard</b><small>Top kamote drivers this week</small></span><span class="lbgo">›</span></button>
     <details class="info"><summary aria-label="About and credits">i</summary><div class="infop"><button class="infx" aria-label="Close" onclick="this.closest('details').removeAttribute('open')">✕</button><a class="card c4" href="https://www.tiktok.com/@kamote.simulator" target="_blank" rel="noopener"><span class="ci tavc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><rect x="122" y="56" width="30" height="50" rx="6" fill="#222"/><rect x="126" y="62" width="22" height="34" rx="2" fill="#7fd4ff"/><circle cx="137" cy="72" r="5" fill="#ff3b3b"/><ellipse cx="124" cy="100" rx="8" ry="6" fill="#a8507e"/><text x="150" y="40" font-family="Arial" font-weight="900" font-size="11" fill="#ff3b3b">REC</text></svg></span><span class="ct"><b>@kamote.simulator</b><span>Follow us on TikTok for new roads, updates and kamote clips</span></span></a><div class="card c3 cred"><span class="ci"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg></span><span class="ct"><b>Credits</b><span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</span></span></div></div></details></div>
     <p class="small" id="loadMsg"></p>
   </div>
@@ -1407,7 +1411,7 @@ function spawn(){
   else if(WX==='rainy'&&r<.80)o=gmode==='kamote'&&Math.random()<.12?{t:'branch',w:3.2,l:1.4,v:0,m:branchModel(),lane,x:LX[lane]}:{t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
   else if(gmode==='school')o=veh('car',rnd(9,14));
   else if(r<.87&&XWAY)o=veh('car',rnd(18,26));
-  else if(r<.87){const q=Math.random();if(q<.08&&S.dist-(S.kidAt??-1e9)>3000&&!S.enf){o=crosser('ped');S.kidAt=S.dist;add({t:'zebra',nocol:1,w:0,l:4,v:0,m:zebraModel(),lane:-1,x:0},-190)}else if(q<.58)o=trike(lane);else if(!TWOWAY&&S.dist-(S.wrAt??-1e9)>1500&&Math.random()<.3){o=wrongRider();S.wrAt=S.dist}else o=motoN()<motoMax()?veh('moto',rnd(8,12)*xs):trike(lane)}
+  else if(r<.87){const q=Math.random();if(q<.08&&S.dist-(S.kidAt??-1e9)>3000&&!S.enf){o=crosser('ped');S.kidAt=S.dist;add({t:'zebra',nocol:1,w:0,l:4,v:0,m:zebraModel(),lane:-1,x:0},-190)}else if(q<.58)o=trike(lane);else if(!TWOWAY&&S.dist-(S.wrAt??-1e9)>1500&&Math.random()<.01){o=wrongRider();S.wrAt=S.dist}else o=motoN()<motoMax()?veh('moto',rnd(8,12)*xs):trike(lane)}
   else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
   add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='kamote'?(1-.25*RUSH)*(S.mall?.8:1)*(SEASON.uwian?.82:1)*(SEASON.newyear?1.7:1):1)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
 }
@@ -1887,34 +1891,40 @@ const HANDS=(()=>{const skin=pick(['#c68a5e','#b97a4f','#d9a27a','#a86b43','#e0b
   const sh=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.max(0,Math.min(255,Math.round(k<0?c*(1+k):c+(255-c)*k)));return'#'+[n>>16,n>>8&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
   const lt=sh(skin,.16),dk=sh(skin,-.24),dk2=sh(skin,-.4),nail=sh(skin,.45);
   $('hands').querySelector('svg').insertAdjacentHTML('afterbegin',`<defs><linearGradient id="hgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".55" stop-color="${skin}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
-    <radialGradient id="hgK" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${skin}"/></radialGradient>
+    <linearGradient id="hgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".5" stop-color="${skin}"/><stop offset="1" stop-color="${dk}"/></linearGradient><radialGradient id="hgK" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${skin}"/></radialGradient>
     <linearGradient id="hgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
     <filter id="hgS" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#000" flood-opacity=".45"/></filter></defs>`);
   $('arms').querySelector('svg').insertAdjacentHTML('afterbegin',`<defs><filter id="agS"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".4"/></filter></defs>`);
-  const fist=(right)=>{const tip=[-10.5,-3.6,3.4,10.2];let f='';
-    // fingertips curling round the inner edge of the rim
-    for(const x of tip)f+=`<rect x="${x-3.3}" y="2" width="6.6" height="10.5" rx="3.3" fill="${dk}"/><path d="M${x-2.4} 9.2h4.8" stroke="${dk2}" stroke-width=".8" opacity=".7"/>`;
-    // back of the hand over the rim, knuckle bumps on the near edge
-    f+=`<path d="M-11.5 -26C-16.5 -15 -16 -2 -14.5 3C-13 6.5 -8 6.5 -7 4.5C-5.8 7 -1.6 7 -.3 4.8C1 7 5.2 7 6.5 4.6C7.8 6.7 12.4 6.4 13.6 3.2C15.6 -2 16.6 -15 11.5 -26C5 -29 -5 -29 -11.5 -26Z" fill="url(#hgB)"/>`;
-    for(const x of tip)f+=`<ellipse cx="${x}" cy="1.6" rx="3" ry="2.2" fill="url(#hgK)"/><ellipse cx="${x-.6}" cy=".9" rx="1.3" ry=".7" fill="#fff" opacity=".28"/>`;
-    f+=`<path d="M-7 4.3V-6M-.3 4.6V-7M6.5 4.4V-6" stroke="${dk}" stroke-width=".9" opacity=".55" stroke-linecap="round"/><path d="M-11 -12C-5 -14 5 -14 11 -12" stroke="${dk}" stroke-width=".8" opacity=".35" fill="none"/>`;
-    f+=`<path d="M-9 -17l1.5 2M-3 -18l1 2.2M4 -18l-.6 2.2" stroke="${dk2}" stroke-width=".6" opacity=".35"/>`;
-    // thumb laid along the inner side of the rim, with a nail
-    f+=`<g transform="translate(9 3) rotate(-28)"><rect x="-4.4" y="-3" width="20" height="9" rx="4.5" fill="url(#hgT)"/><path d="M5 -2.6v8" stroke="${dk}" stroke-width=".8" opacity=".55"/><ellipse cx="12.3" cy="1.2" rx="3.1" ry="2.6" fill="${nail}" stroke="${dk}" stroke-width=".5"/><ellipse cx="11.6" cy=".4" rx="1.2" ry=".7" fill="#fff" opacity=".55"/></g>`;
-    if(ring&&right)f+=`<rect x="-6.2" y="-1" width="6" height="3.2" rx="1.2" fill="#e8c34a" stroke="#9a7a12" stroke-width=".5"/><rect x="-5" y="-.6" width="2" height="1" rx=".4" fill="#fff8" />`;
-    return `<g filter="url(#hgS)"${right?' transform="scale(-1 1)"':''}>${f}</g>`};
+  const SC=1.15;
+  const fist=(right)=>{const O=`stroke="${dk2}" stroke-width=".8"`;let f='';
+    // back of the hand on the outer side of the rim, running down to the wrist
+    f+=`<path d="M-15 -7C-19 -12 -20 -19 -17 -25C-13 -29 -7 -27 -4 -24C1 -19 8 -15 13 -12C15 -10 15 -7 13 -6Z" fill="url(#hgB)" ${O}/>`;
+    f+=`<path d="M-11 -12C-7 -14 -3 -13 1 -11M-13 -18C-10 -20 -7 -19 -5 -17" stroke="${dk}" stroke-width=".7" opacity=".4" fill="none"/>`;
+    // four fingers curled over the rim, pinky (bottom, -x) to index (top, +x); tips tuck in on the inner side
+    for(const [x,w,y1] of [[-12.4,5.2,9],[-6.6,6,11],[-.4,6.4,11.5],[5.8,6.2,10.5]]){
+      f+=`<rect x="${x-w/2}" y="-10" width="${w}" height="${y1+10}" rx="${w/2}" fill="url(#hgF)" ${O}/>`;
+      f+=`<ellipse cx="${x}" cy="-7.5" rx="${w/2-.7}" ry="1.6" fill="${lt}" opacity=".65"/>`;
+      f+=`<path d="M${x-w/2+1} -1h${w-2}M${x-w/2+1.1} ${y1-3.2}h${w-2.2}" stroke="${dk2}" stroke-width=".6" opacity=".55"/>`}
+    // thumb along the inner edge of the rim, pointing up toward 12 o'clock
+    f+=`<path d="M3 -3C9 .5 15 1.6 20.4 2.2C23.8 2.6 24.4 6.6 21.8 7.6C17 8.8 10 8.2 3.4 5.4Z" fill="url(#hgT)" ${O}/>`;
+    f+=`<ellipse cx="21.2" cy="4.9" rx="2.5" ry="1.8" transform="rotate(4 21.2 4.9)" fill="${nail}" stroke="${dk}" stroke-width=".5"/><path d="M12.5 1.8l-.4 4.6" stroke="${dk2}" stroke-width=".6" opacity=".55"/>`;
+    if(ring&&right)f+=`<rect x="-9.6" y="-3.4" width="6" height="2.3" rx="1" fill="#e8c34a" stroke="#9a7a12" stroke-width=".5"/>`;
+    return `<g filter="url(#hgS)" transform="scale(${right?-SC:SC} ${SC})">${f}</g>`};
   const sleeve=()=>`<g filter="url(#agS)"><path class="fa" stroke="${skin}" stroke-width="22" stroke-linecap="round" fill="none"/><path class="sh" stroke="${dk}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".55"/><path class="hl" stroke="${lt}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/><g class="acc"></g><path class="sl" stroke="${shirt}" stroke-width="34" stroke-linecap="round" fill="none"/><path class="hem" stroke="${sh(shirt,-.3)}" stroke-width="4" fill="none"/></g>`;
   $('armL').innerHTML=sleeve();$('armR').innerHTML=sleeve();
   $('armL').querySelector('.acc').innerHTML=L.map(k=>ACC[k]()).join('');$('armR').querySelector('.acc').innerHTML=R.map((k,i)=>`<g transform="translate(0 ${i*9})">${ACC[k]()}</g>`).join('');
   $('handL').innerHTML=fist(false);$('handR').innerHTML=fist(true);
-  const D=Math.PI/180,G=[[-125,-30,270,'handL','armL'],[-55,230,270,'handR','armR']];let last=null;
-  return function(deg){if(last!==null&&Math.abs(deg-last)<.2)return;last=deg;$('hands').style.transform=`rotate(${deg}deg)`;
-    for(const [a,sx,sy,h,ar] of G){const r=a*D,hx=100+88*Math.cos(r),hy=100+88*Math.sin(r);$(h).setAttribute('transform',`translate(${hx} ${hy}) rotate(${a+90})`);
-      const t=(a+deg)*D,px=100+88*Math.cos(t),py=100+88*Math.sin(t),dx=sx-px,dy=sy-py,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,wx=px+ux*10,wy=py+uy*10,g=$(ar);
-      const fa=`M${wx} ${wy}L${sx} ${sy}`;g.querySelector('.fa').setAttribute('d',fa);g.querySelector('.sl').setAttribute('d',`M${px+ux*len*.62} ${py+uy*len*.62}L${sx+ux*20} ${sy+uy*20}`);
+  const D=Math.PI/180,G=[[-140,-40,275,'handL','armL',1],[-40,240,275,'handR','armR',-1]];let last=null;
+  return function(deg){if(last!==null&&Math.abs(deg-last)<.2)return;last=deg;$('hands').style.transform=`rotate(${deg}deg)`;const T=deg*D,cT=Math.cos(T),sT=Math.sin(T);
+    for(const [a,sx,sy,h,ar,sg] of G){const r=a*D,hx=100+88*Math.cos(r),hy=100+88*Math.sin(r),f=(a+90)*D;
+      $(h).setAttribute('transform',`translate(${hx} ${hy}) rotate(${a+90})`);
+      // wrist point of the hand, in screen space
+      const lx=sg*-12*SC,ly=-19*SC,w0x=hx+lx*Math.cos(f)-ly*Math.sin(f),w0y=hy+lx*Math.sin(f)+ly*Math.cos(f),
+        px=100+(w0x-100)*cT-(w0y-100)*sT,py=100+(w0x-100)*sT+(w0y-100)*cT,dx=sx-px,dy=sy-py,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,wx=px,wy=py,g=$(ar);
+      g.querySelector('.fa').setAttribute('d',`M${wx} ${wy}L${sx} ${sy}`);g.querySelector('.sl').setAttribute('d',`M${px+ux*len*.62} ${py+uy*len*.62}L${sx+ux*20} ${sy+uy*20}`);
       g.querySelector('.sh').setAttribute('d',`M${wx+uy*8} ${wy-ux*8}L${px+ux*len*.6+uy*8} ${py+uy*len*.6-ux*8}`);g.querySelector('.hl').setAttribute('d',`M${wx-uy*6} ${wy+ux*6}L${px+ux*len*.6-uy*6} ${py+uy*len*.6+ux*6}`);
       {const hx0=px+ux*len*.62,hy0=py+uy*len*.62;g.querySelector('.hem').setAttribute('d',`M${hx0-uy*17} ${hy0+ux*17}L${hx0+uy*17} ${hy0-ux*17}`)}
-      g.querySelector('.acc').setAttribute('transform',`translate(${px+ux*33} ${py+uy*33}) rotate(${Math.atan2(uy,ux)/D-90})`)}}})();
+      g.querySelector('.acc').setAttribute('transform',`translate(${px+ux*12} ${py+uy*12}) rotate(${Math.atan2(uy,ux)/D-90})`)}}})();
 HANDS(0);
 // dashboard radio: in driving modes every alert is "announced" on the car radio instead of popping over the road
 const RADIO={q:[],busy:false,t:0};
@@ -2467,12 +2477,11 @@ function showTrail(){const k=schoolSaved(),t=$('trail');hideAll();$('ovTrail').h
 $('bLessons').onclick=showTrail;document.addEventListener('click',e=>{const d=document.querySelector('.info[open]');if(d&&!e.target.closest('.infop .card')&&!e.target.closest('.info summary'))d.removeAttribute('open')});$('trBack').onclick=()=>{hideAll();$('ovStart').hidden=false};
 $('btnSchool').onclick=showTrail;
 function qrRoad(){let id='edsa';try{id=localStorage.getItem('kamoteRoad')||'edsa'}catch(e){}return ROADS[id]?id:'edsa'}
-function qrText(){const r=ROADS[qrRoad()];if(r&&$('qrTxt'))$('qrTxt').textContent=`Tap to drive ${r.n} now. Dodge jeepneys and kamote riders, obey the lights.`}
-$('btnStart').onclick=async()=>{const b=$('btnStart');if(b.classList.contains('busy'))return;audioInit();const id=qrRoad(),t=$('qrTxt');
+function qrText(){const r=ROADS[qrRoad()];if(r&&$('qrTxt'))$('qrTxt').textContent=`Press ▶ to drive ${r.n} now. Tap here to pick another road.`}
+$('btnStart').onclick=async(e)=>{const b=$('btnStart');if(b.classList.contains('busy'))return;if(!(e&&e.target.closest&&e.target.closest('.qplay'))){pickMap(()=>{gmode='kamote';start()});return}audioInit();const id=qrRoad(),t=$('qrTxt');
   b.classList.add('busy');if(t)t.textContent=`Loading ${ROADS[id].n}…`;
   try{await loadRoad(id,true);realMode=true;try{localStorage.setItem('kamoteMap','real')}catch(e){}applyMap();b.classList.remove('busy');qrText();gmode='kamote';start()}
   catch(e){b.classList.remove('busy');qrText();pickMap(()=>{gmode='kamote';start()})}};
-$('btnRoads').onclick=()=>pickMap(()=>{gmode='kamote';start()});
 qrText();$('btnAgain').onclick=()=>{gmode='kamote';start()};$('btnResume').onclick=()=>pause(false);$('btnPause').onclick=()=>pause(!paused);
 document.querySelectorAll('.gfx').forEach(b=>b.onclick=()=>setQ(!high));
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let id=null;
