@@ -525,9 +525,14 @@ const NITE=[];const FM={};const fmat=k=>FM[k]||(FM[k]=(()=>{const rm=facadeRM(k)
 function bgeo(w,h,d){const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv,dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let i=0;i<4;i++){const j=f*4+i;uv.setXY(j,uv.getX(j)*dims[f][0]/12,uv.getY(j)*dims[f][1]/12)}return g}
 const SHOPS=[['BOTIKA NI JUAN','#2a9d4b','#fff'],['LUGAW EXPRESS','#fcd116','#c8202f'],['SANGLAAN · PAWNSHOP','#c8202f','#fff'],['PANADERIA · Pandesal','#8a5a2b','#fff'],['MONEY CHANGER','#0d3a9e','#fcd116'],['24/7 MART','#ef6f1a','#fff'],['KARINDERYA NI ALING NENA','#1f6fd1','#fff'],['CELLPHONE REPAIR','#111','#3fe07f'],['HARDWARE & PAINTS','#7b2cbf','#fff'],['SILOG HOUSE','#e4002b','#fcd116'],['DENTAL CLINIC','#ffffff','#1f6fd1'],['MILK TEA','#f2e3c6','#6b3a2a']];
 const ADS=[['LECHON NI ALING NENA','Crispy since 1987','#c8202f','#fcd116'],['HALO-HALO ₱50','Pampalamig sa init!','#7b2cbf','#fff'],['DRIVE SAFE','Huwag maging kamote','#0d3a9e','#fcd116'],['BUKO PIE','Pasalubong stop','#2a9d4b','#fff'],['CONDO NEAR MRT','₱12k/month · Move-in ready','#111','#fcd116'],['MEGA SALE','Up to 70% off this weekend','#e4002b','#fff'],['KAMOTESIMULATOR','Can you survive EDSA?','#fcd116','#0d3a9e'],['SIOPAO KING','Steamed fresh, 24 hours','#f2f2f2','#c8202f']];
-function sponsorTex(v){if(v===2)return texs.spon2||(texs.spon2=cvs(768,384,(g,w,h)=>{g.fillStyle='#fcd116';g.fillRect(0,0,w,h);g.fillStyle='#0a4fd6';g.fillRect(0,h*.62,w,h*.38);
-    g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#0a3aa8';g.font='900 120px Arial, sans-serif';g.fillText('PESO',40,130);g.fillText('OUTLET',40,232);
-    g.fillStyle='#fff';g.font='900 58px Arial, sans-serif';g.fillText('GCash Cash In Dito',40,322);g.font='700 30px Arial, sans-serif';g.fillStyle='#fcd116';g.fillText('Malapit lang, bukas araw-araw',42,364);
+function sponsorTex(v){if(v===2)return texs.spon2||(texs.spon2=cvs(768,384,(g,w,h)=>{const gr=g.createRadialGradient(w*.7,h*.45,20,w*.7,h*.45,w*.7);gr.addColorStop(0,'#8a1832');gr.addColorStop(1,'#5a0f22');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    // glossy Christmas-tree outline
+    const tx=w*.78,ty=30;g.lineJoin='round';g.lineCap='round';for(const [lw,c] of [[16,'rgba(0,0,0,.25)'],[11,'#b3203f'],[4,'#ff7a95']]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(tx,ty);g.lineTo(tx-70,ty+95);g.lineTo(tx-35,ty+95);g.lineTo(tx-105,ty+205);g.lineTo(tx-55,ty+205);g.lineTo(tx-130,ty+320);g.lineTo(tx+130,ty+320);g.lineTo(tx+55,ty+205);g.lineTo(tx+105,ty+205);g.lineTo(tx+35,ty+95);g.lineTo(tx+70,ty+95);g.closePath();g.stroke()}
+    g.fillStyle='#fcd116';g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?9:22;g.lineTo(tx+Math.cos(a)*r,ty+Math.sin(a)*r)}g.fill();
+    for(const [gx,gy,c] of [[tx-60,ty+250,'#1f5fd6'],[tx+40,ty+265,'#f2f2f2'],[tx-10,ty+150,'#1f5fd6']]){g.fillStyle=c;g.fillRect(gx,gy,38,34);g.fillStyle=c==='#f2f2f2'?'#c8202f':'#e8eef8';g.fillRect(gx+16,gy,6,34);g.fillRect(gx,gy+13,38,6)}
+    g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;for(const [sx,sy,r] of [[80,320,16],[520,60,11],[610,340,13],[300,40,9]])for(let i=0;i<3;i++){const a=i*Math.PI/3;g.beginPath();g.moveTo(sx-Math.cos(a)*r,sy-Math.sin(a)*r);g.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r);g.stroke()}
+    g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff';g.font='900 104px Arial, sans-serif';g.fillText('Merry',40,128);g.font='900 118px Arial, sans-serif';g.fillText('GCash',36,240);
+    g.fillStyle='#fcd116';g.font='900 48px Arial, sans-serif';g.fillText('Cash In Dito!',42,312);g.fillStyle='rgba(255,255,255,.85)';g.font='700 26px Arial, sans-serif';g.fillText('Maligayang Pasko! 🎄',44,352);
     g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10)}));
   return texs['spon'+v]||(texs['spon'+v]=cvs(768,384,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0a6cff');gr.addColorStop(1,'#0040b8');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<6;i++){g.beginPath();g.arc(w*.85,h*.2,60+i*55,0,7);g.fill()}
@@ -900,8 +905,11 @@ function carModel(kind){const bl=brakeMat();let c=kind==='taxi'?0xf4f4f4:pick(CA
    if(kind==='van'){const g=new T.Mesh(PLANE,VM.glass);g.scale.set(hw*2-.5,.62,1);g.position.set(0,top-.52,rz+.005);p.add(g)}}
   if(kind==='taxi'){const t=new T.Mesh(BOX,paintM(0xfcd116,'matte'));t.scale.set(.6,.2,.26);t.position.set(0,1.58,.2);p.add(t)}
   p.userData.bl=bl;return{m:p,w,l}}
+const BUSRT={edsa:'EDSA CAROUSEL',commonwealth:'FAIRVIEW - QUIAPO',c5:'C-5 · TAGUIG',roxas:'BACLARAN - LAWTON',ortigas:'ORTIGAS - PASIG',ayala:'MAKATI CBD',buendia:'BUENDIA - PITX',bgc:'BGC BUS',
+ osmena:'CEBU CITY',bacalso:'TALISAY - CEBU',lacson:'BACOLOD CITY',realst:'TACLOBAN CITY',quimpo:'DAVAO CITY',jplaurel:'DAVAO CITY',cmrecto_cdo:'CAGAYAN DE ORO',veterans:'ZAMBOANGA CITY'};
+function busRoute(){return(typeof realOn==='function'&&realOn()&&BUSRT[ROAD])||'CITY BUS'}
 function busModel(){const c=pick([0xf2f2f2,0x1f5fbf,0xd62839,0x2a9d4b,0xf2f2f2]),bl=brakeMat(),p=inst(busG(),{paint:paintM(c),stripe:paintM(pick([0xfcd116,0xe4002b,0x0d3a9e,0x2a9d4b]),'matte'),tail:bl});
-  const t=texs['busSign']||(texs['busSign']=cvs(256,40,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#ff9a1a';g.font='bold 22px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('EDSA CAROUSEL',w/2,21)}));
+  const rt=busRoute(),t=texs['busSign_'+rt]||(texs['busSign_'+rt]=cvs(256,40,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#ff9a1a';let fs=22;g.font=`bold ${fs}px monospace`;while(g.measureText(rt).width>w-12&&fs>12){fs--;g.font=`bold ${fs}px monospace`}g.textAlign='center';g.textBaseline='middle';g.fillText(rt,w/2,21)}));
   const sgn=new T.Mesh(PLANE,MT({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.8,roughness:.4}));sgn.scale.set(1.9,.3,1);sgn.position.set(0,2.92,6.05);p.add(sgn);
   const rz=new T.Box3().setFromObject(p).max.z+.015;sgn.position.z=rz;
   if(Math.random()<.55){const v=Math.floor(Math.random()*3),ad=new T.Mesh(PLANE,bbMat('sp'+v,sponsorTex(v)));ad.scale.set(2.3,1.15,1);ad.position.set(0,2.05,rz+.005);p.add(ad)}
