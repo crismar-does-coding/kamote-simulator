@@ -84,7 +84,16 @@ body:has(#navm.msg) .toasts{bottom:calc(var(--dh) + 118px)}
 body:has(#navm:not([hidden])) .toasts{bottom:calc(var(--dh) + 70px)}body:has(#navm:not([hidden])) #belt{bottom:calc(var(--dh) + 70px)}
 body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 128px)}body:has(#navm.big) .toasts{bottom:calc(var(--dh) + 118px)}
 #btnRecap{margin:4px auto 0;display:block}
-.vol{display:flex;align-items:center;gap:10px;font:600 14px Rubik,sans-serif;color:#fff;background:#ffffff14;border:1px solid #ffffff30;border-radius:12px;padding:10px 14px;width:min(320px,90vw)}.vol input{flex:1;accent-color:#fcd116;min-height:32px}.vol b{min-width:40px;text-align:right;font-weight:800}#btnRecap[hidden]{display:none}
+.vol{width:min(300px,86vw);background:#0d2259;border:3px solid #111;border-radius:18px;padding:10px 14px 8px;box-shadow:0 5px 0 #000a;display:grid;gap:6px}
+.volh{display:flex;justify-content:space-between;align-items:baseline;font:400 15px Bungee,Impact,sans-serif;color:#fff;letter-spacing:.5px}.volh b{font:400 18px Bungee,Impact,sans-serif;color:var(--y);text-shadow:2px 2px 0 var(--r)}
+.volr{display:flex;align-items:center;gap:8px}.volr svg{width:22px;height:22px;fill:var(--y);flex:none;filter:drop-shadow(1px 1px 0 #000)}
+.vol .small{margin:0;font-size:11.5px;opacity:.75}
+#volR{-webkit-appearance:none;appearance:none;flex:1;height:34px;background:transparent;margin:0;--v:80%}
+#volR::-webkit-slider-runnable-track{height:16px;border-radius:10px;border:3px solid #111;background:linear-gradient(90deg,var(--y) var(--v),#2b3f66 var(--v));box-shadow:0 3px 0 #000a}
+#volR::-moz-range-track{height:10px;border-radius:10px;border:3px solid #111;background:linear-gradient(90deg,var(--y) var(--v),#2b3f66 var(--v))}
+#volR::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d07aa8,#a8507e 60%);border:3px solid #111;box-shadow:0 3px 0 #000}
+#volR::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#a8507e;border:3px solid #111;box-shadow:0 3px 0 #000}
+#volR:active::-webkit-slider-thumb{transform:scale(1.12)}#btnRecap[hidden]{display:none}
 .rcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,380px)}.rcard div{background:#ffffff14;border:1px solid #ffffff26;border-radius:14px;padding:12px 8px}.rcard b{display:block;font:400 26px/1.1 Bungee,Impact,sans-serif;color:var(--y)}.rcard span{font:600 13px Rubik,sans-serif;color:#dfe6f5}.rcard .wide{grid-column:1/3}.hearts svg{width:22px;height:22px}.hearts .lost{opacity:.22;filter:grayscale(1)}
 .kamote{position:absolute;top:calc(var(--st) + clamp(128px,28vw,170px));left:50%;transform:translateX(-50%) scale(.8);background:var(--r);color:var(--y);font:400 14px Bungee,sans-serif;padding:6px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .kamote.on{opacity:1;transform:translateX(-50%) scale(1)}
@@ -392,7 +401,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <h2>Paused</h2>
     <button class="big" id="btnResume">Keep driving</button>
     <button class="ghost" id="pMenu">Menu</button>
-    <label class="vol">🔊 Game volume <input type="range" id="volR" min="0" max="100" step="1" aria-label="Game volume"><b id="volV"></b></label>
+    <div class="vol"><div class="volh"><span>Game volume</span><b id="volV"></b></div><div class="volr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/></svg><input type="range" id="volR" min="0" max="100" step="1" aria-label="Game volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></div><p class="small">Lower it to hear your own music over the game.</p></div>
     <button class="ghost" id="pOwn">🎧 Use my own music (Spotify, etc.)</button>
     <p class="small" id="pOwnTip">Turns off the game songs so music from Spotify or any app can keep playing while you drive.</p>
   </div>
@@ -1266,7 +1275,7 @@ const SND_LABEL={all:'Sound on',music:'Sound on',off:'Silent'};
 let VOL=.8;try{const v=localStorage.getItem('kamoteVol');if(v!=null)VOL=Math.max(0,Math.min(1,+v))}catch(e){}
 function applySnd(){muted=snd==='off';if(A){A.master.gain.setTargetAtTime(muted?0:VOL*VOL,A.ctx.currentTime,.05);A.sfx.gain.setTargetAtTime(snd==='music'?0:1,A.ctx.currentTime,.05)}songEl.muted=muted;try{songEl.volume=VOL}catch(e){}
   const b=$('bMute');b.innerHTML=SND_ICON[snd];b.setAttribute('aria-label','Sound: '+SND_LABEL[snd]);b.title=SND_LABEL[snd]}
-{const r=$('volR'),v=$('volV'),sync=()=>{r.value=Math.round(VOL*100);v.textContent=Math.round(VOL*100)+'%'};sync();
+{const r=$('volR'),v=$('volV'),sync=()=>{r.value=Math.round(VOL*100);v.textContent=Math.round(VOL*100)+'%';r.style.setProperty('--v',Math.round(VOL*100)+'%')};sync();
   r.addEventListener('input',()=>{VOL=r.value/100;sync();if(VOL>0&&snd==='off'){snd='all';syncSoundBtns()}audioInit();applySnd();try{localStorage.setItem('kamoteVol',VOL)}catch(e){}})}
 $('bMute').addEventListener('click',()=>{snd=snd==='off'?'all':'off';audioInit();applySnd();try{localStorage.setItem('kamoteSnd',snd)}catch(e){}if(running&&typeof sayC==='function')sayC(SND_LABEL[snd],'good');syncSoundBtns()});
 applySnd();
@@ -1836,28 +1845,40 @@ function alight(j,delay){const f=Math.random()<.5,h=buildHuman({shirt:pick([0xf2
   const g=new T.Group();g.add(h.g);h.g.visible=false;
   return add({t:'alight',nocol:1,w:0,l:1,v:0,m:g,lane:-1,x:j.x,x0:j.x+rnd(-.35,.35),h,age:-delay,ph:0,wk:0,j,zo:0,curb:rnd(7.6,8.4)},j.z+j.l/2+.3)}
 // street life at red lights: a vendor walks the gap between cars; at Christmas, kids come caroling
-function npc(x,z,opt){const h=buildHuman({shirt:opt.shirt,skin:M(pick(SKINS),{roughness:.7}),cap:opt.cap?M(opt.cap,{roughness:.6}):null,pantsM:M(pick([0x2b3f66,0x1d1e22,0x5a4632]),{roughness:.85})});
+function npc(x,z,opt){const f=opt.fem??Math.random()<.5,h=buildHuman({shirt:opt.shirt,skin:M(pick(SKINS),{roughness:.7}),cap:opt.cap?M(opt.cap,{roughness:.6}):null,pantsM:M(opt.pants??pick([0x2b3f66,0x1d1e22,0x5a4632,0x3b5b8c]),{roughness:.85}),longHair:!opt.cap&&f&&Math.random()<.6,bun:!opt.cap&&f&&Math.random()<.25});
   const g=new T.Group();g.add(h.g);h.g.scale.setScalar(opt.k||1);h.g.rotation.y=opt.ry||0;
   if(opt.tray){mk(BOX,0x8a5a2b,.55,.06,.38,0,1.05,-.3,h.g);for(let i=0;i<5;i++)mk(SPH,opt.tray,.09,.09,.09,-.2+i*.1,1.12,-.3,h.g);h.armL.rotation.x=h.armR.rotation.x=-.9}
   if(opt.tamb){h.armR.rotation.x=-2.4;mk(CYL,0xd9b45a,.22,.05,.22,0,-.62,0,h.armR.userData.el)}
+  if(opt.bag)mk(BOX,opt.bag,.32,.4,.16,0,.32,.19,h.up);
+  if(opt.umb){const u=new T.Group();u.position.set(.2,.55,-.08);h.up.add(u);mk(CYL,0x2b2b2b,.03,1.05,.03,0,.45,0,u);const c=mk(CONE,M(opt.umb,{roughness:.5,side:T.DoubleSide}),1.15,.32,1.15,-.05,1.05,0,u);c.geometry=new T.ConeGeometry(.5,1,8,1,true)}
   let sp=null;if(opt.bub){sp=new T.Sprite(opt.bub);sp.scale.set(1.5,.56,1);sp.position.set(0,2.45*(opt.k||1)+.2,0);sp.visible=false;g.add(sp)}
-  return add({t:'npc',nocol:1,w:0,l:1,v:opt.v||0,m:g,lane:-1,x,h,sp,ph:rnd(0,6),walk:!!opt.v,tamb:opt.tamb,bubT:rnd(.2,1.2)},z)}
+  return add({t:'npc',nocol:1,w:0,l:1,v:opt.v||0,m:g,lane:-1,x,h,sp,ph:rnd(0,6),walk:!!opt.v,tamb:opt.tamb,jog:opt.jog,umb:!!opt.umb,bubT:rnd(.2,1.2)},z)}
 function stopLife(){const L=S.tl;if(!L||L.ph==='green'||L.life||S.spd>.8||L.z<-60||L.z>-6)return;L.life=1;
   const gaps=[-3.5,0,3.5].filter(g=>Math.abs(g-S.x)>.9).sort((a,b)=>Math.abs(a-S.x)-Math.abs(b-S.x)),gx=gaps[0];
   const kind=pick(['sampaguita','tubig','mani']);npc(gx,L.z+5,{shirt:pick([0xf2f2f2,0xfcd116,0x2a9d4b,0xd62839]),cap:0x1d2c4a,v:-.75,ry:Math.PI,bub:BUBS[kind],tray:kind==='sampaguita'?0xffffff:kind==='mani'?0xc9a06a:0x8ecae6});
   if(SEASON.xmas&&Math.random()<.75){const sx=S.x>-3?S.x-1.9:S.x+1.9;for(let i=0;i<3;i++)npc(sx+(i-1)*.5,-6.2-i*.35,{shirt:pick([0xd62839,0x2a9d4b,0xf2f2f2,0xfcd116]),k:.72,ry:sx<S.x?-Math.PI*.75:Math.PI*.75,bub:i===1?BUBS.namamasko:null,tamb:i===1});if(A)for(let i=0;i<6;i++)setTimeout(()=>tone({type:'square',f0:2600,f1:3100,dur:.05,gain:.02,lp:6000}),i*170)}}
 // people strolling on the right sidewalk, both directions
-function sidewalk(dt){S.swT=(S.swT??0)-dt;if(S.swT>0)return;S.swT=rnd(1.2,3)*(NIGHT?2.2:1)*(WX==='rainy'?1.8:1);
-  if(S.obs.filter(o=>o.side).length>=(NIGHT?5:9))return;const toward=Math.random()<.5,kid=Math.random()<.15,v=toward?-rnd(1,1.4):rnd(1,1.4);
-  const withDog=!kid&&Math.random()<.25,o=npc(rnd(7.9,9.3),toward?-140:(S.spd>2?-140:10),{shirt:pick([0xf2f2f2,0xd62839,0x1f6fd1,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe76f9a,0x8ecae6,0xef6f1a]),cap:Math.random()<.2?pick([0x111111,0xd62839,0x1f6fd1]):0,k:kid?.72:rnd(.95,1.05),v:withDog?Math.sign(v)*rnd(.9,1.1):v,ry:toward?Math.PI:0,bub:withDog?BUBS.bantay:null});o.side=1;
-  if(withDog){// a dog on a leash, trotting a step ahead on the road side
-    const d=dogModel(false),f=toward?1:-1;d.rotation.y=toward?Math.PI:0;d.position.set(-.55,0,.95*f);o.m.add(d);o.dog=d;o.sp.visible=false;o.bubT=1e9;
-    const hand=new T.Vector3(-.22,.85,-.1*f),col=new T.Vector3(-.55,.42,.95*f-.25*f);const lg=new T.BufferGeometry().setFromPoints([hand,new T.Vector3((hand.x+col.x)/2,.45,(hand.z+col.z)/2),col]);
-    const leash=new T.Line(lg,new T.LineBasicMaterial({color:0xd62839}));o.m.add(leash);o.leash=leash;o.bolt=Math.random()<.4}}
-// a leashed dog slips free and dashes across the road
+// people on the right sidewalk, both directions: walkers, joggers, couples, student groups, dog walkers
+const SHC=[0xf2f2f2,0xd62839,0x1f6fd1,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe76f9a,0x8ecae6,0xef6f1a],UMC=[0x1f6fd1,0xd62839,0x111111,0x2a9d4b,0xe76f9a,0xfcd116,0x7b2cbf];
+function sidewalk(dt){S.swT=(S.swT??0)-dt;if(S.swT>0)return;S.swT=rnd(1.4,3.2)*(NIGHT?2.2:1)*(WX==='rainy'?1.6:1);
+  if(S.obs.filter(o=>o.side).length>=(NIGHT?6:12))return;const toward=Math.random()<.5,sg=toward?-1:1,z0=toward?-140:(S.spd>2?-140:10),ry=toward?Math.PI:0,rain=WX==='rainy';
+  const um=()=>rain?(Math.random()<.85?pick(UMC):0):(Math.random()<.12?pick(UMC):0),cap=()=>Math.random()<.35?pick([0x111111,0xd62839,0x1f6fd1,0xf2f2f2,0x2a9d4b]):0;
+  const r=Math.random(),kind=rain?(r<.75?'single':r<.9?'couple':'students'):r<.38?'single':r<.55?'jog':r<.7?'couple':r<.82?'students':'dog',x=rnd(7.9,9.1);
+  const one=(dx,dz,o)=>{const q=npc(x+dx,z0+dz,Object.assign({shirt:pick(SHC),cap:cap(),v:sg*rnd(1,1.35),ry,umb:um()},o));q.side=1;return q};
+  if(kind==='single')one(0,0,{});
+  else if(kind==='jog'){const n=Math.random()<.6?1:2,v=sg*rnd(2.5,3.1);for(let i=0;i<n;i++)one(i*.55,i*.6,{shirt:pick([0x111111,0xef6f1a,0x1f6fd1,0xd62839,0x2a9d4b]),pants:pick([0x111111,0x22252b]),v,jog:1,umb:0,cap:Math.random()<.5?pick([0x111111,0xf2f2f2]):0})}
+  else if(kind==='couple'){const v=sg*rnd(.9,1.15),u=um();one(0,0,{v,umb:u,fem:false});one(.55,.05,{v,umb:u?0:um(),fem:true})}  // they share one umbrella
+  else if(kind==='students'){const v=sg*rnd(1,1.3),pants=pick([0x1d2c4a,0x8a6f4a,0x1d1e22]),bags=[0x1f6fd1,0xd62839,0x111111,0xe76f9a,0x2a9d4b],n=3+Math.floor(Math.random()*2);
+    for(let i=0;i<n;i++)one((i%2)*.55,Math.floor(i/2)*.8+rnd(-.1,.1),{shirt:0xf4f4f4,pants,v,k:rnd(.84,.92),bag:pick(bags),cap:0,umb:rain?um():0})}
+  else{const v=sg*rnd(.9,1.1),o=one(0,0,{v,umb:0,bub:BUBS.bantay});const d=dogModel(false),f=toward?1:-1;d.rotation.y=ry;d.position.set(-.55,0,.95*f);o.m.add(d);o.dog=d;o.sp.visible=false;o.bubT=1e9;
+    const hand=new T.Vector3(-.22,.85,-.1*f),col=new T.Vector3(-.55,.42,.95*f-.25*f),lg=new T.BufferGeometry().setFromPoints([hand,new T.Vector3((hand.x+col.x)/2,.45,(hand.z+col.z)/2),col]);
+    const leash=new T.Line(lg,new T.LineBasicMaterial({color:0xd62839}));o.m.add(leash);o.leash=leash;o.bolt=Math.random()<.12}}
+// a leashed dog slips free and dashes across the road; the owner runs after it
 function dogBolt(o){o.bolted=1;const d=o.dog;o.m.remove(d);o.m.remove(o.leash);o.dog=null;d.position.set(0,0,0);d.rotation.set(0,Math.PI/2,0);
   const c=add({t:'dog',age:'adult',w:.5,l:.9,v:0,m:d,h:null,lane:-1,x:7.0,dir:-1,cv:rnd(3.6,4.6),cross:1},o.z+(o.v<0?.95:-.95));
-  o.sp.visible=true;o.bubT=2.6;o.v=o.v<0?-.2:.2;sayC('🐕 Nakawala ang aso! Brake!','warn');if(A)tone({type:'square',f0:520,f1:380,dur:.12,gain:.05,lp:1500});return c}
+  o.sp.visible=true;o.bubT=2.6;o.v=0;sayC('🐕 Nakawala ang aso! Brake!','warn');if(A)tone({type:'square',f0:520,f1:380,dur:.12,gain:.05,lp:1500});
+  setTimeout(()=>{if(!S.obs.includes(o)||o.dead)return;// owner dashes into the road after the dog: a real pedestrian now
+    Object.assign(o,{t:'ped',age:'adult',dir:-1,cv:rnd(2.4,2.9),cross:1,nocol:0,w:.55,l:.5,wph:0,x:7.0,side:0,walk:0});o.h.g.rotation.y=0;o.m.rotation.y=Math.PI/2;if(o.sp){o.sp.visible=true}},700);return c}
 function spawnShelter(){const m=shelterModel();add({t:'shelter',w:1.5,l:8,v:0,m,lane:3,x:6.55},-195);S.shT=1}
 function spawnStalled(){const lane=Math.floor(Math.random()*4),b=stalledModel();add({t:'stalled',w:b.w,l:b.l,m:b.m,v:0,lane,x:LX[lane]},-190)}
 function spawnEnf(kind){if(S.enf)return;kind=kind||'stop';const o=add({t:'enf',nocol:1,w:0,l:8,v:0,m:enfModel(kind),lane:-1,x:0,stop:kind!=='wave',kind,waitT:0},-200);S.enf=o;o.cleanup=()=>{if(S.enf===o)S.enf=null}}
@@ -2031,7 +2052,7 @@ function eduTick(dt){if(S)S.blinkF=0;
         if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=.25;if(Math.abs(LX[o.home]-o.x)>2.6||o.z>4||o.z<-40){o.merging=3;o.lane=laneOf(o.x);if(!S.evDone.has('merge')&&!S.endT)good('You avoided the swerving car. A quick honk warns them too.','merge')}}}
     if(o.merging===2){o.x+=(LX[o.home]-o.x)*2.2*dt;if(Math.abs(LX[o.home]-o.x)<.1){o.x=LX[o.home];o.lane=o.home;o.merging=3}}
     if(o.t==='works'&&!S.blinkF){S.blinkF=1;const on=(S.t*2.2)%1<.5;BLINKL.emissiveIntensity=on?3.5:.15;BLINKS.opacity=on?(NIGHT?1:.35):0}
-    if(o.t==='npc'){const h=o.h;o.ph+=dt;if(o.dog){const L=o.dog.userData.legs;if(L)L.forEach((g,i)=>g.rotation.x=Math.sin(o.ph*12+(i%2?Math.PI:0))*.5);if(o.bolt&&!o.bolted&&o.z>-60&&o.z<-26&&S.spd>3&&!S.endT)dogBolt(o)}if(o.walk){walkPose(h,o.ph*6,.4);if(o.z>12)o.dead=1}else{h.up.position.y=.95+Math.abs(Math.sin(o.ph*5))*.04;if(o.tamb)h.armR.rotation.z=Math.sin(o.ph*14)*.25}
+    if(o.t==='npc'){const h=o.h;o.ph+=dt;if(o.dog){const L=o.dog.userData.legs;if(L)L.forEach((g,i)=>g.rotation.x=Math.sin(o.ph*12+(i%2?Math.PI:0))*.5);if(o.bolt&&!o.bolted&&o.z>-60&&o.z<-26&&S.spd>3&&!S.endT)dogBolt(o)}if(o.walk){if(o.jog){walkPose(h,o.ph*10.5,.75);h.up.rotation.x=-.18;h.armL.userData.el.rotation.x=h.armR.userData.el.rotation.x=-1.4}else walkPose(h,o.ph*6,.4);if(o.umb){h.armR.rotation.x=-.9;h.armR.rotation.z=.25;h.armR.userData.el.rotation.x=-.9}if(o.chase)walkPose(h,o.ph*11,.8);if(o.z>12)o.dead=1}else{h.up.position.y=.95+Math.abs(Math.sin(o.ph*5))*.04;if(o.tamb)h.armR.rotation.z=Math.sin(o.ph*14)*.25}
       if(o.walk&&(o.z<-280))o.dead=1;if(o.sp){o.bubT-=dt;if(o.bubT<=0){o.sp.visible=!o.sp.visible;o.bubT=o.sp.visible?2.2:rnd(1,2.5)}if(!o.walk&&S.spd>2.5&&!o.leave){o.leave=1;o.sp.visible=false}}}
     if(o.t==='alight'){const h=o.h;o.age+=dt;
       if(o.age<0){h.g.visible=false}
@@ -2196,7 +2217,7 @@ async function over(t){if(gmode==='school'){running=false;musicStop();for(const 
   {const n=S.viol.length;let fines=0;for(const v of S.viol)fines+=RULES[v]&&RULES[v].fine||0;
    shareText=S.loop?`${ROAD==='edsa'?'Na-ikot ko ang buong EDSA (23.7 km)!':`Na-drive ko ang buong ${ROADN} (${(OSM.L/1000).toFixed(1)} km)!`} 👑 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:S.laps?`Naabot ko ang dulo ng ${ROADN}! 🏁 Na-rate akong "${rank}" ng KMDA${n?` with ${n} ${n===1?'ticket':'tickets'}`:' with zero tickets 😎'}. Kaya mo rin ba?`:n?`Na-rate akong "${rank}" ng KMDA 😅 ${n} ${n===1?'ticket':'tickets'} sa ${ROADN}${fines?` (₱${fines.toLocaleString('en-PH')} na multa kung totoo 💸)`:''}. Kaya mo bang mag-drive nang hindi kamote?`:`Zero tickets sa ${ROADN} 😎 Na-rate akong "${rank}" ng KMDA. Kaya mo bang mag-drive nang hindi kamote?`}
   const fine='₱'+(Math.floor(rnd(2,10))*1000).toLocaleString('en-PH')+' + seminar',loc=S.loc||locNow();showNcap({plate:S.plate,viol:VIOL[t]||'Being a kamote',fine,pts:p,card:{per,p,km,short:`${WHY[t]||''}${loc.near?' Caught near '+loc.near+'.':''} ${S.viol.length?`${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} pts).`:'Zero tickets!'}`,lname:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).name,lesson:(RULES[CRASH_RULE[t]||'lane']||RULES.lane).what},cam:'CAM '+p2(1+Math.floor(Math.random()*40))+' · '+ROADC+'-'+loc.area.toUpperCase().replace(/ /g,'-')+' SB',near:loc.near?('NEAR '+loc.near.toUpperCase()).slice(0,44):''});
-  $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}${ROADN} ${loc.area}${ROAD==='edsa'?' southbound':''}, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'} (−${S.lost} points).`:' with zero tickets!');
+  $('goText').textContent=`${WHY[t]||''} Caught on camera ${loc.near?'near '+loc.near+', ':''}${ROADN} ${loc.area}${ROAD==='edsa'?' southbound':''}, after ${km} km. You scored ${p} points`+(S.viol.length?` and got ${S.viol.length} ${S.viol.length===1?'ticket':'tickets'}.`:' with zero tickets!');
   setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500)}
 $('dlBtn').addEventListener('click',async()=>{if(!shareBlob)return;const msg=$('ncapMsg');
   if(!DL){const name='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;
