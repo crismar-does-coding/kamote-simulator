@@ -2350,7 +2350,7 @@ function eduTick(dt){if(S)S.blinkF=0;
       if(o.pz+2.4<-2.3&&o.z+2.4>=-2.3){if(o.ph==='red')viol('redlight');else{good(o.waited?'You waited for green':'You obeyed the light','tl')}}}
     if(o.t==='solid'&&!o.done&&o.z-o.l/2>0){o.done=1;if(!o.bad){S.solidOK=(S.solidOK||0)+1;good('Stayed in your lane on the solid line','solid')}}
     if(o.t==='ybox'){const inBox=o.z-7<0&&o.z+7>0;if(inBox&&S.spd<1.2){o.inT=(o.inT||0)+dt;if(o.inT>.6&&!o.bad){o.bad=1;viol('box')}}else o.inT=0;
-      if(!o.rel){if(o.z>-24&&!inBox&&S.spd<1)o.waitT+=dt;if(o.waitT>2.5||o.z>-8&&o.waitT>0){o.rel=1;for(const q of o.held){q.cruise=11;q.v=2}}}
+      if(!o.rel){if(o.z>-24&&!inBox&&S.spd<1)o.waitT+=dt;if(o.z>-140)o.lifeT=(o.lifeT||0)+dt;if(o.waitT>2.5||o.z>-8&&o.waitT>0||o.lifeT>12){o.rel=1;for(const q of o.held){q.cruise=11;q.v=2}}}
       if(!o.done&&o.z-7>1){o.done=1;if(!o.bad)good('You kept the box clear','box')}}
     if(o.slowp&&o.pz<0&&o.z>=0&&!o.done){o.done=1;if(S.x<o.x-.8){S.passOK=(S.passOK||0)+1;good('Clean overtake on the left','pass')}else viol('overtake')}
     if(o.jeepstop&&o.stopped){if(o.z>-32&&o.z<-3&&S.spd<1.2&&Math.abs(o.x-S.x)<2.2){o.loadT-=dt;if(o.loadT<=0){o.stopped=0;o.v=9;o.cruise=11;o.jeepstop=2;good('Patient! No horn needed','jeepstop')}}
@@ -2386,7 +2386,9 @@ function eduTick(dt){if(S)S.blinkF=0;
         else if(S.spd<.6&&o.z>-30&&o.z<-2){o.waitT+=dt;if(o.waitT>3.5&&!o.nag){o.nag=1;whistle();sayC('Go! The enforcer is waving you through','warn');if(A)honk(.1,0,.35,true,true)}if(o.waitT>10){o.done=1;viol('enforcer')}}}
       else
       if(o.stop){ud.arm.rotation.z=Math.PI*.95;
-        const crossed=ud.peds.every(p=>!p.g.visible||p.x<=-5);if(S.spd<1&&o.z>-35&&o.z<-2){o.waitT+=dt;if(o.waitT>2.8&&crossed){o.stop=false;whistle();good(o.kind==='ovr'?'You stopped for the enforcer, even on green':'You stopped for the enforcer',o.kind==='ovr'?'enfg':'enf');if(o.kind==='ovr'&&gmode==='school'&&MISSIONS[mi].id==='enfov')S.ev.enfr=4}}
+        const crossed=ud.peds.every(p=>!p.g.visible||p.x<=-5);if(o.z>-160)o.lifeT=(o.lifeT||0)+dt;
+        // release when you wait at the line, or on its own after a while (you may be stuck further back in the queue)
+        if((S.spd<1&&o.z>-35&&o.z<-2&&(o.waitT+=dt)>2.8||o.lifeT>14)&&crossed){if(o.lifeT>14&&!(o.z>-35&&o.z<-2)){o.stop=false}else{o.stop=false;whistle();good(o.kind==='ovr'?'You stopped for the enforcer, even on green':'You stopped for the enforcer',o.kind==='ovr'?'enfg':'enf');if(o.kind==='ovr'&&gmode==='school'&&MISSIONS[mi].id==='enfov')S.ev.enfr=4}}
         if(o.pz+3<-2.3&&o.z+3>=-2.3){o.stop=false;viol('enforcer')}
         for(const p of ud.peds){const go=o.z>-90,mv=go&&p.x>-6.6,old=p.age!=='adult';if(go)p.x=Math.max(-6.6,p.x-p.cv*dt);p.g.position.x=p.x;p.ph+=dt*p.cv*(old?6:4.6);const st=p.h.up.rotation.x;walkPose(p.h,mv?p.ph:0,mv?(old?.24:.42):0);p.h.up.rotation.x=st}}
       else{ud.arm.rotation.z=Math.PI*.5+Math.sin(S.t*6)*.4;for(const p of ud.peds)p.g.visible=false}}
