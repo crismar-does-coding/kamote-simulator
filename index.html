@@ -886,9 +886,11 @@ function carModel(kind){const bl=brakeMat();let c=kind==='taxi'?0xf4f4f4:pick(CA
 function busModel(){const c=pick([0xf2f2f2,0x1f5fbf,0xd62839,0x2a9d4b,0xf2f2f2]),bl=brakeMat(),p=inst(busG(),{paint:paintM(c),stripe:paintM(pick([0xfcd116,0xe4002b,0x0d3a9e,0x2a9d4b]),'matte'),tail:bl});
   const t=texs['busSign']||(texs['busSign']=cvs(256,40,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#ff9a1a';g.font='bold 22px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('EDSA CAROUSEL',w/2,21)}));
   const sgn=new T.Mesh(PLANE,MT({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.8,roughness:.4}));sgn.scale.set(1.9,.3,1);sgn.position.set(0,2.92,6.05);p.add(sgn);
+  if(Math.random()<.5){const ad=new T.Mesh(PLANE,bbMat('sp'+(Math.random()<.5?1:0),sponsorTex(Math.random()<.5?1:0)));ad.scale.set(2.3,1.15,1);ad.position.set(0,2.15,6.065);p.add(ad)}
   plateOn(p,0,1.0,6.07,.56,.18);p.userData.bl=bl;return{m:p,w:2.55,l:12}}
 function jeepModel(){const c=pick(JEEP),bl=brakeMat(),p=inst(jeepG(),{paint:paintM(c),roof:paintM(0xf0f0f0),stripe:paintM(pick([0xfcd116,0xe4002b,0x1f6fd1,0x2a9d4b]),'matte'),stripe2:paintM(0xf4f4f4,'matte'),tail:bl});
   const r=new T.Mesh(PLANE,MT({map:rearTexJeep(c),roughness:.45}));r.scale.set(2.2,1.6,1);r.position.set(0,1.42,2.93);p.add(r);
+  if(Math.random()<.33){const ad=new T.Mesh(PLANE,bbMat('sp0',sponsorTex(0)));ad.scale.set(1.6,.62,1);ad.position.set(0,1.9,2.94);p.add(ad)}
   const s=new T.Sprite(BUB);s.scale.set(3.2,1.2,1);s.position.set(0,4,0);s.visible=false;p.add(s);p.userData.bub=s;p.userData.bl=bl;return{m:p,w:2.2,l:5.8}}
 function motoModel(){const bl=brakeMat(),p=inst(motoG(),{paint:paintM(pick([0x111111,0xd62839,0x1f6fd1,0xbfc3c7])),shirt:paintM(pick([0xf2f2f2,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe4002b]),'matte'),helmet:paintM(pick([0x111111,0xd62839,0xfcd116,0xf2f2f2])),tail:bl});
   if(Math.random()<.5){const b=new T.Mesh(MOTOBOX,paintM(pick([0x2a9d4b,0xef6f1a,0xe4002b,0x0b8fd6]),'matte'));b.position.set(0,1.32,.78);b.castShadow=true;p.add(b)}
@@ -1146,7 +1148,7 @@ function spawn(){
   let lane=Math.floor(Math.random()*4);if(S.obs.some(o=>o.lane===lane&&o.z<-150))lane=(lane+1+Math.floor(Math.random()*3))%4;
   let o;const veh=(t,v)=>{const b=vehicle(t);return{t,ai:1,w:b.w,l:b.l,m:b.m,v,cruise:v,lane,x:LX[lane]}};
   const xs=XWAY&&gmode==='kamote'?2.1:1;if(r<.36||(XWAY&&r<.62&&r>=.45))o=veh('car',rnd(9,14)*xs);else if(r<.45)o=veh('bus',rnd(7,11)*xs);else if(r<.54)o=Object.assign(veh('jeep',rnd(6,11)),{stopT:rnd(1,4),stopped:0});else if(r<.62)o=veh('moto',rnd(8,12)*xs);
-  else if(r<.69+diff*.04)o={t:'works',w:3.2,l:14,v:0,m:works(),lane,x:LX[lane]};
+  else if(r<.69+diff*.04)o=gmode==='kamote'&&Math.random()<.7?veh('car',rnd(9,14)*xs):{t:'works',w:3.2,l:14,v:0,m:works(),lane,x:LX[lane]};
   else if(WX==='rainy'&&r<.80)o=gmode==='kamote'&&Math.random()<.12?{t:'branch',w:3.2,l:1.4,v:0,m:branchModel(),lane,x:LX[lane]}:{t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
   else if(gmode==='school')o=veh('car',rnd(9,14));
   else if(r<.87&&XWAY)o=veh('car',rnd(18,26));
