@@ -96,7 +96,7 @@ def run(rdir, rid):
             flip = True; me = mf
         if me > 25 and not flip and len(dss) >= 12:
             # piecewise alignment: per-section median offset between rebuilt s and file s, anchored on named buildings
-            P = sorted((sn - a, a) for (a, b), sn in zip(dss, snew) if abs(b) < 15)
+            P = sorted((sn - a, a) for (a, b), sn in zip(dss, snew) if abs(b) < 40)
             bins = {}
             for sf, dlt in P:
                 bins.setdefault(int(sf // 400), []).append(dlt)
@@ -104,7 +104,7 @@ def run(rdir, rid):
             if len(knots) >= 2:
                 kx = np.array([k[0] for k in knots]); ky = np.array([k[1] for k in knots])
                 pw = lambda sv: float(np.interp(sv, kx + ky, ky))
-                res = [abs((sn - pw(sn)) - (sn - a)) for (a, b), sn in zip(dss, snew) if abs(b) < 15]
+                res = [abs((sn - pw(sn)) - (sn - a)) for (a, b), sn in zip(dss, snew) if abs(b) < 40]
                 me = float(np.median(res)); PW[0] = pw
                 print(rid, "piecewise alignment, knots", len(knots), "residual", round(me, 1), file=sys.stderr)
         if me > 25:
