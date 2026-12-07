@@ -250,7 +250,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .mis b{display:block;color:var(--y);font:400 13px Bungee,sans-serif}
 .radio{position:fixed;z-index:3;display:flex;align-items:center;gap:6px;height:24px;box-sizing:border-box;padding:0 8px 0 5px;border-radius:7px;background:linear-gradient(#0a1a1f,#07262b);border:1.5px solid #2b3036;box-shadow:inset 0 0 8px #00e5c433,0 3px 8px #0008;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
 .radio.on{opacity:1}
-@media (orientation:landscape) and (max-height:520px){.charm{width:16px;margin-left:-8px;transform-origin:8px 0;opacity:.85}}
+@media (orientation:landscape) and (max-height:520px){.charm{width:18px;left:calc(50% - min(15vw,105px) + 10px);margin-left:0;transform-origin:9px 0;top:calc(var(--st) + 54px)}}
 .radio .fq{flex:none;font:800 9px/1 ui-monospace,Menlo,monospace;color:#00211c;background:#5cf2d2;border-radius:4px;padding:3px 4px;letter-spacing:.3px}
 .radio .eq{flex:none;display:flex;gap:1.5px;align-items:flex-end;height:11px}.radio .eq i{width:2px;background:#5cf2d2;animation:eq .5s infinite alternate}.radio .eq i:nth-child(2){animation-delay:.15s}.radio .eq i:nth-child(3){animation-delay:.3s}
 @keyframes eq{from{height:3px}to{height:11px}}
