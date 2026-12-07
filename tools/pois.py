@@ -81,26 +81,32 @@ def run(rdir, rid):
     for kind, h, nm, f in D["b"]:
         if nm:
             named.setdefault(nm, (sum(f[0::2]) / len(f[0::2]), sum(f[1::2]) / len(f[1::2])))
-    err, errf, dss = [], [], []
+    err, errf, dss, snew = [], [], [], []; PW = [None]
     for e in els:
         t = e.get("tags", {}); nm = t.get("name")
         if "building" in t and nm in named:
             lat, lon = (e["center"]["lat"], e["center"]["lon"]) if "center" in e else (e.get("lat"), e.get("lon"))
             x, s = rel(lat, lon); X, Sx = named[nm]
-            err.append(math.hypot(x - X, s - Sx)); errf.append(math.hypot(-x - X, (D["L"] - s) - Sx)); dss.append((s - Sx, x - X))
-    flip = False; shift = 0.0
+            err.append(math.hypot(x - X, s - Sx)); errf.append(math.hypot(-x - X, (D["L"] - s) - Sx)); dss.append((s - Sx, x - X)); snew.append(s)
+    flip = False
     if err:
         me, mf = float(np.median(err)), float(np.median(errf))
         print(rid, "check: named", len(err), "median err", round(me, 1), "flipped", round(mf, 1), file=sys.stderr)
         if mf < me:
             flip = True; me = mf
-        shift = 0.0
-        if me > 25 and not flip and dss:
-            ds = np.array([a for a, b in dss]); dx = np.array([b for a, b in dss])
-            m = float(np.median(ds)); good = np.abs(ds - m) < 12
-            if good.mean() > .6 and float(np.median(np.abs(dx[good]))) < 10:
-                shift = m; me = float(np.median(np.abs(ds - m)))
-                print(rid, "applying s-shift", round(m, 1), "residual", round(me, 1), file=sys.stderr)
+        if me > 25 and not flip and len(dss) >= 12:
+            # piecewise alignment: per-section median offset between rebuilt s and file s, anchored on named buildings
+            P = sorted((sn - a, a) for (a, b), sn in zip(dss, snew) if abs(b) < 15)
+            bins = {}
+            for sf, dlt in P:
+                bins.setdefault(int(sf // 400), []).append(dlt)
+            knots = sorted((k * 400 + 200, float(np.median(v))) for k, v in bins.items() if len(v) >= 3)
+            if len(knots) >= 2:
+                kx = np.array([k[0] for k in knots]); ky = np.array([k[1] for k in knots])
+                pw = lambda sv: float(np.interp(sv, kx + ky, ky))
+                res = [abs((sn - pw(sn)) - (sn - a)) for (a, b), sn in zip(dss, snew) if abs(b) < 15]
+                me = float(np.median(res)); PW[0] = pw
+                print(rid, "piecewise alignment, knots", len(knots), "residual", round(me, 1), file=sys.stderr)
         if me > 25:
             print(rid, "SKIP: projection does not match file"); return
     elif abs(L - D["L"]) > 0.03 * D["L"]:
@@ -116,7 +122,7 @@ def run(rdir, rid):
         x, s = rel(lat, lon)
         if flip:
             x, s = -x, D["L"] - s
-        s -= shift if err else 0.0
+        if PW[0]: s = s - PW[0](s)
         if not (20 < s < D["L"] - 20) or abs(x) > 70:
             continue
         key = (nm.lower(), round(s / 25))
