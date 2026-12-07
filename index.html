@@ -776,6 +776,15 @@ function rearTexJeep(c){return texs['jr'+c]||(texs['jr'+c]=cvs(256,212,(g,w,h)=>
   g.fillStyle='#ff2a2a';g.fillRect(14,122,30,26);g.fillRect(212,122,30,26);g.fillStyle='#c9ced6';g.fillRect(0,184,w,28);g.fillStyle='#fff';g.fillRect(98,188,60,20);g.fillStyle='#111';g.font='bold 13px Arial';g.fillText(plate(),128,203)}))}
 const bc=document.createElement('canvas');bc.width=256;bc.height=96;{const b=bc.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#111';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Para po!',128,40)}
 const BUB=new T.SpriteMaterial({map:new T.CanvasTexture(bc),fog:false});
+const ARAY=(()=>{const c=document.createElement('canvas');c.width=256;c.height=96;const b=c.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#d62828';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Aray ko!',128,40);return new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false,depthTest:false})})();
+// push vertices of a vehicle model inward around an impact point (local coords): a visible dent
+function dentModel(m,ix,iz,dir,R=.95,D=.3){m.traverse(c=>{if(!c.isMesh||c.geometry===PLANE||!c.geometry.attributes.position)return;
+  if(!c.userData.dented){c.geometry=c.geometry.clone();c.userData.dented=1}const p=c.geometry.attributes.position;let moved=0;
+  for(let i=0;i<p.count;i++){const x=p.getX(i)+c.position.x,y=p.getY(i)+c.position.y,z=p.getZ(i)+c.position.z,d=Math.hypot(x-ix,(y-.8)*.8,z-iz);if(d<R){const k=Math.pow(1-d/R,2);p.setZ(i,p.getZ(i)-dir*D*k);p.setY(i,p.getY(i)-.08*k);moved++}}
+  if(moved){p.needsUpdate=true;c.geometry.computeVertexNormals()}})}
+let hoodOrig=null;
+function dentHood(ix){const p=hg.attributes.position;if(!hoodOrig)hoodOrig=p.array.slice();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=Math.hypot(x-ix,(z+1.45)*.9);if(d<.75){const k=Math.pow(1-d/.75,2);p.setY(i,p.getY(i)-.11*k+Math.sin(x*23+z*17)*.012*k)}}p.needsUpdate=true;hg.computeVertexNormals()}
+function hoodReset(){if(!hoodOrig)return;hg.attributes.position.array.set(hoodOrig);hg.attributes.position.needsUpdate=true;hg.computeVertexNormals()}
 const JEEP=[0xe8a317,0xc8202f,0x2a9d4b,0x6d2bb0,0x1f6fd1,0xef6f1a];
 // ---------- detailed procedural vehicles (merged per material for speed) ----------
 const VG={},PMC={};
@@ -1136,7 +1145,7 @@ setTimeout(syncSoundBtns,0);
 let S,running=false,paused=false,last=performance.now();
 const keys={L:0,R:0,G:0,B:0};
 let best=0;try{best=+localStorage.getItem('kamoteBestEdsa')||0}catch(e){}
-function reset(){if(S){for(const o of S.obs){scene.remove(o.m);o.cleanup&&o.cleanup()}for(const o of S.dec)scene.remove(o.m)}
+function reset(){hoodReset();if(S){for(const o of S.obs){scene.remove(o.m);o.cleanup&&o.cleanup()}for(const o of S.dec)scene.remove(o.m)}
   frames=[];S={laps:0,loop:0,clean:0,mult:1,lost:0,viol:[],evDone:new Set(),ev:{},belt:false,beltT:0,beltV:0,spdT:0,spdF:0,sig:0,sigAge:0,sigOn:false,sigCancel:0,sigOK:0,lane:2,tailT:0,tailCD:0,hornCD:0,phone:null,enf:null,passT:0,failK:'',plate:plate(),lastCap:0,endT:0,endWhy:'',x:LX[2],spd:10,dist:0,pts:0,lives:3,inv:0,obs:[],dec:[],next:30,otk:6,onc:0,bus:4,trainT:6,horn:0,shake:0,flood:0,t:0,steer:0,rpm:.9,screech:0,trainNear:0,honkT:3}}
 reset();
 const laneOf=x=>x<-3.5?0:x<0?1:x<3.5?2:3;
@@ -1178,7 +1187,10 @@ function crash(o){if(S.inv>0)return;S.lives--;S.inv=1.8;S.spd*=.2;S.shake=.4;say
   if(o.t==='dog'||o.t==='cat'||o.t==='ped'){o.nocol=1;o.spook=1;o.cross=1;o.fall=0;o.v=Math.max(0,S.spd*.6);sCrash();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);if(navigator.vibrate)try{navigator.vibrate(150)}catch(e){}if(S.lives<=0)endRun(o.t);return}
   sCrash();
   $('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);if(navigator.vibrate)try{navigator.vibrate(150)}catch(e){}
-  if(o.t==='moto'||o.t==='works'||o.t==='stalled'||!o.m){o.wreck=1;o.ai=0;o.v=0}else{o.wreck=1;o.ai=0;o.v=0;o.m.rotation.y=rnd(-.25,.25);if(o.z<-1){S.spd=Math.min(S.spd,0);if(!S.revHint){S.revHint=1;setTimeout(()=>running&&sayC(matchMedia('(pointer:fine)').matches?'Stop, release ↓, then hold ↓ to reverse':'Stop, release Brake, then hold it to reverse','warn'),1700)}}if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=3}
+  if(o.t==='moto'&&o.m){o.wreck=1;o.ai=0;o.v=Math.max(0,o.v*.3);o.nocol=1;o.tip=0;o.tipDir=o.x>=S.x?1:-1;
+    const sp=new T.Sprite(ARAY);sp.scale.set(1.35,.5,1);sp.renderOrder=5;scene.add(sp);o.bub=sp;o.bubT=2.6;const oc=o.cleanup;o.cleanup=()=>{scene.remove(sp);oc&&oc()};
+    if(o.z<0)dentHood(clamp(o.x-S.x,-.8,.8)*.9)}
+  else if(o.t==='works'||o.t==='stalled'||!o.m){o.wreck=1;o.ai=0;o.v=0}else{o.wreck=1;o.ai=0;o.v=0;{const front=o.z<0,lx=clamp(S.x-o.x,-o.w/2+.3,o.w/2-.3);dentModel(o.m,lx,front?o.l/2:-o.l/2,front?1:-1);if(front)dentHood(clamp(o.x-S.x,-.8,.8)*.9)}o.m.rotation.y=rnd(-.25,.25);if(o.z<-1){S.spd=Math.min(S.spd,0);if(!S.revHint){S.revHint=1;setTimeout(()=>running&&sayC(matchMedia('(pointer:fine)').matches?'Stop, release ↓, then hold ↓ to reverse':'Stop, release Brake, then hold it to reverse','warn'),1700)}}if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=3}
   if(S.lives<=0)endRun(o.t)}
 function endRun(why){S.loc=locNow();S.endT=1.3;S.endWhy=why;S.inv=99;for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'))}
 function locNow(){if(realOn()){const L=OSM.L,rs=((S.dist+OSM_START)%L+L)%L,dw=v=>{const d=Math.abs(v-rs)%L;return Math.min(d,L-d)};
@@ -1237,6 +1249,8 @@ function update(dt){
     }
     if(o.t==='coin'){const k=o.m.userData.spin;k.rotation.y+=dt*3;k.position.y=1+Math.sin(S.t*4+o.x)*.12}
     o.pz=o.z;o.z+=(S.spd-o.v)*dt;o.m.position.set(o.x,0,o.z);
+    if(o.tip!=null){o.tip=Math.min(1,o.tip+dt*2.4);const e=1-Math.pow(1-o.tip,3);o.m.rotation.z=o.tipDir*1.38*e;o.m.position.y=.06*e;if(o.tip<1)o.x+=o.tipDir*dt*1.4*(1-e);o.v=Math.max(0,o.v-8*dt)}
+    if(o.bub){o.bubT-=dt;o.bub.position.set(o.x+o.tipDir*.5,1.25+Math.min(.35,(2.6-o.bubT)*.5),o.z-.3);o.bub.visible=o.bubT>0}
     if(o.ai&&Math.sign(o.pz+1)!==Math.sign(o.z+1))passBy(o,S.spd-o.v);
     if(!o.dead&&!o.nocol&&Math.abs(o.x-S.x)<(1.8+o.w)/2*.85&&o.z+o.l/2>-4.2&&o.z-o.l/2<2.4){
       if(o.t==='coin'){o.dead=1;if(gmode==='kamote'&&S.lives<3){S.lives++;sayC('+1 🍠','good');sDing()}else S.pts+=50}
