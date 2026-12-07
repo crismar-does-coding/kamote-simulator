@@ -344,6 +344,9 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
 .cards.roads .card.new .ct b{color:#fff}.cards.roads .card.new .ct span{color:#c9d0e6}
 .cards.roads .card.new .th{opacity:.8;filter:grayscale(.35)}
 .cards.roads .rbadge{justify-self:start;font:800 10.5px/1 Rubik,sans-serif;font-style:normal;letter-spacing:.3px;padding:4px 8px;border-radius:10px;background:#ffd84a;color:#1a1a1a;margin-top:2px}
+.cards.roads .tripcard{background:linear-gradient(135deg,#5b2a9a,#2f1668);color:#fff;border:1.5px solid #ffd84a}.cards.roads .tripcard .ct b{color:#ffd84a}.cards.roads .tripcard .ct span{color:#e6dcff}
+.cards.roads .trip .tpin{width:56px;height:56px;flex:none;border-radius:14px;background:#0002;display:grid;place-items:center;font-size:28px}
+.cards.roads .tripback{background:#ffffff14;color:#fff;min-height:0;padding:10px 14px}.cards.roads .tripback .ct b{color:#fff;font-size:15px}
 .cards.roads .rbadge.done{background:#0003;color:#1a1a1a}@media (min-width:820px){.cards.roads{grid-template-columns:1fr 1fr;width:min(860px,92vw)}.cards.roads .card{min-height:0}}.cards.roads .card.busy{pointer-events:none;background-image:linear-gradient(90deg,rgba(0,0,0,.24) calc(var(--prog,0) * 100%),transparent 0)}.cards.roads .card.busy .ct>span{font-weight:800}.rtabs{margin:2px 0 4px;flex-wrap:nowrap;justify-content:center;width:min(460px,92vw)}.rtabs button{flex:1}.rtabs button i{font-style:normal;display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:999px;background:#ffffff26;font-size:12px;font-weight:800}.rtabs button.sel i{background:#0002}
 .rhero{width:min(460px,92vw);box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,var(--rbg,#1d3557),#0b1220);box-shadow:0 5px 0 #0006,inset 0 1px 0 #ffffff22;margin:2px 0 6px}
 .phmap{flex:none;width:96px;height:134px;filter:drop-shadow(0 3px 0 #0006)}.phmap .isl{fill:#ffffff2e;stroke:#ffffff55;stroke-width:.5;cursor:pointer;transition:fill .25s}.phmap .on .isl{fill:var(--y);stroke:#fff}.phmap .cty{fill:#fff;stroke:#111;stroke-width:.6}.phmap .on .cty{fill:#ce1126;stroke:#fff}.phmap .cty.pulse{animation:cp 1.6s ease-in-out infinite}@keyframes cp{50%{r:3.2}}
@@ -780,8 +783,8 @@ function renderRoads(){const L=$('roadList'),list=ROADLIST.filter(r=>r.reg===RTA
   const svg=$('phMap');svg.innerHTML=phMapSVG();svg.querySelectorAll('[data-preg]').forEach(g=>g.addEventListener('click',()=>{RTAB=g.dataset.preg;renderRoads()}));
   const grp=RTAB!=='ncr';let last='';const T=TRIED();
   L.innerHTML=list.map(r=>{let hd='';if(grp&&r.city!==last){last=r.city;hd=`<div class="cgrp">📍 ${r.city} <i>${list.filter(x=>x.city===r.city).length}</i></div>`}
-    const t=T[r.id];return hd+`<button class="card ${t?'c1 tried':'new'}" data-map="real" data-road="${r.id}">${thumbSVG(r.shape,REGBG[r.reg])}<span class="ct"><b>${r.n}</b><span>${r.km} km · ${r.d}</span>${t?`<em class="rbadge done">✓ Driven ${t.n}× · best ${t.b.toLocaleString('en-PH')} pts</em>`:`<em class="rbadge">NEW · not driven yet</em>`}</span></button>`}).join('')+(RTAB==='ncr'?`<button class="card c3" data-map="endless">${thumbSVG('M8,62 C25,30 40,30 50,50 C60,70 75,70 92,38','#3a3a3a')}<span class="ct"><b>Endless city</b><span>A made-up road that never ends</span></span></button>`:'');
-  L.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>pickRoad(b)));applyMap();
+    const t=T[r.id];return hd+`<button class="card ${t?'c1 tried':'new'}" data-map="real" data-road="${r.id}">${thumbSVG(r.shape,REGBG[r.reg])}<span class="ct"><b>${r.n}</b><span>${r.km} km · ${r.d}</span>${t?`<em class="rbadge done">✓ Driven ${t.n}× · best ${t.b.toLocaleString('en-PH')} pts</em>`:`<em class="rbadge">NEW · not driven yet</em>`}</span></button>`}).join('')+(RTAB==='ncr'?`<button class="card c3 tripcard" id="tripOpen">${thumbSVG('M10,70 L30,70 L30,40 L62,40 L62,22 L90,22','#3a2a6a')}<span class="ct"><b>Trip mode 🗺️</b><span>Go from A to B. Signal, turn at the right junctions, arrive with zero tickets</span></span></button>`:'');
+  L.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>{TRIP=null;pickRoad(b)}));{const t=$('tripOpen');if(t)t.onclick=renderTrips}applyMap();
 }
 function TRIED(){try{return JSON.parse(localStorage.getItem('kamoteTried')||'{}')||{}}catch(e){return{}}}
 let ROAD='',ROADN='EDSA',ROADC='EDSA';const ROADCACHE={};
@@ -927,7 +930,7 @@ function osmUpdate(){const L=OSM.L,rs=((S.dist+OSM_START)%L+L)%L,wrap=(v,back)=>
   if(S&&running&&gmode==='kamote'&&OSM.lights&&!S.tl&&!S.endT)for(const sv of OSM.lights){const r=wrap(sv,50);if(r>130&&r<240&&S.lastTL!==sv){S.lastTL=sv;spawnTL(-r,true);break}}
   let best='',bd=1e9;for(const [sv,n] of OSM.stations){const r=((sv-rs)%L+L)%L;if(r<bd){bd=r;best=n}}
   if(S&&SEASON.xmas){const m=bd<900&&/cubao|araneta|ortigas|megamall|shaw|greenhills|galleria|robinsons|glorietta|ayala|trinoma|north ave|sm |mall|divisoria|quiapo|baclaran/i.test(best);if(m&&!S.mall&&running)sayC(`🎄 Christmas rush malapit sa ${best}!`,'warn');S.mall=m}
-  $('hLoc').textContent=`Next: ${best} · ${bd<1000?Math.round(bd/10)*10+' m':(bd/1000).toFixed(1)+' km'}`;if(S&&S.jn&&S.jn.d<700)$('hLoc').textContent=`${S.jn.j.dir==='L'?'↰':'↱'} ${S.jn.j.name} · ${Math.max(0,Math.round(S.jn.d/10)*10)} m`}
+  $('hLoc').textContent=`Next: ${best} · ${bd<1000?Math.round(bd/10)*10+' m':(bd/1000).toFixed(1)+' km'}`;if(S&&S.trip&&S.jnDest&&tripLeg()&&tripLeg().to!=null)$('hLoc').textContent=`🏁 ${S.jnDest.name} · ${S.jnDest.d<1000?Math.max(0,Math.round(S.jnDest.d/10)*10)+' m':(S.jnDest.d/1000).toFixed(1)+' km'}`;else if(S&&S.jn&&S.jn.d<(S.trip?99999:700))$('hLoc').textContent=`${S.jn.j.dir==='L'?'↰':'↱'} ${S.jn.j.name} · ${S.jn.d<1000?Math.max(0,Math.round(S.jn.d/10)*10)+' m':(S.jn.d/1000).toFixed(1)+' km'}`}
 
 {let sv='edsa';try{sv=localStorage.getItem('kamoteRoad')||'edsa'}catch(e){}loadRoad(sv).then(applyMap).catch(()=>loadRoad('edsa').then(applyMap)).catch(()=>{OSM=null;applyMap()})}
 
@@ -1187,7 +1190,7 @@ function capture(){S.lastCap=S.t;ccam.position.set(S.x+2.4,7.5,15);ccam.lookAt(S
   g.globalCompositeOperation='source-over';g.globalAlpha=.06;g.fillStyle='#3050ff';g.fillRect(0,0,CW,CH);g.globalAlpha=1;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of[-1,1])for(const h of[0,1.7])for(const z of[-2.4,2.6]){tv.set(S.x+a,h,z).project(ccam);const px=(tv.x+1)/2*320,py=(1-tv.y)/2*240;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
   frames.push({c,spd:Math.round(Math.abs(S.spd*3.6)),t:Date.now(),box:[x0-4,y0-4,x1-x0+8,y1-y0+8],hit:!!S.endT||(S.inv>1.1&&S.inv<5)})}
-const VIOL={onc:'Head-on collision with oncoming traffic',dog:'Hit a stray dog',cat:'Hit a stray cat',ped:'Hit a pedestrian',trike:'Rear-ended a tricycle',wrong:'Head-on with a counterflow rider',branch:'Hit a fallen branch',stalled:'Hit a stalled vehicle',shelter:'Hit riders sheltering from the rain',amb:'Hit an ambulance',car:'Reckless driving: rear-ended a car',bus:'Reckless driving: hit a bus',jeep:'Reckless driving: rear-ended a jeepney',moto:'Sideswiped a motorcycle',works:'Drove into road works',barrier:'Hit the EDSA barrier',curb:'Drove onto the sidewalk'};
+const VIOL={trip:'Arrived at the destination',onc:'Head-on collision with oncoming traffic',dog:'Hit a stray dog',cat:'Hit a stray cat',ped:'Hit a pedestrian',trike:'Rear-ended a tricycle',wrong:'Head-on with a counterflow rider',branch:'Hit a fallen branch',stalled:'Hit a stalled vehicle',shelter:'Hit riders sheltering from the rain',amb:'Hit an ambulance',car:'Reckless driving: rear-ended a car',bus:'Reckless driving: hit a bus',jeep:'Reckless driving: rear-ended a jeepney',moto:'Sideswiped a motorcycle',works:'Drove into road works',barrier:'Hit the EDSA barrier',curb:'Drove onto the sidewalk'};
 const p2=n=>String(n).padStart(2,'0'),stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${Math.floor(d.getMilliseconds()/100)}`};
 function ncapFrame(g,f,k,info){g.shadowBlur=0;g.fillStyle='#000';g.fillRect(0,0,320,300);g.drawImage(f.c,0,24,320,240);
   g.fillStyle='rgba(0,0,0,.18)';for(let y=24;y<264;y+=3)g.fillRect(0,y,320,1);
@@ -1524,7 +1527,7 @@ function update(dt){
   if(Math.abs(S.x)>=6.1){const left=S.x<0;S.x=left?-6.1:6.1;if(S.inv<=0&&S.spd>2){sideHit(left);if(!running)return}}
   const k=Math.max(0,S.spd*3.6);
   S.screech=clamp(Math.abs(S.steer)*(k-45)/45,0,1);if(keys.B&&k>55)S.screech=Math.max(S.screech,.7);
-  const d=S.spd*dt;S.dist+=d;if(gmode==='kamote'&&realOn()){const lap=Math.floor((S.dist+OSM_START)/OSM.L);if(lap>S.laps){S.laps=lap;finishEDSA()}if(!S.loop&&S.dist>=OSM.L){S.loop=1;fullLoop()}}if(d>0){S.clean+=d;const m=Math.min(3,1+.5*Math.floor(S.clean/500));if(m!==S.mult){if(m>S.mult){const r=$('ptsRow');r.classList.remove('up');void r.offsetWidth;r.classList.add('up')}S.mult=m}S.pts+=d/2*S.mult}
+  const d=S.spd*dt;S.dist+=d;if(gmode==='kamote'&&realOn()){const lap=Math.floor((S.dist+OSM_START)/OSM.L);if(S.trip){S.laps=lap}else{if(lap>S.laps){S.laps=lap;finishEDSA()}if(!S.loop&&S.dist>=OSM.L){S.loop=1;fullLoop()}}}if(d>0){S.clean+=d;const m=Math.min(3,1+.5*Math.floor(S.clean/500));if(m!==S.mult){if(m>S.mult){const r=$('ptsRow');r.classList.remove('up');void r.offsetWidth;r.classList.add('up')}S.mult=m}S.pts+=d/2*S.mult}
   const gear=Math.max(1,Math.min(5,1+Math.floor(k/28)));S.rpm=Math.min(7.8,k<1?.9:1.2+((k-(gear-1)*28)/28)*4.2+(keys.G?.6:0));S.gear=S.spd<-.2?'R':k<1?'N':gear;
   S.inv=Math.max(0,S.inv-dt);S.horn=Math.max(0,S.horn-dt);S.shake=Math.max(0,S.shake-dt);$('horn').classList.toggle('cool',S.horn>0);
   rtex.offset.y+=d/TILE;stex.offset.y+=d/2;btex.offset.x+=d/8;
@@ -1533,7 +1536,7 @@ function update(dt){
   S.next-=d;if(S.next<=0)spawn();
   S.otk-=dt;if(S.otk<=0){S.otk=rnd(5,10)*(gmode==='school'?2:1);if(S.spd<30)overtaker()}
   if(gmode==='kamote'&&!XWAY&&!S.endT){splitters(dt);stopLife()}
-  if(gmode!=='school'){stuckTick(dt);centerTick(dt);junctionTick(dt)}
+  if(gmode!=='school'){stuckTick(dt);centerTick(dt);junctionTick(dt);tripModeTick(dt)}
   if(!XWAY&&!S.endT&&!S.drill)sidewalk(dt);
   decor(dt);eduTick(dt);if(!running)return;
   for(const o of S.obs){
@@ -2055,6 +2058,39 @@ function homeTick(){if(!A){homeBtn();return}const want=homeVisible()&&!muted&&!h
 setInterval(homeTick,400);
 document.addEventListener('pointerdown',()=>{if(homeVisible()&&!homeMute&&!muted)audioInit()},{capture:true});
 $('hMus').onclick=e=>{e.stopPropagation();homeMute=!homeMute;try{localStorage.setItem('kamoteHomeMus',homeMute?'0':'1')}catch(_){}if(!homeMute)audioInit();homeTick()};
+// ---- Trip mode: A to B across linked roads ----
+const JX=(road,to)=>JUNC[road].find(j=>j.to===to);
+const TRIPS=[
+  {id:'sant-ortigas',a:'Santolan',b:'Ortigas Center',legs:[{road:'edsa',from:10926,turn:()=>JX('edsa','ortigas')},{road:'ortigas',to:3368,toName:'Ortigas Center (Meralco Ave)'}]},
+  {id:'gh-megamall',a:'Greenhills',b:'SM Megamall',legs:[{road:'ortigas',from:1171,turn:()=>JX('ortigas','edsa')},{road:'edsa',to:13500,toName:'SM Megamall'}]},
+  {id:'ann-c5',a:'Annapolis',b:'C-5 Pasig',legs:[{road:'edsa',from:11107,turn:()=>JX('edsa','ortigas')},{road:'ortigas',turn:()=>JX('ortigas','c5')},{road:'c5',to:4614,toName:'R. Lanuza Ave, Pasig'}]},
+  {id:'mag-airport',a:'Magallanes',b:'Airport Road',legs:[{road:'edsa',from:19870,turn:()=>JX('edsa','roxas')},{road:'roxas',to:6560,toName:'Airport Road'}]},
+  {id:'taft-airport',a:'Taft (Gil Puyat)',b:'Airport Road',legs:[{road:'taft',from:3429,turn:()=>JX('taft','edsa')},{road:'edsa',turn:()=>JX('edsa','roxas')},{road:'roxas',to:6560,toName:'Airport Road'}]}];
+let TRIP=null;
+function tripKm(t){let km=0,s0=t.legs[0].from;t.legs.forEach((l,i)=>{const end=l.turn?l.turn().s:l.to;km+=end-s0;if(l.turn)s0=l.turn().ts});return km/1000}
+function tripBest(){try{return JSON.parse(localStorage.getItem('kamoteTrips')||'{}')||{}}catch(e){return{}}}
+const fmtT=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+function renderTrips(){const L=$('roadList'),B=tripBest();
+  L.innerHTML=`<button class="card tripback" id="tripBack"><span class="ct"><b>‹ Back to roads</b></span></button>`+TRIPS.map(t=>{const r=t.legs.map(l=>ROADS[l.road]?ROADS[l.road].n:l.road).join(' → '),b=B[t.id];
+    return `<button class="card c1 trip" data-trip="${t.id}"><span class="tpin">📍</span><span class="ct"><b>${t.a} → ${t.b}</b><span>${r} · ${tripKm(t).toFixed(1)} km</span>${b?`<em class="rbadge done">✓ Best ${fmtT(b.t)}${b.clean?' · zero tickets':''}</em>`:`<em class="rbadge">NEW TRIP</em>`}</span></button>`}).join('');
+  $('tripBack').onclick=renderRoads;L.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>startTrip(TRIPS.find(t=>t.id===b.dataset.trip),b));$('ovMap').scrollTop=0}
+async function startTrip(t,b){if(b.classList.contains('busy'))return;b.classList.add('busy');const ds=b.querySelector('.ct>span'),o=ds.textContent;ds.textContent='Loading map…';
+  try{for(const l of t.legs)if(!ROADCACHE[l.road])ROADCACHE[l.road]=await mapJSON(ROADS[l.road].f);await loadRoad(t.legs[0].road,false);realMode=true;applyMap();TRIP=t;gmode='kamote';start();
+    S.trip={t:t,i:0,time:0,miss:0};setTimeout(()=>sayC(`🗺️ Trip: ${t.a} → ${t.b}. Follow the GPS!`,'good'),600)}
+  catch(e){ds.textContent='Could not load the map. Try again.';b.classList.remove('busy');return}
+  b.classList.remove('busy');ds.textContent=o}
+function tripLeg(){return S.trip&&S.trip.t.legs[S.trip.i]}
+function tripModeTick(dt){const tr=S.trip;if(!tr||S.endT||S.turning)return;tr.time+=dt;const leg=tripLeg(),L=OSM.L,pos=((S.dist+OSM_START)%L+L)%L;
+  if(leg.to!=null){const d=leg.to-pos;S.jnDest={name:leg.toName,d};if(d<=0&&!tr.done){tr.done=1;tripDone()}return}
+  const j=leg.turn();if(pos>j.s+40&&!S.turning){tr.miss++;tripReroute(j)}}
+async function tripReroute(j){S.turning=1;const fx=$('turnFx');fx.classList.add('on');S.pts=Math.max(0,S.pts-100);sayC(`🔄 Lumampas ka! Recalculating… U-turn back to ${j.name} (−100)`,'warn');
+  await new Promise(r=>setTimeout(r,450));OSM_START=(j.s-320)-S.dist;for(const o of S.obs){scene.remove(o.m);o.cleanup&&o.cleanup()}S.obs.length=0;S.tl=null;S.enf=null;S.next=rnd(25,45);S.jnSaid=null;
+  setTimeout(()=>{fx.classList.remove('on');S.turning=0},150)}
+function tripDone(){const tr=S.trip,clean=!S.viol.length,bonus=(clean?1500:700)+Math.max(0,600-Math.round(tr.time))*2;S.pts+=bonus;
+  const B=tripBest(),o=B[tr.t.id];if(!o||tr.time<o.t){B[tr.t.id]={t:tr.time,clean};try{localStorage.setItem('kamoteTrips',JSON.stringify(B))}catch(e){}}
+  sayC(`🏁 Nakarating ka sa ${tr.t.b}! ${fmtT(tr.time)} · +${bonus.toLocaleString('en-PH')}`,'good');[0,.15,.3,.5].forEach((dl,i)=>tone({type:'square',f0:[523,659,784,1046][i],dur:i===3?.5:.14,gain:.07,delay:dl}));
+  setTimeout(()=>{if(!running)return;S.spd=0;over('trip');$('goTitle').textContent='🏁 Trip complete!';
+    $('goText').textContent=`${tr.t.a} → ${tr.t.b} in ${fmtT(tr.time)}${tr.miss?` (${tr.miss} missed ${tr.miss===1?'turn':'turns'})`:''}. ${S.viol.length?`${S.viol.length} ${S.viol.length===1?'ticket':'tickets'}.`:'Zero tickets! 😎'} You scored ${Math.floor(S.pts).toLocaleString('en-PH')} points.`},1800)}
 // ---- linked Metro Manila: turn onto another road at real junctions ----
 // s = distance along this road (m), to = road id, ts = where that road meets this one, dir = which way you turn
 const JUNC={
@@ -2063,7 +2099,7 @@ const JUNC={
   c5:[{s:3048,to:'ortigas',ts:4660,dir:'L',name:'Ortigas Ave'}],
   taft:[{s:5180,to:'edsa',ts:21975,dir:'R',name:'EDSA'}]};
 function junctionTick(dt){if(!S||!realOn()||gmode!=='kamote'||S.endT||S.turning){if(S)S.jn=null;return}const L=OSM.L,pos=((S.dist+OSM_START)%L+L)%L;let best=null;
-  for(const j of JUNC[ROAD]||[]){if(!ROADS[j.to])continue;const d=j.s-pos;if(d>-8&&d<900&&(!best||d<best.d))best={j,d}}S.jn=best;if(!best)return;const j=best.j;
+  const plan=S.trip?(tripLeg().turn?[tripLeg().turn()]:[]):(JUNC[ROAD]||[]);for(const j of plan){if(!ROADS[j.to])continue;const d=j.s-pos;if(d>-8&&d<(S.trip?99999:900)&&(!best||d<best.d))best={j,d}}S.jn=best;if(!best)return;const j=best.j;
   if(best.d<700&&!ROADCACHE[j.to]&&!j.pf){j.pf=1;mapJSON(ROADS[j.to].f).then(x=>ROADCACHE[j.to]=x).catch(()=>{j.pf=0})}
   if(best.d<420&&S.jnSaid!==j){S.jnSaid=j;sayC(`${j.dir==='L'?'↰':'↱'} ${j.name} in 400 m. Signal ${j.dir==='L'?'left':'right'} and take the ${j.dir==='L'?'left':'right'}most lane to turn`,'warn')}
   const lane=laneOf(S.x),want=j.dir==='L'?-1:1,okLane=j.dir==='L'?lane===0:lane===3;
@@ -2073,7 +2109,7 @@ async function turnOnto(j){S.turning=1;const fx=$('turnFx');fx.classList.add('on
   await new Promise(r=>setTimeout(r,280));
   try{const keep=S.x;await loadRoad(j.to,false);applyMap();OSM_START=j.ts-S.dist;S.laps=Math.floor((S.dist+OSM_START)/OSM.L);
     for(const o of S.obs){scene.remove(o.m);o.cleanup&&o.cleanup()}S.obs.length=0;S.tl=null;S.enf=null;S.next=rnd(25,45);S.x=keep;setSig(0);S.jn=null;S.jnSaid=null;
-    S.pts+=100;S.turns=(S.turns||0)+1;sayC(`${j.dir==='L'?'↰':'↱'} Welcome to ${ROADN}! Nice signal +100`,'good');statPost&&0}
+    S.pts+=100;S.turns=(S.turns||0)+1;if(S.trip)S.trip.i++;sayC(`${j.dir==='L'?'↰':'↱'} Welcome to ${ROADN}! Nice signal +100`,'good');statPost&&0}
   catch(e){console.warn(e)}
   setTimeout(()=>{fx.classList.remove('on');S.turning=0},120)}
 // dashboard radio: in driving modes every alert is "announced" on the car radio instead of popping over the road
@@ -2566,7 +2602,7 @@ async function endCard(gg,c){const img=new Image();img.src='data:image/svg+xml;c
   gg.fillStyle='#fcd116';gg.font='15px Bungee,Impact,sans-serif';gg.fillText('kamotesimulator.com',160,292)}
 
 const rankOf=p=>p>=2500?'Certified Kamote':p>=1500?'EDSA Survivor':p>=800?'Busway Bandit':p>=300?'Jeepney Regular':'Student Driver';
-const WHY={onc:'You went head-on into oncoming traffic.',dog:'You hit a stray dog (okay lang siya, bumangon).',cat:'You hit a stray cat (okay lang, 9 lives).',ped:'You bumped a kid running across the road.',trike:'You rear-ended a tricycle on the main road.',wrong:'A counterflow rider got you head-on.',branch:'You hit a fallen branch.',stalled:'You crashed into a stalled car.',shelter:'You hit riders sheltering under the flyover.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
+const WHY={trip:'🏁 Trip complete.',onc:'You went head-on into oncoming traffic.',dog:'You hit a stray dog (okay lang siya, bumangon).',cat:'You hit a stray cat (okay lang, 9 lives).',ped:'You bumped a kid running across the road.',trike:'You rear-ended a tricycle on the main road.',wrong:'A counterflow rider got you head-on.',branch:'You hit a fallen branch.',stalled:'You crashed into a stalled car.',shelter:'You hit riders sheltering under the flyover.',amb:'You crashed into an ambulance.',car:'You rear-ended a car.',bus:'A bus ended your trip.',jeep:'You got taken out by a jeepney.',moto:'A kamote rider got you.',works:'You drove into the road works.',barrier:'You crashed into the EDSA barrier.',curb:'You ran up the curb.'};
 let shareText='';
 function scoreCard(p,km,rank){const c=document.createElement('canvas');c.width=c.height=720;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,0,720);gr.addColorStop(0,'#0d3a9e');gr.addColorStop(1,'#061a4a');g.fillStyle=gr;g.fillRect(0,0,720,720);
@@ -2602,7 +2638,7 @@ $('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=sha
     catch(e){msg.textContent=e&&e.code==='declined'?'Share cancelled.':'Sharing isn\'t available here. Long-press the GIF to save it.'}}
   else if(IOS)msg.textContent='Sharing isn\'t available in this app. Open kamotesimulator.com in Safari to share your clip.';else{const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;document.body.appendChild(a);a.click();a.remove();msg.textContent='GIF saved and caption copied. Paste it when you post.'}});
 
-function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
+function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=TRIP&&realMode?TRIP.legs[0].from:Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:XWAY?{amb:rnd(120,200),stalled:rnd(35,60),phone:rnd(40,70)}:{amb:rnd(120,200),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
   $('belt').hidden=false;$('phone').hidden=true;$('note').hidden=true;$('navm').classList.remove('msg');$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);pickCharm();
@@ -2640,7 +2676,7 @@ function qxMeasure(){const b=$('btnStart'),ic=b&&b.querySelector('.ci'),q=b&&b.q
   const roadTop=B.bottom-7-9;b.style.setProperty('--rl',Math.round(a.left-B.left)+'px');b.style.setProperty('--rr',Math.round(B.right-c.left+6)+'px');
   b.style.setProperty('--qy',Math.round(roadTop+4-kr.bottom)+'px');b.style.setProperty('--qx',Math.round(sl.left+sl.width/2-(kr.left+kr.width/2))+'px');b.style.setProperty('--qs',Math.round(sl.top+sl.height/2-(kr.top+kr.height/2))+'px')}
 addEventListener('resize',()=>setTimeout(qxMeasure,80));setTimeout(qxMeasure,300);setTimeout(qxMeasure,1500);try{document.fonts&&document.fonts.ready.then(()=>setTimeout(qxMeasure,50))}catch(e){}{const k=document.querySelector('#btnStart .kic');if(k)k.addEventListener('animationiteration',qxMeasure)}
-$('btnStart').onclick=async(e)=>{const b=$('btnStart');if(b.classList.contains('busy'))return;if(!(e&&e.target.closest&&e.target.closest('.qplay,.ci'))){pickMap(()=>{gmode='kamote';start()});return}audioInit();const id=qrRoad(),t=$('qrTxt');
+$('btnStart').onclick=async(e)=>{TRIP=null;const b=$('btnStart');if(b.classList.contains('busy'))return;if(!(e&&e.target.closest&&e.target.closest('.qplay,.ci'))){pickMap(()=>{gmode='kamote';start()});return}audioInit();const id=qrRoad(),t=$('qrTxt');
   b.classList.add('busy');if(t)t.textContent=`Loading ${ROADS[id].n}…`;
   try{await loadRoad(id,true);realMode=true;try{localStorage.setItem('kamoteMap','real')}catch(e){}applyMap();b.classList.remove('busy');qrText();gmode='kamote';start()}
   catch(e){b.classList.remove('busy');qrText();pickMap(()=>{gmode='kamote';start()})}};
