@@ -174,6 +174,10 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
 .wheel{position:absolute;left:50%;bottom:calc(-1 * clamp(70px,15vh,120px));width:clamp(200px,52vw,330px);aspect-ratio:1;margin-left:calc(-1 * clamp(100px,26vw,165px));pointer-events:none}
 .wheel svg{width:100%;height:100%}
 .wheel.arms svg{overflow:visible}
+#handsImg{position:absolute;left:-54.8%;top:-1.8%;width:205.4%;height:auto;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 98%);mask-image:linear-gradient(to bottom,#000 72%,transparent 98%)}
+#arms,#hands{display:none!important}
+#wheel{z-index:1}
+.ctl,#horn,.sig{z-index:2}
 .ctl{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end}
 .ctl.l{left:max(10px,env(safe-area-inset-left))}
 .ctl.r{right:max(10px,env(safe-area-inset-right));flex-direction:column-reverse}
@@ -279,7 +283,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <text x="158" y="76" fill="#fcd116" font-family="Rubik,sans-serif" font-weight="800" font-size="13" text-anchor="middle" id="dGear">N</text>
     <text x="158" y="84" fill="#8ab4ff" font-family="Rubik,sans-serif" font-size="6.5" text-anchor="middle">x1000 rpm</text>
   </svg></div>
-  <div class="wheel" id="wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#2b2d33" stroke-width="18"/><circle cx="100" cy="100" r="88" fill="none" stroke="#3c3f47" stroke-width="4" stroke-dasharray="6 10"/><path d="M14 100h50M136 100h50M100 136v50" stroke="#2b2d33" stroke-width="16"/><circle cx="100" cy="100" r="34" fill="#2b2d33"/></svg></div><div class="wheel arms" id="arms"><svg viewBox="0 0 200 200"><g id="armL"></g><g id="armR"></g></svg></div><div class="wheel arms" id="hands"><svg viewBox="0 0 200 200"><g id="handL"></g><g id="handR"></g></svg></div>
+  <div class="wheel" id="wheel"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="#101114" stroke-width="27"/><circle cx="100" cy="100" r="88" fill="none" stroke="#5a4a3c" stroke-width=".7" stroke-dasharray="2 1.6" opacity=".7"/><path d="M14 100h50M136 100h50M100 136v50" stroke="#2b2d33" stroke-width="16"/><circle cx="100" cy="100" r="34" fill="#2b2d33"/></svg><img id="handsImg" src="hands/hands.webp" alt="" draggable="false"></div><div class="wheel arms" id="arms"><svg viewBox="0 0 200 200"><g id="armL"></g><g id="armR"></g></svg></div><div class="wheel arms" id="hands"><svg viewBox="0 0 200 200"><g id="handL"></g><g id="handR"></g></svg></div>
   <div class="ctl l">
     <button data-k="L" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
     <button data-k="R" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
@@ -1998,7 +2002,8 @@ function wheel3D(){try{if(!T.GLTFLoader)return;
     if(++n===2){place();layout();addEventListener('resize',()=>setTimeout(layout,60));for(const id of['wheel','arms','hands'])$(id).style.visibility='hidden';W3R=render;render(0)}};
     ld.load('hands/'+s+'.glb',got,undefined,()=>ld.load(HCDN+s+'.glb',got,undefined,()=>{}))}
  }catch(e){console.warn('wheel3D',e)}}
-addEventListener('load',wheel3D);
+// 3D hands kept for later; the photo hands are used now
+// addEventListener('load',wheel3D);
 // dashboard radio: in driving modes every alert is "announced" on the car radio instead of popping over the road
 const RADIO={q:[],busy:false,t:0};
 function radioPlace(){const r=$('radio'),tr=$('trip'),W=innerWidth,H=innerHeight;const b=tr&&tr.getBoundingClientRect();
