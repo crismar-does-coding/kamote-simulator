@@ -77,7 +77,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .navm[hidden]{display:none}.navm::after{content:'';position:absolute;left:50%;bottom:-9px;width:22px;height:9px;transform:translateX(-50%);background:#1a1b1f;border-radius:0 0 6px 6px}
 #tmap{display:block;width:108px;height:72px;border-radius:9px;background:#1b2433;transition:width .2s,height .2s}.navm.big #tmap{width:180px;height:120px}
 .navm .note{position:absolute;left:3px;right:3px;top:3px;bottom:3px;border-radius:9px;background:#f4f4f6;color:#111;display:grid;align-content:center;gap:2px;padding:6px 8px;font:500 11px/1.2 Rubik,sans-serif;text-align:left;animation:notePop .25s ease-out}
-.navm .note[hidden]{display:none}.navm .note b{font-size:11px}.navm .note span{font-size:12px;font-weight:600}.navm .note i{font-style:normal;font-size:9px;color:#c8202f;font-weight:700}
+.navm .note[hidden]{display:none}.navm .note{background:linear-gradient(#ffffff,#eef1f7);gap:3px}
+.navm .nh{display:flex;align-items:center;gap:5px}.navm .nh i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:800 10px Rubik,sans-serif;color:#fff;font-style:normal;flex:none}
+.navm .nh b{font-size:11.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navm .nh em{font-style:normal;font-size:9px;color:#6b7280}.navm .nh u{text-decoration:none;background:#ff3b30;color:#fff;border-radius:9px;font:800 9px/15px Rubik,sans-serif;min-width:15px;text-align:center;padding:0 4px;animation:pulse 1s infinite}
+.navm .note span{font-size:12px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.navm .note s{text-decoration:none;justify-self:start;background:#1a73e8;color:#fff;border-radius:10px;padding:2px 9px;font:700 10px/1.5 Rubik,sans-serif}
+@keyframes pulse{50%{transform:scale(1.18)}}
 .navm.msg #tmap{width:180px;height:120px}.navm.msg{box-shadow:0 0 0 2px #fcd116,0 6px 14px #000a;animation:buzz .12s 4}
 @keyframes notePop{from{transform:translateY(-8px);opacity:0}}@keyframes buzz{50%{transform:translateX(calc(-50% + 3px))}}
 body:has(#navm.msg) .toasts{bottom:calc(var(--dh) + 118px)}
@@ -120,7 +124,7 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
   <div class="kamote" id="kam">KAMOTE MODE x2</div>
   <div class="mis" id="mis" hidden><b id="misT"></b><span id="misP"></span></div>
   <div class="phone" id="phone" hidden><b id="phFrom"></b><p id="phMsg"></p><div><button class="rp" id="phReply">Reply</button><button class="ig" id="phIgnore">Ignore</button></div></div>
-  <div class="navm" id="navm" hidden><canvas id="tmap" width="240" height="160" aria-label="Traffic map"></canvas><div class="note" id="note" hidden><b id="noteFrom"></b><span id="noteMsg"></span><i>Driving. Hands off!</i></div></div>
+  <div class="navm" id="navm" hidden><canvas id="tmap" width="240" height="160" aria-label="Traffic map"></canvas><div class="note" id="note" hidden><div class="nh"><i id="noteAv"></i><b id="noteFrom"></b><em>now</em><u id="noteN">1</u></div><span id="noteMsg"></span><s>Tap to reply ›</s></div></div>
   <div class="toasts" id="toasts"></div>
   <div class="flash" id="flash"></div>
 
@@ -1791,8 +1795,8 @@ function beltTick(dt){if(!S)return;$('strap').style.opacity=S.belt?Math.max(0,Ma
 function buckle(){if(!S||S.belt)return;S.belt=true;S.beltAt=performance.now();beltUp();$('belt').hidden=true;nb({type:'highpass',f0:3000,dur:.05,gain:.35,q:.7});tone({f0:900,f1:600,dur:.06,gain:.2,delay:.03});tone({type:'square',f0:2200,dur:.02,gain:.08,delay:.05});sayC('Seatbelt on','good')}
 for(const [id,d] of[['sigL',-1],['sigR',1]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();audioInit();setSig(d)});
 {const b=$('belt');b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}beltDown()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,beltUp));b.addEventListener('contextmenu',e=>e.preventDefault())}
-const MSGS=[['Nanay','Anak, nasaan ka na? Pauwi ka na ba?'],['Boss','Can you hop on a quick call?'],['Barkada','G ka mamaya? Reply ASAP!'],['Delivery','Your parcel is out for delivery.'],['Ate','Pasabuy naman ng milk tea!']];
-function phoneEvent(){if(S.phone)return;const m=pick(MSGS);$('noteFrom').textContent=m[0];$('noteMsg').textContent=m[1];$('note').hidden=false;$('navm').hidden=false;$('navm').classList.add('msg');S.phone={t:6};
+const MSGS=[['Nanay','Anak, nasaan ka na? Pauwi ka na ba? 🥺'],['Boss','Can you hop on a quick call? Urgent.'],['Barkada','G ka mamaya? Reply ASAP!! 🍻'],['Delivery','Your parcel is out for delivery 📦'],['Ate','Pasabuy naman ng milk tea! 🧋'],['Crush','Hi 🙂 busy ka ba?'],['Barkada','MAY CHIKA AKO 👀👀 dali'],['Bestie','sent a photo 📷'],['Group chat','12 new messages: libre daw si Mark! 🎉'],['Tita','Pa-like naman ng post ko 🙏']];
+function phoneEvent(){if(S.phone)return;const m=pick(MSGS);$('noteFrom').textContent=m[0];$('noteMsg').textContent=m[1];const av=$('noteAv');av.textContent=m[0][0];av.style.background=pick(['#2a9d4b','#1f6fd1','#e76f9a','#7b2cbf','#ef6f1a']);let n=1;$('noteN').textContent=n;clearInterval(S.noteI);S.noteI=setInterval(()=>{if(!S.phone){clearInterval(S.noteI);return}n++;$('noteN').textContent=n;if(A)tone({f0:1320,dur:.08,gain:.06})},1600);$('note').hidden=false;$('navm').hidden=false;$('navm').classList.add('msg');S.phone={t:6};
   tone({f0:880,dur:.12,gain:.12});tone({f0:1320,dur:.15,gain:.12,delay:.14});if(navigator.vibrate)try{navigator.vibrate([80,60,80])}catch(e){}}
 function phoneAnswer(reply){if(!S.phone)return;S.phone=null;$('phone').hidden=true;$('note').hidden=true;$('navm').classList.remove('msg');if(reply){sayC('📵 Bawal mag-cellphone habang nagda-drive!','warn');viol('phone')}else good('Phone can wait. Good!','phone')}
 $('phReply').addEventListener('click',()=>phoneAnswer(true));$('phIgnore').addEventListener('click',()=>phoneAnswer(false));
