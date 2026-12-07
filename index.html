@@ -828,7 +828,7 @@ function rearTexJeep(c){return texs['jr'+c]||(texs['jr'+c]=cvs(256,212,(g,w,h)=>
 const bc=document.createElement('canvas');bc.width=256;bc.height=96;{const b=bc.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#111';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Para po!',128,40)}
 const BUB=new T.SpriteMaterial({map:new T.CanvasTexture(bc),fog:false});
 const bubMat=t=>{const c=document.createElement('canvas');c.width=256;c.height=96;const b=c.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#111';b.font='bold 38px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText(t,128,40);return new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false})};
-const BUBS={namamasko:bubMat('Namamasko po! 🎶'),sampaguita:bubMat('Sampaguita po!'),tubig:bubMat('Tubig! Tubig!'),mani:bubMat('Mani, mani!'),para:BUB,bayad:bubMat('Bayad po!'),sukli:bubMat('Sukli po?'),lugar:bubMat('Sa tabi lang!')};
+const BUBS={bantay:bubMat('Bantay! Balik!'),namamasko:bubMat('Namamasko po! 🎶'),sampaguita:bubMat('Sampaguita po!'),tubig:bubMat('Tubig! Tubig!'),mani:bubMat('Mani, mani!'),para:BUB,bayad:bubMat('Bayad po!'),sukli:bubMat('Sukli po?'),lugar:bubMat('Sa tabi lang!')};
 const ARAY=(()=>{const c=document.createElement('canvas');c.width=256;c.height=96;const b=c.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#d62828';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Aray ko!',128,40);return new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false,depthTest:false})})();
 // push vertices of a vehicle model inward around an impact point (local coords): a visible dent
 function dentModel(m,ix,iz,dir,R=.95,D=.3){m.traverse(c=>{if(!c.isMesh||c.geometry===PLANE||!c.geometry.attributes.position)return;
@@ -1821,7 +1821,15 @@ function stopLife(){const L=S.tl;if(!L||L.ph==='green'||L.life||S.spd>.8||L.z<-6
 // people strolling on the right sidewalk, both directions
 function sidewalk(dt){S.swT=(S.swT??0)-dt;if(S.swT>0)return;S.swT=rnd(1.2,3)*(NIGHT?2.2:1)*(WX==='rainy'?1.8:1);
   if(S.obs.filter(o=>o.side).length>=(NIGHT?5:9))return;const toward=Math.random()<.5,kid=Math.random()<.15,v=toward?-rnd(1,1.4):rnd(1,1.4);
-  const o=npc(rnd(7.9,9.3),toward?-140:(S.spd>2?-140:10),{shirt:pick([0xf2f2f2,0xd62839,0x1f6fd1,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe76f9a,0x8ecae6,0xef6f1a]),cap:Math.random()<.2?pick([0x111111,0xd62839,0x1f6fd1]):0,k:kid?.72:rnd(.95,1.05),v,ry:toward?Math.PI:0});o.side=1}
+  const withDog=!kid&&Math.random()<.25,o=npc(rnd(7.9,9.3),toward?-140:(S.spd>2?-140:10),{shirt:pick([0xf2f2f2,0xd62839,0x1f6fd1,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe76f9a,0x8ecae6,0xef6f1a]),cap:Math.random()<.2?pick([0x111111,0xd62839,0x1f6fd1]):0,k:kid?.72:rnd(.95,1.05),v:withDog?Math.sign(v)*rnd(.9,1.1):v,ry:toward?Math.PI:0,bub:withDog?BUBS.bantay:null});o.side=1;
+  if(withDog){// a dog on a leash, trotting a step ahead on the road side
+    const d=dogModel(false),f=toward?1:-1;d.rotation.y=toward?Math.PI:0;d.position.set(-.55,0,.95*f);o.m.add(d);o.dog=d;o.sp.visible=false;o.bubT=1e9;
+    const hand=new T.Vector3(-.22,.85,-.1*f),col=new T.Vector3(-.55,.42,.95*f-.25*f);const lg=new T.BufferGeometry().setFromPoints([hand,new T.Vector3((hand.x+col.x)/2,.45,(hand.z+col.z)/2),col]);
+    const leash=new T.Line(lg,new T.LineBasicMaterial({color:0xd62839}));o.m.add(leash);o.leash=leash;o.bolt=Math.random()<.4}}
+// a leashed dog slips free and dashes across the road
+function dogBolt(o){o.bolted=1;const d=o.dog;o.m.remove(d);o.m.remove(o.leash);o.dog=null;d.position.set(0,0,0);d.rotation.set(0,Math.PI/2,0);
+  const c=add({t:'dog',age:'adult',w:.5,l:.9,v:0,m:d,h:null,lane:-1,x:7.0,dir:-1,cv:rnd(3.6,4.6),cross:1},o.z+(o.v<0?.95:-.95));
+  o.sp.visible=true;o.bubT=2.6;o.v=o.v<0?-.2:.2;sayC('🐕 Nakawala ang aso! Brake!','warn');if(A)tone({type:'square',f0:520,f1:380,dur:.12,gain:.05,lp:1500});return c}
 function spawnShelter(){const m=shelterModel();add({t:'shelter',w:1.5,l:8,v:0,m,lane:3,x:6.55},-195);S.shT=1}
 function spawnStalled(){const lane=Math.floor(Math.random()*4),b=stalledModel();add({t:'stalled',w:b.w,l:b.l,m:b.m,v:0,lane,x:LX[lane]},-190)}
 function spawnEnf(kind){if(S.enf)return;kind=kind||'stop';const o=add({t:'enf',nocol:1,w:0,l:8,v:0,m:enfModel(kind),lane:-1,x:0,stop:kind!=='wave',kind,waitT:0},-200);S.enf=o;o.cleanup=()=>{if(S.enf===o)S.enf=null}}
@@ -1995,7 +2003,7 @@ function eduTick(dt){if(S)S.blinkF=0;
         if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=.25;if(Math.abs(LX[o.home]-o.x)>2.6||o.z>4||o.z<-40){o.merging=3;o.lane=laneOf(o.x);if(!S.evDone.has('merge')&&!S.endT)good('You avoided the swerving car. A quick honk warns them too.','merge')}}}
     if(o.merging===2){o.x+=(LX[o.home]-o.x)*2.2*dt;if(Math.abs(LX[o.home]-o.x)<.1){o.x=LX[o.home];o.lane=o.home;o.merging=3}}
     if(o.t==='works'&&!S.blinkF){S.blinkF=1;const on=(S.t*2.2)%1<.5;BLINKL.emissiveIntensity=on?3.5:.15;BLINKS.opacity=on?(NIGHT?1:.35):0}
-    if(o.t==='npc'){const h=o.h;o.ph+=dt;if(o.walk){walkPose(h,o.ph*6,.4);if(o.z>12)o.dead=1}else{h.up.position.y=.95+Math.abs(Math.sin(o.ph*5))*.04;if(o.tamb)h.armR.rotation.z=Math.sin(o.ph*14)*.25}
+    if(o.t==='npc'){const h=o.h;o.ph+=dt;if(o.dog){const L=o.dog.userData.legs;if(L)L.forEach((g,i)=>g.rotation.x=Math.sin(o.ph*12+(i%2?Math.PI:0))*.5);if(o.bolt&&!o.bolted&&o.z>-60&&o.z<-26&&S.spd>3&&!S.endT)dogBolt(o)}if(o.walk){walkPose(h,o.ph*6,.4);if(o.z>12)o.dead=1}else{h.up.position.y=.95+Math.abs(Math.sin(o.ph*5))*.04;if(o.tamb)h.armR.rotation.z=Math.sin(o.ph*14)*.25}
       if(o.walk&&(o.z<-280))o.dead=1;if(o.sp){o.bubT-=dt;if(o.bubT<=0){o.sp.visible=!o.sp.visible;o.bubT=o.sp.visible?2.2:rnd(1,2.5)}if(!o.walk&&S.spd>2.5&&!o.leave){o.leave=1;o.sp.visible=false}}}
     if(o.t==='alight'){const h=o.h;o.age+=dt;
       if(o.age<0){h.g.visible=false}
