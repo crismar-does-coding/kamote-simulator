@@ -194,6 +194,8 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
 #horn svg{width:46%;height:auto;fill:currentColor;filter:drop-shadow(0 -1px 0 #0008)}
 #horn.on{transform:translateX(-50%) translateY(3px);background:radial-gradient(circle at 50% 40%,#3c3f45,#222428 60%);box-shadow:inset 0 3px 8px #000c,0 1px 0 #000b;color:#fcd116}
 #horn.cool{filter:grayscale(.8) brightness(.7)}
+#horn[data-hub=mascot] svg{width:74%;filter:drop-shadow(0 2px 1px #0009)}#horn[data-hub=badge] svg,#horn[data-hub=beep] svg{width:72%;filter:drop-shadow(0 2px 1px #0009)}#horn[data-hub=sponsor] svg{width:80%}
+#horn.on svg{transform:scale(.9)}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
   <style>
@@ -1898,15 +1900,15 @@ const HANDS=(()=>{const skin=pick(['#c68a5e','#b97a4f','#d9a27a','#a86b43','#e0b
     <filter id="hgS" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.8" flood-color="#000" flood-opacity=".45"/></filter></defs>`);
   $('arms').querySelector('svg').insertAdjacentHTML('afterbegin',`<defs><filter id="agS"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".4"/></filter></defs>`);
   const SC=1.15;
-  const fist=(right)=>{const O=`stroke="${dk2}" stroke-width=".8"`;let f='';
+  const fist=(right)=>{const O=`stroke="${dk}" stroke-width=".55" stroke-opacity=".8"`;let f='';
     // back of the hand on the outer side of the rim, running down to the wrist
     f+=`<path d="M-15 -7C-19 -12 -20 -19 -17 -25C-13 -29 -7 -27 -4 -24C1 -19 8 -15 13 -12C15 -10 15 -7 13 -6Z" fill="url(#hgB)" ${O}/>`;
     f+=`<path d="M-11 -12C-7 -14 -3 -13 1 -11M-13 -18C-10 -20 -7 -19 -5 -17" stroke="${dk}" stroke-width=".7" opacity=".4" fill="none"/>`;
     // four fingers curled over the rim, pinky (bottom, -x) to index (top, +x); tips tuck in on the inner side
     for(const [x,w,y1] of [[-12.4,5.2,9],[-6.6,6,11],[-.4,6.4,11.5],[5.8,6.2,10.5]]){
       f+=`<rect x="${x-w/2}" y="-10" width="${w}" height="${y1+10}" rx="${w/2}" fill="url(#hgF)" ${O}/>`;
-      f+=`<ellipse cx="${x}" cy="-7.5" rx="${w/2-.7}" ry="1.6" fill="${lt}" opacity=".65"/>`;
-      f+=`<path d="M${x-w/2+1} -1h${w-2}M${x-w/2+1.1} ${y1-3.2}h${w-2.2}" stroke="${dk2}" stroke-width=".6" opacity=".55"/>`}
+      f+=`<ellipse cx="${x}" cy="-7.5" rx="${w/2-.7}" ry="1.6" fill="${lt}" opacity=".45"/>`;
+      f+=`<path d="M${x-w/2+1} -1h${w-2}M${x-w/2+1.1} ${y1-3.2}h${w-2.2}" stroke="${dk}" stroke-width=".55" opacity=".45"/>`}
     // thumb along the inner edge of the rim, pointing up toward 12 o'clock
     f+=`<path d="M3 -3C9 .5 15 1.6 20.4 2.2C23.8 2.6 24.4 6.6 21.8 7.6C17 8.8 10 8.2 3.4 5.4Z" fill="url(#hgT)" ${O}/>`;
     f+=`<ellipse cx="21.2" cy="4.9" rx="2.5" ry="1.8" transform="rotate(4 21.2 4.9)" fill="${nail}" stroke="${dk}" stroke-width=".5"/><path d="M12.5 1.8l-.4 4.6" stroke="${dk2}" stroke-width=".6" opacity=".55"/>`;
@@ -1928,6 +1930,15 @@ const HANDS=(()=>{const skin=pick(['#c68a5e','#b97a4f','#d9a27a','#a86b43','#e0b
       {const hx0=px+ux*len*.62,hy0=py+uy*len*.62;g.querySelector('.hem').setAttribute('d',`M${hx0-uy*17} ${hy0+ux*17}L${hx0+uy*17} ${hy0-ux*17}`)}
       g.querySelector('.acc').setAttribute('transform',`translate(${px+ux*12} ${py+uy*12}) rotate(${Math.atan2(uy,ux)/D-90})`)}}})();
 HANDS(0);
+// steering-wheel hub (horn button): swappable styles, random per session, ?hub=<id> to force one.
+// Branding later: add an entry with kind 'text' (e.g. {id:'sponsor',kind:'text',txt:'NAME',bg:'#0a64ff',fg:'#fff'}).
+const HUBS=[
+  {id:'mascot',svg:`<svg viewBox="0 0 180 150"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 80c10 12 32 12 42-2" stroke="#3a1a2c" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`},
+  {id:'badge',svg:`<svg viewBox="0 0 64 40"><defs><linearGradient id="hubC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#9aa1a9"/><stop offset=".52" stop-color="#6e757d"/><stop offset="1" stop-color="#d6dade"/></linearGradient></defs><ellipse cx="32" cy="20" rx="29" ry="17" fill="url(#hubC)" stroke="#2a2c30" stroke-width="1.5"/><ellipse cx="32" cy="20" rx="24" ry="12.5" fill="#1a1c20"/><text x="32" y="25.5" text-anchor="middle" font-family="Bungee,Rubik,sans-serif" font-size="15" fill="url(#hubC)" letter-spacing="1">KS</text></svg>`},
+  {id:'horn',svg:`<svg viewBox="0 0 32 24"><path d="M2 9.5h4.5L18 3v18L6.5 14.5H2z"/><path d="M22 7.5c1.6 1.2 2.6 2.8 2.6 4.5s-1 3.3-2.6 4.5M25.5 4c2.6 2.1 4 4.9 4 8s-1.4 5.9-4 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`},
+  {id:'beep',svg:`<svg viewBox="0 0 70 46"><rect x="3" y="5" width="64" height="36" rx="8" fill="#fcd116" stroke="#111" stroke-width="2.5" transform="rotate(-6 35 23)"/><text x="35" y="22" text-anchor="middle" font-family="Bungee,Rubik,sans-serif" font-size="14" fill="#ce1126" transform="rotate(-6 35 23)">BEEP</text><text x="35" y="35" text-anchor="middle" font-family="Bungee,Rubik,sans-serif" font-size="11" fill="#0038a8" transform="rotate(-6 35 23)">BEEP!</text></svg>`}];
+function hubSVG(h){if(h.kind==='text')return `<svg viewBox="0 0 70 46"><rect x="3" y="7" width="64" height="32" rx="16" fill="${h.bg||'#222'}"/><text x="35" y="28" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="${Math.min(15,90/Math.max(3,h.txt.length))}" fill="${h.fg||'#fff'}">${h.txt}</text></svg>`;return h.svg}
+{const q=new URLSearchParams(location.search).get('hub'),h=HUBS.find(x=>x.id===q)||pick(HUBS),el=$('horn');el.dataset.hub=h.id;el.innerHTML=hubSVG(h)}
 // dashboard radio: in driving modes every alert is "announced" on the car radio instead of popping over the road
 const RADIO={q:[],busy:false,t:0};
 function radioPlace(){const r=$('radio'),tr=$('trip'),W=innerWidth,H=innerHeight;const b=tr&&tr.getBoundingClientRect();
