@@ -1982,8 +1982,10 @@ function wheel3D(){try{if(!T.GLTFLoader)return;
   const render=(deg)=>{if(++tick%12&&last!==null&&Math.abs(deg-last)<.05)return;last=deg;wheel.rotation.z=-deg*Math.PI/180;wheel.updateMatrixWorld(true);arms();
     h3.color.copy(hemi.color);h3.groundColor.copy(hemi.groundColor);h3.intensity=hemi.intensity*1.7+.25;s3.color.copy(sun.color);s3.intensity=sun.intensity*.55+.1;r3.toneMappingExposure=renderer.toneMappingExposure;r3.render(sc3,cam3)};
   const ld=new T.GLTFLoader();let n=0;
-  for(const s of['left','right'])ld.load('hands/'+s+'.glb',g=>{const B={};g.scene.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isMesh){o.material=skM;o.frustumCulled=false}});HS[s]={m:g.scene,B};
-    if(++n===2){place();layout();addEventListener('resize',()=>setTimeout(layout,60));for(const id of['wheel','arms','hands'])$(id).style.visibility='hidden';W3R=render;render(0)}},undefined,()=>{});
+  const HCDN='https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0.20/dist/profiles/generic-hand/';
+  for(const s of['left','right']){const got=g=>{const B={};g.scene.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isMesh){o.material=skM;o.frustumCulled=false}});HS[s]={m:g.scene,B};
+    if(++n===2){place();layout();addEventListener('resize',()=>setTimeout(layout,60));for(const id of['wheel','arms','hands'])$(id).style.visibility='hidden';W3R=render;render(0)}};
+    ld.load('hands/'+s+'.glb',got,undefined,()=>ld.load(HCDN+s+'.glb',got,undefined,()=>{}))}
  }catch(e){console.warn('wheel3D',e)}}
 addEventListener('load',wheel3D);
 // dashboard radio: in driving modes every alert is "announced" on the car radio instead of popping over the road
