@@ -1208,10 +1208,15 @@ function add(o,z,list){o.z=o.pz=z;o.m.position.set(o.x,o.y||0,z);scene.add(o.m);
 
 // motorbikes lane-splitting between the lanes (more of them, in lines, when traffic is slow)
 function splitters(dt){S.spl=(S.spl==null?rnd(4,7):S.spl)-dt;
-  if(S.spl<=0){const jam=S.spd<8;S.spl=jam?rnd(3,6):rnd(9,16);let lines=[-3.5,0,3.5].filter(l=>Math.abs(l-S.x)>1.15&&Math.abs(l-S.x)<2.7);if(!lines.length)lines=[[-3.5,0,3.5].sort((a,b)=>Math.abs(b-S.x)-Math.abs(a-S.x))[0]];
+  if(S.spl<=0){const jam=S.spd<8;S.spl=jam?rnd(2.5,5):rnd(6,11);let lines=[-3.5,0,3.5].filter(l=>Math.abs(l-S.x)>1.15&&Math.abs(l-S.x)<2.7);if(!lines.length)lines=[[-3.5,0,3.5].sort((a,b)=>Math.abs(b-S.x)-Math.abs(a-S.x))[0]];
     const line=pick(lines),n=jam?2+Math.floor(Math.random()*4):1+Math.floor(Math.random()*2);let z=16;
-    for(let i=0;i<n;i++){const b=vehicle('moto'),vt=Math.max(S.spd+rnd(3,5.5),rnd(7,10));add({t:'moto',split:1,ai:0,w:.75,l:2,m:b.m,v:vt,vt,lane:-1,x:line,lx:line,wph:rnd(0,6)},z);z+=rnd(4.5,8)}}
-  for(const o of S.obs){if(!o.split||o.wreck)continue;const ph=S.t*1.7+o.wph;o.x=o.lx+Math.sin(ph)*.16;o.m.rotation.z=-Math.cos(ph)*.05;
+    for(let i=0;i<n;i++){const b=vehicle('moto'),vt=Math.max(S.spd+rnd(3,5.5),rnd(7,10));add({t:'moto',split:1,ai:0,w:.75,l:2,m:b.m,v:vt,vt,lane:-1,x:line,lx:line,tlx:line,wph:rnd(0,6)},z);z+=rnd(4.5,8)}
+    if(A)tone({type:'sawtooth',f0:90,f1:160,dur:.7,gain:.025,lp:700})}
+  for(const o of S.obs){if(!o.split||o.wreck)continue;
+    // once past you, some riders swerve across your lane to the next gap
+    if(!o.cutD&&o.z<-4){o.cutD=1;if(Math.random()<.5){const nl=o.lx+pick([-3.5,3.5]);if(Math.abs(nl)<=3.6)o.tlx=nl}}
+    const dl=(o.tlx-o.lx);o.lx+=clamp(dl,-1,1)*Math.min(1,dt*1.6);
+    const ph=S.t*1.7+o.wph;o.x=o.lx+Math.sin(ph)*.16;o.m.rotation.z=-Math.cos(ph)*.05-clamp(dl,-1,1)*.18;
     // the gap is blocked by you: wait behind and beep
     if(Math.abs(S.x-o.lx)<1.3&&o.z>-3&&o.z<14){o.v=Math.min(o.v,Math.max(0,S.spd-.3));if(!o.beep&&o.z<9){o.beep=1;if(A)tone({type:'square',f0:880,f1:820,dur:.09,gain:.04,lp:2400})}}
     else o.v+=(o.vt-o.v)*Math.min(1,dt*1.5)}}
@@ -1224,7 +1229,7 @@ function spawn(){
   else if(WX==='rainy'&&r<.80)o=gmode==='kamote'&&Math.random()<.12?{t:'branch',w:3.2,l:1.4,v:0,m:branchModel(),lane,x:LX[lane]}:{t:'flood',w:6,l:5,v:0,m:flood(),lane,x:clamp(LX[lane]+rnd(-1,1),-4,4)};
   else if(gmode==='school')o=veh('car',rnd(9,14));
   else if(r<.87&&XWAY)o=veh('car',rnd(18,26));
-  else if(r<.87){const q=Math.random();if(q<.08&&S.dist-(S.kidAt??-1e9)>3000&&!S.enf){o=crosser('ped');S.kidAt=S.dist;add({t:'zebra',nocol:1,w:0,l:4,v:0,m:zebraModel(),lane:-1,x:0},-190)}else if(q<.58)o=trike(lane);else o=wrongRider()}
+  else if(r<.87){const q=Math.random();if(q<.08&&S.dist-(S.kidAt??-1e9)>3000&&!S.enf){o=crosser('ped');S.kidAt=S.dist;add({t:'zebra',nocol:1,w:0,l:4,v:0,m:zebraModel(),lane:-1,x:0},-190)}else if(q<.58)o=trike(lane);else if(S.dist-(S.wrAt??-1e9)>1500&&Math.random()<.3){o=wrongRider();S.wrAt=S.dist}else o=veh('moto',rnd(8,12)*xs)}
   else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
   add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
 }
