@@ -73,7 +73,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .stats{background:#000a;border-radius:12px;padding:6px 12px;font-size:14px;text-align:right;line-height:1.35}
 .stats b{font-weight:800;white-space:nowrap}
 .hearts{display:flex;gap:2px;justify-content:flex-end;height:22px}
-#tmap{display:block;width:84px;height:84px;margin:4px 0 2px auto;border-radius:10px;background:#1b2433;pointer-events:auto;cursor:pointer;transition:width .2s,height .2s}#tmap[hidden]{display:none}#tmap.big{width:150px;height:150px}.hearts svg{width:22px;height:22px}.hearts .lost{opacity:.22;filter:grayscale(1)}
+#tmap{display:block;width:84px;height:84px;margin:4px 0 2px auto;border-radius:10px;background:#1b2433;pointer-events:auto;cursor:pointer;transition:width .2s,height .2s}#tmap[hidden]{display:none}#tmap.big{width:150px;height:150px}
+#btnRecap{margin:4px auto 0;display:block}#btnRecap[hidden]{display:none}
+.rcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,380px)}.rcard div{background:#ffffff14;border:1px solid #ffffff26;border-radius:14px;padding:12px 8px}.rcard b{display:block;font:400 26px/1.1 Bungee,Impact,sans-serif;color:var(--y)}.rcard span{font:600 13px Rubik,sans-serif;color:#dfe6f5}.rcard .wide{grid-column:1/3}.hearts svg{width:22px;height:22px}.hearts .lost{opacity:.22;filter:grayscale(1)}
 .kamote{position:absolute;top:calc(var(--st) + clamp(128px,28vw,170px));left:50%;transform:translateX(-50%) scale(.8);background:var(--r);color:var(--y);font:400 14px Bungee,sans-serif;padding:6px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .kamote.on{opacity:1;transform:translateX(-50%) scale(1)}
 .toasts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 2px);width:min(44vw,300px);display:grid;justify-items:center;gap:4px;pointer-events:none;z-index:2}
@@ -346,6 +348,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
       <button class="card c2" id="btnSchool"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><path d="M88 12l46 16-46 16-46-16z" fill="#111"/><path d="M66 34v12c14 9 30 9 44 0V34l-22 8z" fill="#2a2a2a"/><path d="M88 28l40 6v20" stroke="#fcd116" stroke-width="3" fill="none"/><circle cx="128" cy="56" r="5" fill="#fcd116"/></svg></span><span class="ct"><b>Driving School</b><span id="schoolSub">7 missions on real traffic rules</span></span></button>
       <button class="card c3" id="btnQuiz"><span class="ci"><svg class="kic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><rect x="114" y="70" width="46" height="56" rx="5" fill="#fff" stroke="#ccc" stroke-width="2" transform="rotate(8 137 98)"/><path d="M122 86l5 5 9-10" stroke="#2a9d4b" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(8 137 98)"/><path d="M124 104l10 10M134 104l-10 10" stroke="#ce1126" stroke-width="4" stroke-linecap="round" transform="rotate(8 137 98)"/><path d="M142 88h10M142 108h10" stroke="#bbb" stroke-width="3" transform="rotate(8 137 98)"/><ellipse cx="116" cy="100" rx="8" ry="6" fill="#a8507e"/></svg></span><span class="ct"><b>LTO Exam Reviewer</b><span>Practice for your driver's license: a 40-item mock exam or a quick quiz</span></span></button>
     </div>
+    <button class="ghost" id="btnRecap" hidden>🎉 Your KamoteSimulator year</button>
     <details class="info"><summary aria-label="About and credits">i</summary><div class="infop"><a class="card c4" href="https://www.tiktok.com/@kamote.simulator" target="_blank" rel="noopener"><span class="ci tavc"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140"><path d="M70 18c6-10 10-14 16-12-4 4-6 8-6 13 6-7 13-9 19-6-8 3-12 8-13 13z" fill="#3fae4f"/><path d="M44 40C62 18 108 16 128 38c18 20 18 52 4 70-18 22-62 26-86 8C22 98 26 62 44 40z" fill="#a8507e"/><path d="M52 46c14-14 44-18 64-6" stroke="#c97aa3" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="92" r="3" fill="#7c3a5d"/><circle cx="104" cy="104" r="2" fill="#7c3a5d"/><circle cx="72" cy="58" r="15" fill="#fff"/><circle cx="106" cy="56" r="11" fill="#fff"/><circle cx="77" cy="61" r="6.5" fill="#111"/><circle cx="102" cy="58" r="5" fill="#111"/><path d="M60 40l20 6M96 42l18-4" stroke="#3a1a2c" stroke-width="4" stroke-linecap="round"/><path d="M66 78c10 14 34 14 44-2z" fill="#3a1a2c"/><path d="M70 80h36l-3 5H73z" fill="#fff"/><path d="M80 88c5 3 12 3 17-1-3 4-12 6-17 1z" fill="#ff7a8a"/><rect x="122" y="56" width="30" height="50" rx="6" fill="#222"/><rect x="126" y="62" width="22" height="34" rx="2" fill="#7fd4ff"/><circle cx="137" cy="72" r="5" fill="#ff3b3b"/><ellipse cx="124" cy="100" rx="8" ry="6" fill="#a8507e"/><text x="150" y="40" font-family="Arial" font-weight="900" font-size="11" fill="#ff3b3b">REC</text></svg></span><span class="ct"><b>@kamote.simulator</b><span>Follow us on TikTok for new roads, updates and kamote clips</span></span></a><div class="card c3 cred"><span class="ci"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg></span><span class="ct"><b>Credits</b><span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL). All music is original. Traffic rules from MMDA, LTO and Philippine laws.</span></span></div></div></details>
     <p class="small" id="loadMsg"></p>
   </div>
@@ -364,6 +367,12 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
       <a class="card c3" href="https://music.apple.com/" target="_blank" rel="noopener"><span class="ci" style="background:#fa2d48">♪</span><span class="ct"><b>Apple Music</b></span></a>
     </div>
     <button class="big" id="mBack">Keep driving</button>
+  </div>
+  <div class="ov" id="ovRecap" hidden>
+    <h2 id="rcTitle">Your year</h2>
+    <div class="rcard" id="rcCard"></div>
+    <button class="big" id="rcShare">Share my year</button>
+    <button class="ghost" id="rcBack">Back</button>
   </div>
   <div class="ov" id="ovPause" hidden>
     <h2>Paused</h2>
@@ -567,6 +576,27 @@ const stripsArr=[];
 function strip(n,sp,z0,build,ud,lim){const arr=[];for(let i=0;i<n;i++){const g=new T.Group();Object.assign(g.userData,ud?ud(i):{});scene.add(g);g.position.z=z0-i*sp;build(g,true);arr.push(g)}stripsArr.push({arr,span:n*sp,build,lim:lim||40});return arr}
 const procGroups=[];
 procGroups.push(...strip(15,22,40,building,()=>({s:1})),...strip(15,22,30,building,()=>({s:-1})));
+// ---- year-end recap: everything you drove this year, kept on this device ----
+function yrGet(){try{const d=JSON.parse(localStorage.getItem('kamoteYear')||'null');if(d&&d.y===SEASON.year)return d}catch(e){}return{y:SEASON.year,runs:0,km:0,tix:0,crash:0,best:0,roads:{},why:{}}}
+function yrTrack(t){if(gmode!=='kamote')return;const d=yrGet();d.runs++;d.km+=S.dist/1000;d.tix+=(S.viol||[]).length;d.crash+=t&&t!=='__viol'?1:0;d.best=Math.max(d.best,Math.floor(S.pts));
+  d.roads[ROAD||'edsa']=(d.roads[ROAD||'edsa']||0)+S.dist/1000;if(t)d.why[t]=(d.why[t]||0)+1;try{localStorage.setItem('kamoteYear',JSON.stringify(d))}catch(e){}}
+function yrShow(){const d=yrGet(),top=Object.entries(d.roads).sort((a,b)=>b[1]-a[1])[0],nem=Object.entries(d.why).sort((a,b)=>b[1]-a[1])[0],rn=id=>(ROADLIST.find(r=>r.id===id)||{n:id}).n;
+  const pers=d.tix/Math.max(1,d.runs)<1?'Disiplinadong Driver':d.tix/Math.max(1,d.runs)<4?'Medyo Kamote':'Certified Kamote';
+  $('rcTitle').textContent=`Your ${d.y} on the road`;
+  $('rcCard').innerHTML=`<div><b>${d.km.toFixed(1)} km</b><span>driven</span></div><div><b>${d.runs}</b><span>trips</span></div><div><b>${d.tix}</b><span>tickets</span></div><div><b>${d.best}</b><span>best score</span></div>`+
+    (top?`<div class="wide"><b>${rn(top[0])}</b><span>your road (${top[1].toFixed(1)} km)</span></div>`:'')+(nem?`<div class="wide"><b>${(VIOL[nem[0]]||nem[0]).replace(/^Reckless driving: /,'')}</b><span>your #1 way to crash (${nem[1]}x)</span></div>`:'')+`<div class="wide"><b>${pers}</b><span>your ${d.y} title</span></div>`;
+  $('rcShare').onclick=()=>{const txt=`My ${d.y} on KamoteSimulator: ${d.km.toFixed(1)} km, ${d.runs} trips, ${d.tix} tickets. Title: ${pers} 🍠 kamotesimulator.com`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt);sayC('Copied!','good')}};
+  hideAll();$('ovRecap').hidden=false}
+// ---- holiday seasons, by the Manila calendar (?season=xmas|simba|uwian|nye|newyear to preview) ----
+const SEASON=(()=>{const q=new URLSearchParams(location.search).get('season');let mo=12,d=7,h=12;
+  try{const f=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',month:'numeric',day:'numeric',hour:'numeric',hour12:false}).formatToParts(new Date()),g=t=>+(f.find(x=>x.type===t)||{}).value;mo=g('month');d=g('day');h=g('hour')%24}catch(e){}
+  const S0={xmas:(mo===12)||(mo===1&&d<=6),simba:mo===12&&d>=16&&d<=24,uwian:(mo===12&&d>=20)||(mo===1&&d<=2),nye:(mo===12&&d===31&&h>=18)||(mo===1&&d===1&&h<3),newyear:mo===1&&d===1&&h<3,recap:mo===12||(mo===1&&d<=15),year:mo===1?new Date().getFullYear()-1:new Date().getFullYear()};
+  if(q){for(const k of q.split(','))S0[k]=true;if(q.includes('nye')||q.includes('simba')||q.includes('uwian'))S0.xmas=true}return S0})();
+// parol: the Filipino Christmas star lantern
+const PAROLT=cvs(128,176,(g,w,h)=>{const cx=64,cy=62,star=(R,r,col)=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}g.closePath();g.fillStyle=col;g.fill()};
+  star(60,26,'#c8202f');star(46,20,'#fcd116');star(30,13,'#ffffff');g.fillStyle='#1f6fd1';g.beginPath();g.arc(cx,cy,8,0,7);g.fill();
+  for(const [x,c] of[[46,'#c8202f'],[64,'#fcd116'],[82,'#2a9d4b']]){g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.moveTo(cx+(x-64)*.4,cy+30);for(let y=0;y<60;y+=6)g.lineTo(x+Math.sin(y*.3)*4,cy+34+y);g.stroke()}});
+const PAROLM=new T.MeshStandardMaterial({map:PAROLT,transparent:true,alphaTest:.3,side:T.DoubleSide,emissive:0xffffff,emissiveMap:PAROLT,emissiveIntensity:.15,roughness:.6});NITE.push([PAROLM,1.4]);
 // MRT piers and street lamps
 const NLAMP=[],LAMPM=new T.MeshStandardMaterial({color:0x2b2e33,emissive:0xffcf8a,emissiveIntensity:0,roughness:.5});NITE.push([LAMPM,3]);
 const GLOWT=cvs(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,220,160,1)');r.addColorStop(.25,'rgba(255,190,110,.5)');r.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
@@ -574,7 +604,7 @@ const GLOWM=new T.SpriteMaterial({map:GLOWT,transparent:true,depthWrite:false,bl
   TAILT=cvs(64,32,g=>{const r=g.createRadialGradient(32,16,0,32,16,30);r.addColorStop(0,'rgba(255,70,50,1)');r.addColorStop(.22,'rgba(235,20,10,.9)');r.addColorStop(.5,'rgba(200,0,0,.28)');r.addColorStop(1,'rgba(160,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,32)}),
   TAILM=new T.SpriteMaterial({map:TAILT,transparent:true,depthWrite:false,opacity:.95}),HEADM=new T.SpriteMaterial({map:LAMPT,color:0xfff2d8,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
 const piers=strip(12,30,40,(g,first)=>{if(!first)return;mk(BOX,CONC,2.2,9.4,2.2,-13,4.7,0,g);mk(BOX,CONC,8.6,1.2,2.6,-13,8.8,0,g)});
-strip(12,30,25,(g,first)=>{if(!first)return;for(const [x,s] of[[10.6,1],[-30.6,-1]]){mk(CYL,0x8a8f96,.25,10,.25,x,5,0,g,CHROME);mk(BOX,0x8a8f96,3,.15,.15,x-s*1.5,9.9,0,g,CHROME);mk(BOX,LAMPM,.9,.25,.45,x-s*3,9.8,0,g);const sp=new T.Sprite(GLOWM);sp.scale.set(5,5,1);sp.position.set(x-s*3,9.6,0);g.add(sp);const pl=new T.Mesh(POOLG,POOLM);pl.position.set(x-s*3.6,.03,0);g.add(pl);NLAMP.push(sp,pl)}});
+strip(12,30,25,(g,first)=>{if(!first)return;for(const [x,s] of[[10.6,1],[-30.6,-1]]){mk(CYL,0x8a8f96,.25,10,.25,x,5,0,g,CHROME);mk(BOX,0x8a8f96,3,.15,.15,x-s*1.5,9.9,0,g,CHROME);mk(BOX,LAMPM,.9,.25,.45,x-s*3,9.8,0,g);if(SEASON.xmas){const pr=new T.Mesh(PLANE,PAROLM);pr.scale.set(1.5,2.06,1);pr.position.set(x-s*1.6,8.6,0);g.add(pr)}const sp=new T.Sprite(GLOWM);sp.scale.set(5,5,1);sp.position.set(x-s*3,9.6,0);g.add(sp);const pl=new T.Mesh(POOLG,POOLM);pl.position.set(x-s*3.6,.03,0);g.add(pl);NLAMP.push(sp,pl)}});
 // MRT stations
 const ST=['North Avenue','Quezon Avenue','GMA-Kamuning','Araneta Center-Cubao','Santolan-Annapolis','Ortigas','Shaw Boulevard','Boni','Guadalupe','Buendia','Ayala','Magallanes','Taft Avenue'];
 const STREETS=['Timog Ave','Kamuning Rd','Aurora Blvd','Ortigas Ave','Shaw Blvd','Pioneer St','Kalayaan Ave','Buendia Ave','Ayala Ave','Boni Ave','Santolan Rd','Quezon Ave'];
@@ -762,6 +792,7 @@ function osmUpdate(){const L=OSM.L,rs=((S.dist+OSM_START)%L+L)%L,wrap=(v,back)=>
   for(const it of osmItems){const r=wrap(it.s,90);it.g.visible=r<340;it.g.position.z=-r}
   if(S&&running&&gmode==='kamote'&&OSM.lights&&!S.tl&&!S.endT)for(const sv of OSM.lights){const r=wrap(sv,50);if(r>130&&r<240&&S.lastTL!==sv){S.lastTL=sv;spawnTL(-r,true);break}}
   let best='',bd=1e9;for(const [sv,n] of OSM.stations){const r=((sv-rs)%L+L)%L;if(r<bd){bd=r;best=n}}
+  if(S&&SEASON.xmas){const m=bd<900&&/cubao|araneta|ortigas|megamall|shaw|greenhills|galleria|robinsons|glorietta|ayala|trinoma|north ave|sm |mall|divisoria|quiapo|baclaran/i.test(best);if(m&&!S.mall&&running)sayC(`🎄 Christmas rush malapit sa ${best}!`,'warn');S.mall=m}
   $('hLoc').textContent=`Next: ${best} · ${bd<1000?Math.round(bd/10)*10+' m':(bd/1000).toFixed(1)+' km'}`}
 
 {let sv='edsa';try{sv=localStorage.getItem('kamoteRoad')||'edsa'}catch(e){}loadRoad(sv).then(applyMap).catch(()=>loadRoad('edsa').then(applyMap)).catch(()=>{OSM=null;applyMap()})}
@@ -782,7 +813,7 @@ function wheels(p,xs,zs,r,w){for(const x of xs)for(const z of zs){const a=mk(CYL
 function rearTexCar(c,key){return texs['cr'+key]||(texs['cr'+key]=cvs(256,128,(g,w,h)=>{g.fillStyle=hex(c);g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,w,6);g.fillRect(0,96,w,32);g.fillStyle='#2a2d31';g.fillRect(0,104,w,24);
   g.fillStyle='#fff';g.fillRect(88,62,80,28);g.fillStyle='#111';g.font='bold 18px Arial';g.textAlign='center';g.fillText(plate(),128,83);g.fillStyle='#c0c4c8';g.fillRect(106,30,44,8)}))}
 const AMBERL=new T.MeshStandardMaterial({color:0xe08a12,roughness:.3,emissive:0xff9a1a,emissiveIntensity:.15});
-function brakeMat(){const m=new T.MeshStandardMaterial({color:0xb30f14,emissive:0xff1a1a,emissiveIntensity:.35,roughness:.25,metalness:.1});return m}
+function brakeMat(){const m=new T.MeshStandardMaterial({color:0xb30f14,toneMapped:false,emissive:0xff0a00,emissiveIntensity:.35,roughness:.25,metalness:.1});return m}
 const CARCOL=[0xf2f2f2,0xf2f2f2,0xf2f2f2,0xbfc3c7,0xbfc3c7,0x1a1a1a,0x1a1a1a,0x6e7378,0x8a0d16,0x1f3f7a,0x2f4f3f];
 function rearTexJeep(c){return texs['jr'+c]||(texs['jr'+c]=cvs(256,212,(g,w,h)=>{
   g.fillStyle=hex(c);g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(0,30,w,6);g.fillStyle='#fcd116';g.font='bold 17px Rubik,Arial,sans-serif';g.textAlign='center';g.fillText('GOD BLESS OUR TRIP',128,22);
@@ -793,7 +824,7 @@ function rearTexJeep(c){return texs['jr'+c]||(texs['jr'+c]=cvs(256,212,(g,w,h)=>
 const bc=document.createElement('canvas');bc.width=256;bc.height=96;{const b=bc.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#111';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Para po!',128,40)}
 const BUB=new T.SpriteMaterial({map:new T.CanvasTexture(bc),fog:false});
 const bubMat=t=>{const c=document.createElement('canvas');c.width=256;c.height=96;const b=c.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#111';b.font='bold 38px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText(t,128,40);return new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false})};
-const BUBS={para:BUB,bayad:bubMat('Bayad po!'),sukli:bubMat('Sukli po?'),lugar:bubMat('Sa tabi lang!')};
+const BUBS={namamasko:bubMat('Namamasko po! 🎶'),sampaguita:bubMat('Sampaguita po!'),tubig:bubMat('Tubig! Tubig!'),mani:bubMat('Mani, mani!'),para:BUB,bayad:bubMat('Bayad po!'),sukli:bubMat('Sukli po?'),lugar:bubMat('Sa tabi lang!')};
 const ARAY=(()=>{const c=document.createElement('canvas');c.width=256;c.height=96;const b=c.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#d62828';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Aray ko!',128,40);return new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false,depthTest:false})})();
 // push vertices of a vehicle model inward around an impact point (local coords): a visible dent
 function dentModel(m,ix,iz,dir,R=.95,D=.3){m.traverse(c=>{if(!c.isMesh||c.geometry===PLANE||!c.geometry.attributes.position)return;
@@ -925,13 +956,18 @@ function carModel(kind){const bl=brakeMat();let c=kind==='taxi'?0xf4f4f4:pick(CA
 const BUSRT={edsa:'EDSA CAROUSEL',commonwealth:'FAIRVIEW - QUIAPO',c5:'C-5 · TAGUIG',roxas:'BACLARAN - LAWTON',ortigas:'ORTIGAS - PASIG',ayala:'MAKATI CBD',buendia:'BUENDIA - PITX',bgc:'BGC BUS',
  osmena:'CEBU CITY',bacalso:'TALISAY - CEBU',lacson:'BACOLOD CITY',realst:'TACLOBAN CITY',quimpo:'DAVAO CITY',jplaurel:'DAVAO CITY',cmrecto_cdo:'CAGAYAN DE ORO',veterans:'ZAMBOANGA CITY'};
 function busRoute(){return(typeof realOn==='function'&&realOn()&&BUSRT[ROAD])||'CITY BUS'}
-function busModel(){const c=pick([0xf2f2f2,0x1f5fbf,0xd62839,0x2a9d4b,0xf2f2f2]),bl=brakeMat(),p=inst(busG(),{paint:paintM(c),stripe:paintM(pick([0xfcd116,0xe4002b,0x0d3a9e,0x2a9d4b]),'matte'),tail:bl});
-  const rt=busRoute(),t=texs['busSign_'+rt]||(texs['busSign_'+rt]=cvs(256,40,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#ff9a1a';let fs=22;g.font=`bold ${fs}px monospace`;while(g.measureText(rt).width>w-12&&fs>12){fs--;g.font=`bold ${fs}px monospace`}g.textAlign='center';g.textBaseline='middle';g.fillText(rt,w/2,21)}));
+function busModel(){const prov=SEASON.uwian&&Math.random()<.55,c=pick([0xf2f2f2,0x1f5fbf,0xd62839,0x2a9d4b,0xf2f2f2]),bl=brakeMat(),p=inst(busG(),{paint:paintM(c),stripe:paintM(pick([0xfcd116,0xe4002b,0x0d3a9e,0x2a9d4b]),'matte'),tail:bl});
+  const rt=prov?pick(['NAGA CITY','LEGAZPI','BAGUIO','DAGUPAN','LAOAG','BATANGAS','LUCENA','TUGUEGARAO','SORSOGON','VIGAN']):busRoute(),t=texs['busSign_'+rt]||(texs['busSign_'+rt]=cvs(256,40,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#ff9a1a';let fs=22;g.font=`bold ${fs}px monospace`;while(g.measureText(rt).width>w-12&&fs>12){fs--;g.font=`bold ${fs}px monospace`}g.textAlign='center';g.textBaseline='middle';g.fillText(rt,w/2,21)}));
   const sgn=new T.Mesh(PLANE,MT({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.8,roughness:.4}));sgn.scale.set(1.9,.3,1);sgn.position.set(0,2.92,6.05);p.add(sgn);
   const rz=new T.Box3().setFromObject(p).max.z+.015;sgn.position.z=rz;
   if(Math.random()<.55){const v=Math.floor(Math.random()*3),ad=new T.Mesh(PLANE,bbMat('sp'+v,sponsorTex(v)));ad.scale.set(2.3,1.15,1);ad.position.set(0,2.05,rz+.005);p.add(ad)}
   for(const sx of[-1,1]){const t=new T.Mesh(BOX,bl);t.scale.set(.22,.5,.05);t.position.set(sx*1.08,1.05,rz);p.add(t)}
-  plateOn(p,0,.85,rz+.01,.56,.18);p.userData.bl=bl;return{m:p,w:2.55,l:12}}
+  plateOn(p,0,.85,rz+.01,.56,.18);
+  // uwian sa probinsya: roof rack piled with balikbayan boxes, sacks and bags under a tarp
+  if(prov){mk(BOX,0x2b2e33,2.3,.06,7.2,0,3.26,-.8,p);for(const x of[-1.12,1.12])mk(BOX,0x2b2e33,.05,.3,7.2,x,3.4,-.8,p);
+    for(let i=0;i<9;i++){const bx=rnd(-.8,.8),bz=-4+i*.85,h=rnd(.35,.7),c=pick([0xb8915a,0xa8804c,0xc9a06a,0x1f6fd1,0xd62839,0x2a9d4b,0xe8e2d0]);mk(BOX,c,rnd(.5,.9),h,rnd(.5,.75),bx,3.29+h/2,bz,p)}
+    if(Math.random()<.5)mk(BOX,M(pick([0x1f5fbf,0x2a9d4b,0xff8a1a]),{roughness:.6}),2.0,.12,3.2,0,3.95,-2.2,p)}
+  p.userData.bl=bl;return{m:p,w:2.55,l:12}}
 const JSEAT=[0x5a1414,0x1e2b52,0x40291a].map(c=>new T.MeshStandardMaterial({color:c,roughness:.85})),JFLOOR=new T.MeshStandardMaterial({color:0x2a2b2f,roughness:.7,metalness:.3}),JINNER=new T.MeshStandardMaterial({color:0x141518,roughness:.9});
 // seated jeepney passengers, merged into one mesh per jeepney (one draw call)
 const JPASS=new T.MeshStandardMaterial({vertexColors:true,roughness:.8});const PASSETS=[];
@@ -1259,7 +1295,7 @@ function spawn(){
   else if(r<.87&&XWAY)o=veh('car',rnd(18,26));
   else if(r<.87){const q=Math.random();if(q<.08&&S.dist-(S.kidAt??-1e9)>3000&&!S.enf){o=crosser('ped');S.kidAt=S.dist;add({t:'zebra',nocol:1,w:0,l:4,v:0,m:zebraModel(),lane:-1,x:0},-190)}else if(q<.58)o=trike(lane);else if(S.dist-(S.wrAt??-1e9)>1500&&Math.random()<.3){o=wrongRider();S.wrAt=S.dist}else o=motoN()<motoMax()?veh('moto',rnd(8,12)*xs):trike(lane)}
   else o={t:'coin',w:1,l:1,v:0,m:coin(),lane,x:LX[lane]};
-  add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='kamote'?1-.38*RUSH:1)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
+  add(o,-190);S.next=rnd(20,36)*Math.max(.45,1-diff*.6)*(gmode==='kamote'?(1-.38*RUSH)*(S.mall?.6:1)*(SEASON.uwian?.82:1)*(SEASON.newyear?1.7:1):1)*(gmode==='school'?1.6:1)*Math.pow(.85,S.laps||0);
 }
 const motoN=()=>S.obs.filter(o=>(o.t==='moto'||o.t==='wrong')&&!o.wreck&&o.z>-160&&o.z<40).length,motoMax=()=>RUSH>0?9:7;
 function overtaker(){const mine=laneOf(S.x),opts=[0,1,2,3].filter(l=>Math.abs(l-mine)===1&&!S.obs.some(o=>o.lane===l&&o.z>-8&&o.z<50));if(!opts.length)return;
@@ -1327,7 +1363,8 @@ function update(dt){
   if(!realOn())$('hLoc').textContent='Next: '+ST[(station.position.z<0?stIdx:stIdx+1)%ST.length];
   S.next-=d;if(S.next<=0)spawn();
   S.otk-=dt;if(S.otk<=0){S.otk=rnd(5,10)*(gmode==='school'?2:1);if(S.spd<30)overtaker()}
-  if(gmode==='kamote'&&!XWAY&&!S.endT)splitters(dt);
+  if(gmode==='kamote'&&!XWAY&&!S.endT){splitters(dt);stopLife()}
+  if(!XWAY&&!S.endT&&!S.drill)sidewalk(dt);
   decor(dt);eduTick(dt);if(!running)return;
   for(const o of S.obs){
     if(o.ai){
@@ -1467,7 +1504,15 @@ function blendWeather(k){const X=NIGHT?WXN:WXS,a=X.sunny,b=X.rainy,L=(x,y)=>x+(y
 function applyWeather(w){W.k=W.target=w==='rainy'?1:0;blendWeather(W.k)}
 document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{wxPref=b.dataset.wx;try{localStorage.setItem('kamoteWx',wxPref)}catch(e){}applyWeather(wxPref==='random'?pick(['sunny','sunny','rainy']):wxPref)}));
 let thT=rnd(12,30);
-function weatherTick(dt){const on=running&&!paused;
+const FW=[];let fwT=1;
+function fireworks(dt){if(!SEASON.nye||!NIGHT||paused){return}fwT-=dt;
+  if(fwT<=0&&FW.length<7){fwT=rnd(.35,1.3);const n=70,pos=new Float32Array(n*3),vel=[],c=new T.Color().setHSL(Math.random(),1,.6),cx=cam.position.x+rnd(-55,55),cy=rnd(32,70),cz=rnd(-150,-70);
+    for(let i=0;i<n;i++){pos.set([cx,cy,cz],i*3);const u=rnd(-1,1),a=rnd(0,6.283),r=Math.sqrt(1-u*u),sp=rnd(9,14);vel.push([r*Math.cos(a)*sp,u*sp,r*Math.sin(a)*sp])}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.PointsMaterial({color:c,size:1.6,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});const pts=new T.Points(g,m);scene.add(pts);FW.push({pts,vel,t:0});
+    if(A)setTimeout(()=>tone({type:'sawtooth',f0:140,f1:40,dur:.35,gain:.06,lp:900}),Math.min(1500,Math.hypot(cx-cam.position.x,cz)*3))}
+  for(let i=FW.length-1;i>=0;i--){const f=FW[i];f.t+=dt;const a=f.pts.geometry.attributes.position;for(let k=0;k<f.vel.length;k++){const v=f.vel[k];v[1]-=6*dt;v[0]*=.985;v[1]*=.985;v[2]*=.985;a.array[k*3]+=v[0]*dt;a.array[k*3+1]+=v[1]*dt;a.array[k*3+2]+=v[2]*dt}a.needsUpdate=true;
+    f.pts.material.opacity=Math.max(0,1-f.t/2.2);if(f.t>2.2){scene.remove(f.pts);f.pts.geometry.dispose();f.pts.material.dispose();FW.splice(i,1)}}}
+function weatherTick(dt){fireworks(dt);const on=running&&!paused;
   if(on&&gmode!=='school'){W.next-=dt;if(W.next<=0){if(W.target){W.target=0;W.next=rnd(150,280);sayC('☀️ Tumila na ang ulan.','warn')}else if(Math.random()<.45){W.target=1;W.next=rnd(35,60);sayC('🌧️ Umuulan na. Bagalan mo at lumayo sa harap.','warn')}else W.next=rnd(90,180)}}
   if(W.k!==W.target){W.k=W.target>W.k?Math.min(W.target,W.k+dt/7):Math.max(W.target,W.k-dt/7);blendWeather(W.k)}
   if(rain.visible&&!paused){const fall=24*dt,dz=(S?S.spd:0)*dt;for(let i=0;i<RN;i++){const j=i*6;rainPos[j+1]-=fall;rainPos[j+4]-=fall;rainPos[j+2]+=dz;rainPos[j+5]+=dz;if(rainPos[j+4]<0||rainPos[j+2]>14)resetDrop(i,false)}rainGeo.attributes.position.needsUpdate=true;if(S)rain.position.x=S.x}
@@ -1738,9 +1783,9 @@ function enfModel(kind){kind=kind||'stop';const p=new T.Group();for(let x=-6.4;x
   board(p,kind==='wave'?signTex('enfgo',256,128,'#ffffff',[['GO',64,72,'#1a8f3a']]):signTex('enfstop',256,128,'#ffffff',[['STOP',64,72,'#c8202f']]),.9,.45,-6.2,2.4,1.5,0);
   // the traffic light the enforcer is overriding (green while he stops you, red while he waves you on)
   if(kind!=='stop'){mk(CYL,0x2d3136,.14,5,.14,7.2,2.5,.6,p);mk(BOX,0x16181b,.5,1.35,.36,7.2,4.4,.6,p);
-    [['r',4.82,0xff2a1f],['y',4.4,0xffb000],['g',3.98,0x22e06a]].forEach(([k,y,c])=>{const on=(kind==='ovr'&&k==='g')||(kind==='wave'&&k==='r');
-      const m=new T.Mesh(SPH,new T.MeshStandardMaterial({color:on?c:0x24272b,emissive:on?c:0,emissiveIntensity:on?2.6:0,roughness:.3}));m.scale.set(.3,.3,.12);m.position.set(7.2,y,.8);p.add(m)})}
-  const peds=[8,9.4,10.8].map((x,i)=>{const age=pick(['adult','adult','lola','lolo']),q=makePed(age);q.h.g.position.set(x,0,-1+i*.8);q.h.g.rotation.y=Math.PI/2;p.add(q.h.g);return{g:q.h.g,x,h:q.h,age,cv:age==='adult'?rnd(1.1,1.4):rnd(.7,.9),ph:0}});
+    [['r',4.82,0xff0a00],['y',4.4,0xffa000],['g',3.98,0x00ff4a]].forEach(([k,y,c])=>{const on=(kind==='ovr'&&k==='g')||(kind==='wave'&&k==='r');
+      const m=new T.Mesh(SPH,new T.MeshStandardMaterial({color:on?c:0x24272b,emissive:on?c:0,emissiveIntensity:on?1.6:0,roughness:.3,toneMapped:!on}));m.scale.set(.3,.3,.12);m.position.set(7.2,y,.8);p.add(m)})}
+  const peds=(kind==='simba'?[7.4,8.4,9.4,10.4,11.4,12.4,13.4]:[8,9.4,10.8]).map((x,i)=>{const age=pick(['adult','adult','lola','lolo']),q=makePed(age);q.h.g.position.set(x,0,-1+(i%3)*.8);q.h.g.rotation.y=Math.PI/2;p.add(q.h.g);return{g:q.h.g,x,h:q.h,age,cv:age==='adult'?rnd(1.1,1.4):rnd(.7,.9),ph:0}});
   if(kind==='wave')peds.forEach(q=>q.g.visible=false);p.userData.arm=e.arm;p.userData.peds=peds;return p}
 function spawnAmb(){const lane=laneOf(S.x),v=Math.max(S.spd+8,16),o={t:'amb',ai:1,ot:1,w:1.95,l:5.2,m:ambModel(),v,cruise:v,lane,x:LX[lane],blockT:0};add(o,45);o.snd=siren();o.cleanup=()=>{o.snd&&o.snd.stop()};sayC('Ambulance behind you! Give way.','warn')}
 // rain: riders pull over under a flyover to put on raincoats, spilling into the right lane
@@ -1758,6 +1803,21 @@ function shelterModel(){const p=new T.Group(),con=M(0x9a9a94,{roughness:.9}),con
 function alight(j,delay){const f=Math.random()<.5,h=buildHuman({shirt:pick([0xf2f2f2,0xd62839,0x1f6fd1,0x2a9d4b,0xfcd116,0x7b2cbf,0xe76f9a,0x8ecae6]),skin:M(pick(SKINS),{roughness:.7}),pantsM:M(pick([0x2b3f66,0x1d1e22,0x5a4632,0x3b5b8c]),{roughness:.85}),longHair:f&&Math.random()<.6,bun:f&&Math.random()<.3});
   const g=new T.Group();g.add(h.g);h.g.visible=false;
   return add({t:'alight',nocol:1,w:0,l:1,v:0,m:g,lane:-1,x:j.x,x0:j.x+rnd(-.35,.35),h,age:-delay,ph:0,wk:0,j,zo:0,curb:rnd(7.6,8.4)},j.z+j.l/2+.3)}
+// street life at red lights: a vendor walks the gap between cars; at Christmas, kids come caroling
+function npc(x,z,opt){const h=buildHuman({shirt:opt.shirt,skin:M(pick(SKINS),{roughness:.7}),cap:opt.cap?M(opt.cap,{roughness:.6}):null,pantsM:M(pick([0x2b3f66,0x1d1e22,0x5a4632]),{roughness:.85})});
+  const g=new T.Group();g.add(h.g);h.g.scale.setScalar(opt.k||1);h.g.rotation.y=opt.ry||0;
+  if(opt.tray){mk(BOX,0x8a5a2b,.55,.06,.38,0,1.05,-.3,h.g);for(let i=0;i<5;i++)mk(SPH,opt.tray,.09,.09,.09,-.2+i*.1,1.12,-.3,h.g);h.armL.rotation.x=h.armR.rotation.x=-.9}
+  if(opt.tamb){h.armR.rotation.x=-2.4;mk(CYL,0xd9b45a,.22,.05,.22,0,-.62,0,h.armR.userData.el)}
+  let sp=null;if(opt.bub){sp=new T.Sprite(opt.bub);sp.scale.set(1.5,.56,1);sp.position.set(0,2.45*(opt.k||1)+.2,0);sp.visible=false;g.add(sp)}
+  return add({t:'npc',nocol:1,w:0,l:1,v:opt.v||0,m:g,lane:-1,x,h,sp,ph:rnd(0,6),walk:!!opt.v,tamb:opt.tamb,bubT:rnd(.2,1.2)},z)}
+function stopLife(){const L=S.tl;if(!L||L.ph==='green'||L.life||S.spd>.8||L.z<-60||L.z>-6)return;L.life=1;
+  const gaps=[-3.5,0,3.5].filter(g=>Math.abs(g-S.x)>.9).sort((a,b)=>Math.abs(a-S.x)-Math.abs(b-S.x)),gx=gaps[0];
+  const kind=pick(['sampaguita','tubig','mani']);npc(gx,L.z+5,{shirt:pick([0xf2f2f2,0xfcd116,0x2a9d4b,0xd62839]),cap:0x1d2c4a,v:-.75,ry:Math.PI,bub:BUBS[kind],tray:kind==='sampaguita'?0xffffff:kind==='mani'?0xc9a06a:0x8ecae6});
+  if(SEASON.xmas&&Math.random()<.75){const sx=S.x>-3?S.x-1.9:S.x+1.9;for(let i=0;i<3;i++)npc(sx+(i-1)*.5,-6.2-i*.35,{shirt:pick([0xd62839,0x2a9d4b,0xf2f2f2,0xfcd116]),k:.72,ry:sx<S.x?-Math.PI*.75:Math.PI*.75,bub:i===1?BUBS.namamasko:null,tamb:i===1});if(A)for(let i=0;i<6;i++)setTimeout(()=>tone({type:'square',f0:2600,f1:3100,dur:.05,gain:.02,lp:6000}),i*170)}}
+// people strolling on the right sidewalk, both directions
+function sidewalk(dt){S.swT=(S.swT??0)-dt;if(S.swT>0)return;S.swT=rnd(1.2,3)*(NIGHT?2.2:1)*(WX==='rainy'?1.8:1);
+  if(S.obs.filter(o=>o.side).length>=(NIGHT?5:9))return;const toward=Math.random()<.5,kid=Math.random()<.15,v=toward?-rnd(1,1.4):rnd(1,1.4);
+  const o=npc(rnd(7.9,9.3),toward?-140:(S.spd>2?-140:10),{shirt:pick([0xf2f2f2,0xd62839,0x1f6fd1,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe76f9a,0x8ecae6,0xef6f1a]),cap:Math.random()<.2?pick([0x111111,0xd62839,0x1f6fd1]):0,k:kid?.72:rnd(.95,1.05),v,ry:toward?Math.PI:0});o.side=1}
 function spawnShelter(){const m=shelterModel();add({t:'shelter',w:1.5,l:8,v:0,m,lane:3,x:6.55},-195);S.shT=1}
 function spawnStalled(){const lane=Math.floor(Math.random()*4),b=stalledModel();add({t:'stalled',w:b.w,l:b.l,m:b.m,v:0,lane,x:LX[lane]},-190)}
 function spawnEnf(kind){if(S.enf)return;kind=kind||'stop';const o=add({t:'enf',nocol:1,w:0,l:8,v:0,m:enfModel(kind),lane:-1,x:0,stop:kind!=='wave',kind,waitT:0},-200);S.enf=o;o.cleanup=()=>{if(S.enf===o)S.enf=null}}
@@ -1804,11 +1864,11 @@ function branchModel(){const p=new T.Group();const dir=Math.random()<.5?1:-1,tip
 function spawnJeepStop(){const lane=laneOf(S.x),b=jeepModel();add({t:'jeep',ai:1,w:b.w,l:b.l,m:b.m,v:0,cruise:0,lane,x:LX[lane],stopT:1e9,stopped:1,jeepstop:1,loadT:5},-75);sayC('Jeepney loading passengers ahead','warn')}
 function spawnMerge(){const me=laneOf(S.x),nl=me===0?1:me===3?2:me+(Math.random()<.5?-1:1),b=vehicle('car'),v=Math.max(6,S.spd*.97);add({t:'car',ai:1,ot:1,w:b.w,l:b.l,m:b.m,v,cruise:v,lane:nl,x:LX[nl],merging:1,mT:2.2,home:nl},-16)}
 function tlModel(){const p=new T.Group();for(let x=-6.4;x<=6.5;x+=1.1)mk(BOX,0xf2f2ee,.55,.02,3,x,.015,-.5,p).castShadow=false;mk(BOX,0xf2f2ee,13.8,.02,.35,0,.015,2.4,p).castShadow=false;
-  const L={r:new T.MeshStandardMaterial({color:0x3a0606,emissive:0xff2010,emissiveIntensity:0}),y:new T.MeshStandardMaterial({color:0x3a2a06,emissive:0xffb000,emissiveIntensity:0}),g:new T.MeshStandardMaterial({color:0x063a12,emissive:0x20ff60,emissiveIntensity:0})};
+  const L={r:new T.MeshStandardMaterial({color:0x2a0404,emissive:0xff0a00,emissiveIntensity:0,toneMapped:false}),y:new T.MeshStandardMaterial({color:0x2a1e04,emissive:0xffa000,emissiveIntensity:0,toneMapped:false}),g:new T.MeshStandardMaterial({color:0x042a0c,emissive:0x00ff4a,emissiveIntensity:0,toneMapped:false})};
   mk(CYL,0x3a3d42,.28,6.4,.28,7.7,3.2,-1,p,CHROME);mk(BOX,0x3a3d42,6.2,.2,.2,4.6,6.2,-1,p,CHROME);
   const head=(x,y)=>{mk(BOX,0x16181b,.5,1.45,.4,x,y,-1,p);for(const [k,dy] of[['r',.45],['y',0],['g',-.45]]){const l=new T.Mesh(CYL,L[k]);l.scale.set(.32,.06,.32);l.rotation.x=Math.PI/2;l.position.set(x,y+dy,-.78);p.add(l);mk(BOX,0x16181b,.42,.06,.18,x,y+dy+.2,-.86,p)}};
   head(3.4,5.4);head(1.2,5.4);head(7.7,3.4);p.userData.L=L;return p}
-function setTL(o,ph){o.ph=ph;const L=o.m.userData.L;L.r.emissiveIntensity=ph==='red'?3:0;L.y.emissiveIntensity=ph==='yellow'?3:0;L.g.emissiveIntensity=ph==='green'?3:0}
+function setTL(o,ph){o.ph=ph;const L=o.m.userData.L;L.r.emissiveIntensity=ph==='red'?1.6:0;L.y.emissiveIntensity=ph==='yellow'?1.6:0;L.g.emissiveIntensity=ph==='green'?1.6:0}
 function spawnTL(z=-220,auto=false){if(S.tl)return;const o=add({t:'tl',nocol:1,w:0,l:8,v:0,m:tlModel(),lane:-1,x:0,auto},z);if(auto){setTL(o,pick(['green','green','red']));o.pt=rnd(2,9)}else setTL(o,'green');S.tl=o;o.cleanup=()=>{if(S.tl===o)S.tl=null}}
 const SOLIDM=M(0xf4f4ee,{roughness:.6});
 function solidModel(){const p=new T.Group();for(const x of[-3.5,0,3.5])mk(BOX,SOLIDM,.16,.02,90,x,.02,0,p).castShadow=false;board(p,signTex('nolc',256,160,'#ffffff',[['NO LANE',52,40,'#c8202f'],['CHANGING',108,40,'#c8202f']],'#c8202f'),1.6,1,8.3,2.3,44,0);mk(CYL,0x8a8f96,.08,2,.08,8.3,1,44.1,p);return p}
@@ -1873,7 +1933,7 @@ function drillTick(dt){const id=S.drill,k=S.spd*3.6;S.dT=Math.max(0,S.dT-dt);
     if(ready&&passed){S.dp='Clear! Press Gas to turn left';if(keys.G){dFade();I.dead=1;sayC('Turned left safely ✓','good');done();S.spd=4;setSig(0);return}}
     else S.dp=!inL?'Move to the leftmost lane (signal first)':S.sig!==-1?'Signal LEFT':dl>=10?'Stop at the white line':!passed?'Wait for the oncoming car…':'';
     return}}
-function fire(e){if(e==='tl')spawnTL();else if(e==='solid'||e==='solid2')spawnSolid();else if(e==='box')spawnBox();else if(e==='slow'||e==='slow2')spawnSlow();else if(e==='jeepstop')spawnJeepStop();else if(e==='merge')spawnMerge();else if(e==='amb')spawnAmb();else if(e==='stalled')spawnStalled();else if(e==='enf')spawnEnf(gmode==='school'?'stop':pick(['stop','stop','ovr','wave']));else if(e==='enfg')spawnEnf('ovr');else if(e==='enfr')spawnEnf('wave');else if(e==='phone')phoneEvent()}
+function fire(e){if(e==='tl')spawnTL();else if(e==='solid'||e==='solid2')spawnSolid();else if(e==='box')spawnBox();else if(e==='slow'||e==='slow2')spawnSlow();else if(e==='jeepstop')spawnJeepStop();else if(e==='merge')spawnMerge();else if(e==='amb')spawnAmb();else if(e==='stalled')spawnStalled();else if(e==='enf')spawnEnf(gmode==='school'?'stop':pick(['stop','stop','ovr','wave']));else if(e==='enfg')spawnEnf('ovr');else if(e==='simba')spawnEnf('simba');else if(e==='enfr')spawnEnf('wave');else if(e==='phone')phoneEvent()}
 
 // --- per-frame rule checks ---
 function eduTick(dt){if(S)S.blinkF=0;
@@ -1931,6 +1991,8 @@ function eduTick(dt){if(S)S.blinkF=0;
         if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=.25;if(Math.abs(LX[o.home]-o.x)>2.6||o.z>4||o.z<-40){o.merging=3;o.lane=laneOf(o.x);if(!S.evDone.has('merge')&&!S.endT)good('You avoided the swerving car. A quick honk warns them too.','merge')}}}
     if(o.merging===2){o.x+=(LX[o.home]-o.x)*2.2*dt;if(Math.abs(LX[o.home]-o.x)<.1){o.x=LX[o.home];o.lane=o.home;o.merging=3}}
     if(o.t==='works'&&!S.blinkF){S.blinkF=1;const on=(S.t*2.2)%1<.5;BLINKL.emissiveIntensity=on?3.5:.15;BLINKS.opacity=on?(NIGHT?1:.35):0}
+    if(o.t==='npc'){const h=o.h;o.ph+=dt;if(o.walk){walkPose(h,o.ph*6,.4);if(o.z>12)o.dead=1}else{h.up.position.y=.95+Math.abs(Math.sin(o.ph*5))*.04;if(o.tamb)h.armR.rotation.z=Math.sin(o.ph*14)*.25}
+      if(o.walk&&(o.z<-280))o.dead=1;if(o.sp){o.bubT-=dt;if(o.bubT<=0){o.sp.visible=!o.sp.visible;o.bubT=o.sp.visible?2.2:rnd(1,2.5)}if(!o.walk&&S.spd>2.5&&!o.leave){o.leave=1;o.sp.visible=false}}}
     if(o.t==='alight'){const h=o.h;o.age+=dt;
       if(o.age<0){h.g.visible=false}
       else if(o.ph===0){h.g.visible=true;const k=Math.min(1,o.age/.55);h.g.position.y=.5*(1-k);o.x=o.x0;o.zo=-.1-k*.7;h.g.rotation.y=Math.PI;walkPose(h,o.age*9,.35);h.up.rotation.x=.25*(1-k);if(k>=1){o.ph=1;o.cx=o.x}}
@@ -1940,7 +2002,7 @@ function eduTick(dt){if(S)S.blinkF=0;
     if(o.t==='shelter'&&!o.said&&o.z>-110){o.said=1;sayC('🧥 Riders nagra-raincoat sa ilalim ng flyover. Ingat sa kanan!','warn')}
     if(o.t==='trike'&&!o.said&&o.z>-90){o.said=1;sayC(`Tricycle sa ${ROADN}?! Ingat.`,'warn')}
     if(o.t==='enf'){const ud=o.m.userData;
-      if(!o.wh&&o.z>-110){o.wh=1;whistle();sayC(o.kind==='ovr'?'Green light, pero naka-STOP ang enforcer!':o.kind==='wave'?'Red light, pero kinakawayan ka ng enforcer':'Enforcer ahead: STOP','warn')}
+      if(!o.wh&&o.z>-110){o.wh=1;whistle();sayC(o.kind==='ovr'?'Green light, pero naka-STOP ang enforcer!':o.kind==='wave'?'Red light, pero kinakawayan ka ng enforcer':o.kind==='simba'?'⛪ Simbang Gabi! Maraming tumatawid papuntang simbahan':'Enforcer ahead: STOP','warn')}
       if(o.kind==='wave'&&!o.done){ud.arm.rotation.z=Math.PI*.5+Math.sin(S.t*6)*.4;
         if(o.pz+3<-2.3&&o.z+3>=-2.3){o.done=1;good('You followed the enforcer, not the red light','enfr')}
         else if(S.spd<.6&&o.z>-30&&o.z<-2){o.waitT+=dt;if(o.waitT>3.5&&!o.nag){o.nag=1;whistle();sayC('Go! The enforcer is waving you through','warn');if(A)honk(.1,0,.35,true,true)}if(o.waitT>10){o.done=1;viol('enforcer')}}}
@@ -1966,7 +2028,7 @@ function eduTick(dt){if(S)S.blinkF=0;
 }
 
 // --- missions, results, quiz ---
-function hideAll(){['ovQPick','ovTrail','ovStart','ovMap','ovOver','ovPause','ovBrief','ovResult','ovQuiz'].forEach(id=>$(id).hidden=true)}
+function hideAll(){['ovRecap','ovQPick','ovTrail','ovStart','ovMap','ovOver','ovPause','ovBrief','ovResult','ovQuiz'].forEach(id=>$(id).hidden=true)}
 (()=>{try{if(localStorage.getItem('kamoteSchoolV')!=='2'){const OLD=['belt','signal','amb','stalled','enf','phone','gap','horn','light','lines','box','pass','final'],k=+localStorage.getItem('kamoteSchool')||0;if(k>0)localStorage.setItem('kamoteSchool',MISSIONS.findIndex(m=>m.id===OLD[Math.min(k,13)-1])+1);localStorage.setItem('kamoteSchoolV','2')}}catch(e){}})();
 function schoolSaved(){try{return Math.min(MISSIONS.length,+localStorage.getItem('kamoteSchool')||0)}catch(e){return 0}}
 function updateSchoolBtn(){const k=schoolSaved();$('schoolSub').textContent=k>=MISSIONS.length?`All ${MISSIONS.length} lessons passed 🎓 Replay any lesson`:k?`${k} of ${MISSIONS.length} lessons passed · keep going`:`${MISSIONS.length-MISSIONS.filter(m=>m.drill).length} lessons + ${MISSIONS.filter(m=>m.drill).length} driving drills`}
@@ -2087,7 +2149,7 @@ function scoreCard(p,km,rank){const c=document.createElement('canvas');c.width=c
   g.fillStyle='#fff';g.font='700 30px Rubik,Arial,sans-serif';g.fillText('Can you beat me?',360,690);return c.toDataURL('image/png')}
 async function over(t){if(gmode==='school'){running=false;musicStop();for(const k in keys)keys[k]=0;document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));showResult(false,t==='__viol'?S.failK:(CRASH_RULE[t]||'lane'));return}
   running=false;musicStop();hud();$('kam').classList.remove('on');for(const k in keys)keys[k]=0;document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));
-  const p=Math.floor(S.pts),km=(S.dist/1000).toFixed(2),per=pickPersona(p),rank=per.name;let nb2='';$('goMascot').innerHTML=mascotSVG(per.acc);$('goLine').textContent='"'+per.line+'"';
+  yrTrack(t);const p=Math.floor(S.pts),km=(S.dist/1000).toFixed(2),per=pickPersona(p),rank=per.name;let nb2='';$('goMascot').innerHTML=mascotSVG(per.acc);$('goLine').textContent='"'+per.line+'"';
   if(p>best){best=p;nb2='New high score! ';try{localStorage.setItem('kamoteBestEdsa',best)}catch(e){}}
   $('goTitle').textContent=rank;$('goText').textContent=`${WHY[t]||''} Caught on camera after ${km} km of ${ROADN}. You scored ${p} points.`;renderLesson(t);
   {const n=S.viol.length;let fines=0;for(const v of S.viol)fines+=RULES[v]&&RULES[v].fine||0;
@@ -2113,7 +2175,8 @@ function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hid
   S.ev=gmode==='school'?{}:XWAY?{amb:rnd(50,80),stalled:rnd(35,60),phone:rnd(40,70)}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
   $('belt').hidden=false;$('phone').hidden=true;$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);
-  [RUSH,RUSHL]=gmode==='kamote'?rushNow():[0,''];if(RUSHL)setTimeout(()=>sayC(RUSH>=1?'🚦 Rush hour sa Maynila ngayon: siksikan ang traffic!':'🚗 Medyo busy ang kalsada ngayon','warn'),2200);W.next=gmode==='school'?1e9:rnd(100,200);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?(Math.random()<.15?'rainy':'sunny'):wxPref);if(WX==='rainy'&&gmode!=='school')W.next=rnd(30,50);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
+  [RUSH,RUSHL]=gmode==='kamote'?rushNow():[0,''];if(gmode==='kamote'&&!XWAY&&SEASON.simba&&NIGHT)S.ev.simba=rnd(30,55);
+  if(gmode==='kamote'){const sm=SEASON.nye?'🎆 Manigong Bagong Taon! Ingat sa paputok.':SEASON.uwian?'🧳 Uwian sa probinsya: puno ang mga bus at kalsada':SEASON.xmas?'🎄 Maligayang Pasko! Christmas rush sa kalsada':'';if(sm)setTimeout(()=>sayC(sm,'good'),4200)}if(RUSHL)setTimeout(()=>sayC(RUSH>=1?'🚦 Rush hour sa Maynila ngayon: siksikan ang traffic!':'🚗 Medyo busy ang kalsada ngayon','warn'),2200);W.next=gmode==='school'?1e9:rnd(100,200);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?(Math.random()<.15?'rainy':'sunny'):wxPref);if(WX==='rainy'&&gmode!=='school')W.next=rnd(30,50);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
   if(gmode==='school')say('Seatbelt first!');hud();musicStart()}
 function pause(v){if(!running)return;paused=v;$('ovPause').hidden=!v;if(!v)$('ovMusic').hidden=true;$('pMenu').textContent=gmode==='school'?'Back to lessons':'Change road';for(const k in keys)keys[k]=0;document.querySelectorAll('.ctl .on').forEach(b=>b.classList.remove('on'));if(v)musicStop();else{audioInit();musicStart()}}
 let afterMap=null;function pickMap(fn){afterMap=fn;hideAll();$('ovMap').hidden=false;if(ROADS[ROAD]&&realMode)RTAB=(ROADLIST.find(r=>r.id===ROAD)||{}).reg||'ncr';renderRoads();$('ovMap').scrollTop=0}
@@ -2155,6 +2218,8 @@ addEventListener('keydown',e=>{const kl=e.key.length===1?e.key.toLowerCase():e.k
   else if(e.key===' '){e.preventDefault();if(running)horn();else if(!$('ovStart').hidden||!$('ovOver').hidden)start()}
   else if(e.key==='p'||e.key==='P'||e.key==='Escape')pause(!paused);else if(e.key==='m'||e.key==='M')$('bMute').click();else if(running&&(e.key==='q'||e.key==='Q'))setSig(-1);else if(running&&(e.key==='e'||e.key==='E'))setSig(1);else if((e.key==='b'||e.key==='B')&&!e.repeat)beltDown()});
 addEventListener('keyup',e=>{const kl=e.key.length===1?e.key.toLowerCase():e.key;if(kl==='a'||kl==='d')adUp(kl==='a'?-1:1);if(KM[e.key])keys[KM[e.key]]=0;if(e.key==='b'||e.key==='B')beltUp()});
+$('btnRecap').onclick=yrShow;$('rcBack').onclick=()=>{hideAll();$('ovStart').hidden=false;recapBtn()};
+function recapBtn(){$('btnRecap').hidden=!(SEASON.recap&&yrGet().runs>0)}recapBtn();new MutationObserver(recapBtn).observe($('ovStart'),{attributes:true,attributeFilter:['hidden']});
 $('tmap').addEventListener('click',e=>{e.stopPropagation();$('tmap').classList.toggle('big')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);if(A)A.ctx.suspend()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;adUp(-1);adUp(1)});
