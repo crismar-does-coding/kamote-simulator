@@ -76,9 +76,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 .navm{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--dh) - 10px);z-index:2;padding:3px;border-radius:12px;background:#0c0d10;box-shadow:0 0 0 1.5px #33363d,0 6px 14px #000a;pointer-events:auto;cursor:pointer}
 .navm[hidden]{display:none}.navm::after{content:'';position:absolute;left:50%;bottom:-9px;width:22px;height:9px;transform:translateX(-50%);background:#1a1b1f;border-radius:0 0 6px 6px}
 #tmap{display:block;width:108px;height:72px;border-radius:9px;background:#1b2433;transition:width .2s,height .2s}.navm.big #tmap{width:180px;height:120px}
+.navm .note{position:absolute;left:3px;right:3px;top:3px;bottom:3px;border-radius:9px;background:#f4f4f6;color:#111;display:grid;align-content:center;gap:2px;padding:6px 8px;font:500 11px/1.2 Rubik,sans-serif;text-align:left;animation:notePop .25s ease-out}
+.navm .note[hidden]{display:none}.navm .note b{font-size:11px}.navm .note span{font-size:12px;font-weight:600}.navm .note i{font-style:normal;font-size:9px;color:#c8202f;font-weight:700}
+.navm.msg #tmap{width:180px;height:120px}.navm.msg{box-shadow:0 0 0 2px #fcd116,0 6px 14px #000a;animation:buzz .12s 4}
+@keyframes notePop{from{transform:translateY(-8px);opacity:0}}@keyframes buzz{50%{transform:translateX(calc(-50% + 3px))}}
+body:has(#navm.msg) .toasts{bottom:calc(var(--dh) + 118px)}
 body:has(#navm:not([hidden])) .toasts{bottom:calc(var(--dh) + 70px)}body:has(#navm:not([hidden])) #belt{bottom:calc(var(--dh) + 70px)}
 body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 128px)}body:has(#navm.big) .toasts{bottom:calc(var(--dh) + 118px)}
-#btnRecap{margin:4px auto 0;display:block}#btnRecap[hidden]{display:none}
+#btnRecap{margin:4px auto 0;display:block}
+.vol{display:flex;align-items:center;gap:10px;font:600 14px Rubik,sans-serif;color:#fff;background:#ffffff14;border:1px solid #ffffff30;border-radius:12px;padding:10px 14px;width:min(320px,90vw)}.vol input{flex:1;accent-color:#fcd116;min-height:32px}.vol b{min-width:40px;text-align:right;font-weight:800}#btnRecap[hidden]{display:none}
 .rcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,380px)}.rcard div{background:#ffffff14;border:1px solid #ffffff26;border-radius:14px;padding:12px 8px}.rcard b{display:block;font:400 26px/1.1 Bungee,Impact,sans-serif;color:var(--y)}.rcard span{font:600 13px Rubik,sans-serif;color:#dfe6f5}.rcard .wide{grid-column:1/3}.hearts svg{width:22px;height:22px}.hearts .lost{opacity:.22;filter:grayscale(1)}
 .kamote{position:absolute;top:calc(var(--st) + clamp(128px,28vw,170px));left:50%;transform:translateX(-50%) scale(.8);background:var(--r);color:var(--y);font:400 14px Bungee,sans-serif;padding:6px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
 .kamote.on{opacity:1;transform:translateX(-50%) scale(1)}
@@ -105,7 +111,7 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
   <div class="kamote" id="kam">KAMOTE MODE x2</div>
   <div class="mis" id="mis" hidden><b id="misT"></b><span id="misP"></span></div>
   <div class="phone" id="phone" hidden><b id="phFrom"></b><p id="phMsg"></p><div><button class="rp" id="phReply">Reply</button><button class="ig" id="phIgnore">Ignore</button></div></div>
-  <div class="navm" id="navm" hidden><canvas id="tmap" width="240" height="160" aria-label="Traffic map"></canvas></div>
+  <div class="navm" id="navm" hidden><canvas id="tmap" width="240" height="160" aria-label="Traffic map"></canvas><div class="note" id="note" hidden><b id="noteFrom"></b><span id="noteMsg"></span><i>Driving. Hands off!</i></div></div>
   <div class="toasts" id="toasts"></div>
   <div class="flash" id="flash"></div>
 
@@ -163,6 +169,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .sig{bottom:calc(16px + env(safe-area-inset-bottom) + 68px);left:max(10px,env(safe-area-inset-left))}
   .sig button{height:34px;width:52px}
   #belt{min-height:42px;bottom:calc(var(--dh) + 4px)}
+  /* landscape: phone mount sits low, in the gap between the steering arrows and the wheel, off the windshield */
+  .navm{left:max(calc(env(safe-area-inset-left) + 166px),calc(50% - 252px));transform:none;bottom:calc(8px + env(safe-area-inset-bottom))}.navm::after{display:none}
+  .navm.big #tmap,.navm.msg #tmap{width:150px;height:100px}@keyframes buzz{50%{transform:translateX(3px)}}
+  body:has(#navm:not([hidden])) .toasts,body:has(#navm.msg) .toasts,body:has(#navm.big) .toasts{bottom:calc(var(--dh) - 2px)}body:has(#navm:not([hidden])) #belt{bottom:calc(var(--dh) + 4px)}
 }
 @media (max-width:520px){#belt{font-size:12.5px;line-height:1.15;white-space:normal;text-align:left;gap:7px;min-height:46px}#belt .bring{width:38px;height:38px;flex:none}#belt .bring svg{width:28px;height:28px}}
 .bring{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ce1126}
@@ -382,6 +392,7 @@ body:has(#belt:not([hidden])) .toasts{bottom:calc(var(--dh) + 66px)}
     <h2>Paused</h2>
     <button class="big" id="btnResume">Keep driving</button>
     <button class="ghost" id="pMenu">Menu</button>
+    <label class="vol">🔊 Game volume <input type="range" id="volR" min="0" max="100" step="1" aria-label="Game volume"><b id="volV"></b></label>
     <button class="ghost" id="pOwn">🎧 Use my own music (Spotify, etc.)</button>
     <p class="small" id="pOwnTip">Turns off the game songs so music from Spotify or any app can keep playing while you drive.</p>
   </div>
@@ -940,13 +951,24 @@ function jeepG(){return bake('jeep',B=>{const w=2.2;
     for(const z of[-1.95,1.95])wheelP(B,s*(w/2-.12),.46,z,.46,.34);box(B,'tail',s*.8,.72,2.92,.24,.13,.04)}
   box(B,'chrome',0,1.0,-2.97,1.25,.52,.06);for(let i=0;i<7;i++)box(B,'trim',-.54+i*.18,1.0,-2.99,.04,.44,.02);box(B,'chrome',0,.66,-3.02,w+.1,.18,.22);box(B,'chrome',0,.56,2.98,w+.1,.1,.18);
   box(B,'chrome',0,1.55,-2.75,.12,.04,.5)})}
-function motoG(){return bake('moto',B=>{
+// motorcycle body + rider; angkas adds a pillion passenger with their own materials (keys ending in 2)
+function motoBody(B,angkas){
   for(const z of[-.68,.68])part(B,'rubber',TOR,0,.3,z,.3,.3,.12/.52,0,Math.PI/2,0),part(B,'rim',CYL,0,.3,z,.3,.1,.3,0,0,Math.PI/2);
   part(B,'paint',prof([[-0.72,.62],[-0.86,.84],[-0.3,.92],[0.32,1.0],[0.66,.86],[0.5,.62]],.32,.05),0,0,0);box(B,'trim',0,.46,.05,.26,.28,.5);box(B,'trim',0,.98,.32,.28,.08,.6);
   for(const s of[-1,1])box(B,'chrome',s*.08,.7,-.6,.04,.75,.05,-.3,0,0);box(B,'trim',0,1.12,-.42,.66,.05,.05);box(B,'chrome',0,.55,.55,.08,.08,.5);
   {const h=buildHuman({shirtM:VM.trim,helmet:VM.trim,skin:VM.skin});h.up.rotation.x=-.32;h.legL.rotation.x=h.legR.rotation.x=1.35;h.legL.position.x=-.16;h.legR.position.x=.16;h.legL.userData.kn.rotation.x=h.legR.userData.kn.rotation.x=-1.45;
    h.armL.rotation.x=h.armR.rotation.x=.95;h.armL.rotation.z=-.15;h.armR.rotation.z=.15;h.armL.userData.el.rotation.x=h.armR.userData.el.rotation.x=.35;bakeHuman(B,h,0,.1,.3)}
-box(B,'tail',0,.86,.93,.14,.07,.04);box(B,'head',0,.96,-.72,.14,.1,.05)})}
+
+  // realism: mirrors, exhaust, fender, footpegs, grab rail
+  for(const sx of[-1,1]){box(B,'chrome',sx*.26,1.24,-.47,.02,.24,.02,0,0,sx*-.35);part(B,'trim',CYL,sx*.33,1.37,-.5,.13,.025,.09,Math.PI/2,0,0);box(B,'chrome',sx*.2,.42,.05,.16,.03,.05)}
+  part(B,'chrome',CYL,.17,.4,.5,.09,.72,.09,Math.PI/2,0,0);part(B,'trim',CYL,.17,.43,.88,.11,.08,.11,Math.PI/2,0,0);box(B,'paint',0,.66,-.7,.13,.04,.42,-.25,0,0);
+  if(angkas){box(B,'trim',0,.99,.74,.26,.07,.36);box(B,'chrome',0,1.06,.98,.3,.03,.03);for(const sx of[-1,1])box(B,'chrome',sx*.15,1.04,.86,.03,.03,.22);
+    const h=buildHuman({shirtM:VM.trim,helmet:VM.trim,skin:VM.skin});h.up.rotation.x=-.1;h.legL.rotation.x=h.legR.rotation.x=1.25;h.legL.position.x=-.19;h.legR.position.x=.19;h.legL.userData.kn.rotation.x=h.legR.userData.kn.rotation.x=-1.6;
+    h.armL.rotation.x=h.armR.rotation.x=.75;h.armL.rotation.z=.35;h.armR.rotation.z=-.35;h.armL.userData.el.rotation.x=h.armR.userData.el.rotation.x=.9;
+    h.g.traverse(m=>{if(m.isMesh)m.userData.key=m.userData.key+'2'});bakeHuman(B,h,0,.17,.76)}
+  box(B,'tail',0,.86,.93,.14,.07,.04);box(B,'head',0,.96,-.72,.14,.1,.05)}
+function motoG(){return bake('moto',B=>motoBody(B,false))}
+function motoG2(){return bake('moto2',B=>motoBody(B,true))}
 const MOTOBOX=new T.BoxGeometry(.6,.5,.5);
 const CARMATS=c=>({paint:paintM(c)});
 function carModel(kind){const bl=brakeMat();let c=kind==='taxi'?0xf4f4f4:pick(CARCOL);if(kind==='van')c=pick([0xf2f2f2,0xbfc3c7,0xf2f2f2]);
@@ -1004,9 +1026,12 @@ function jeepModel(){const c=pick(JEEP),bl=brakeMat(),p=inst(jeepG(),{seat:JSEAT
    plateOn(p,0,.72,2.93,.5,.16);
    if(PASSETS.length<8)PASSETS.push(passengerSet());const pm=new T.Mesh(pick(PASSETS),JPASS);pm.castShadow=false;p.add(pm)}
   const s=new T.Sprite(BUB);s.scale.set(3.2,1.2,1);s.position.set(0,4,0);s.visible=false;p.add(s);p.userData.bub=s;p.userData.bl=bl;return{m:p,w:2.2,l:5.8}}
-function motoModel(){const bl=brakeMat(),p=inst(motoG(),{paint:paintM(pick([0x111111,0xd62839,0x1f6fd1,0xbfc3c7])),shirt:paintM(pick([0xf2f2f2,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe4002b]),'matte'),helmet:paintM(pick([0x111111,0xd62839,0xfcd116,0xf2f2f2])),tail:bl});
-  if(Math.random()<.5){const b=new T.Mesh(MOTOBOX,paintM(pick([0x2a9d4b,0xef6f1a,0xe4002b,0x0b8fd6]),'matte'));b.position.set(0,1.32,.78);b.castShadow=true;p.add(b)}
-  plateOn(p,0,.62,.98,.24,.1);p.userData.bl=bl;return{m:p,w:.8,l:1.9}}
+const SKINM=SKINS.map(c=>M(c,{roughness:.75})),SHIRTC=[0xf2f2f2,0x2a9d4b,0xfcd116,0x7b2cbf,0x222222,0xe4002b,0x1f6fd1,0xe76f9a,0x8ecae6],HELMC=[0x111111,0xd62839,0xfcd116,0xf2f2f2,0x1f6fd1,0x7b2cbf];
+function motoModel(angkas){angkas=angkas??Math.random()<.3;const bl=brakeMat(),mats={paint:paintM(pick([0x111111,0xd62839,0x1f6fd1,0xbfc3c7,0x2a9d4b])),shirt:paintM(pick(SHIRTC),'matte'),helmet:paintM(pick(HELMC)),skin:pick(SKINM),tail:bl};
+  if(angkas)Object.assign(mats,{shirt2:paintM(pick(SHIRTC),'matte'),helmet2:paintM(pick(HELMC)),skin2:pick(SKINM),jeans2:paintM(pick([0x2b3f66,0x1d1e22,0x5a4632,0x3b5b8c,0xd9d4c7]),'matte'),glass2:VM.glass,shoe2:VM.shoe});
+  const p=inst(angkas?motoG2():motoG(),mats);
+  if(!angkas&&Math.random()<.5){const b=new T.Mesh(MOTOBOX,paintM(pick([0x2a9d4b,0xef6f1a,0xe4002b,0x0b8fd6]),'matte'));b.position.set(0,1.32,.78);b.castShadow=true;p.add(b)}
+  plateOn(p,0,.62,.98,.24,.1);p.userData.bl=bl;return{m:p,w:.8,l:angkas?2.05:1.9}}
 const stripeTex=cvs(128,64,(g,w,h)=>{for(let x=-64;x<w;x+=32){g.fillStyle='#ff6a00';g.beginPath();g.moveTo(x,h);g.lineTo(x+16,h);g.lineTo(x+48,0);g.lineTo(x+32,0);g.fill()}g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,w,h)});
 const BLOCKERS=new Set(['works','stalled','flood','branch','shelter']);
 const BLINKL=new T.MeshStandardMaterial({color:0x4a2a00,emissive:0xffa000,emissiveIntensity:3}),BLINKS=new T.SpriteMaterial({map:GLOWT,color:0xffb020,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
@@ -1126,7 +1151,7 @@ function audioInit(){
   if(A){if(A.ctx.state!=='running')A.ctx.resume();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let ctx;try{ctx=new AC()}catch(e){return}
   const G=v=>{const g=ctx.createGain();g.gain.value=v;return g},filt=(type,f,q)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;if(q!=null)b.Q.value=q;return b};
-  const master=G(snd==='off'?0:1),comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
+  const master=G(snd==='off'?0:VOL*VOL),comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);
   const sfx=G(snd==='music'?0:1),mus=G(.3);sfx.connect(master);mus.connect(master);
   const len=ctx.sampleRate*2,white=ctx.createBuffer(1,len,ctx.sampleRate),brown=ctx.createBuffer(1,len,ctx.sampleRate);
   {const w=white.getChannelData(0),b=brown.getChannelData(0);let l=0;for(let i=0;i<len;i++){const r=Math.random()*2-1;w[i]=r;l=(l+.02*r)/1.02;b[i]=l*3.5}}
@@ -1238,8 +1263,11 @@ const SND_ICON={all:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.
   music:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M17 5v8.3a2.3 2.3 0 1 0 1.6 2.2V8.5H22V5z"/></svg>',
   off:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M15.5 9.2l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>'};
 const SND_LABEL={all:'Sound on',music:'Sound on',off:'Silent'};
-function applySnd(){muted=snd==='off';if(A){A.master.gain.setTargetAtTime(muted?0:1,A.ctx.currentTime,.05);A.sfx.gain.setTargetAtTime(snd==='music'?0:1,A.ctx.currentTime,.05)}songEl.muted=muted;
+let VOL=.8;try{const v=localStorage.getItem('kamoteVol');if(v!=null)VOL=Math.max(0,Math.min(1,+v))}catch(e){}
+function applySnd(){muted=snd==='off';if(A){A.master.gain.setTargetAtTime(muted?0:VOL*VOL,A.ctx.currentTime,.05);A.sfx.gain.setTargetAtTime(snd==='music'?0:1,A.ctx.currentTime,.05)}songEl.muted=muted;try{songEl.volume=VOL}catch(e){}
   const b=$('bMute');b.innerHTML=SND_ICON[snd];b.setAttribute('aria-label','Sound: '+SND_LABEL[snd]);b.title=SND_LABEL[snd]}
+{const r=$('volR'),v=$('volV'),sync=()=>{r.value=Math.round(VOL*100);v.textContent=Math.round(VOL*100)+'%'};sync();
+  r.addEventListener('input',()=>{VOL=r.value/100;sync();if(VOL>0&&snd==='off'){snd='all';syncSoundBtns()}audioInit();applySnd();try{localStorage.setItem('kamoteVol',VOL)}catch(e){}})}
 $('bMute').addEventListener('click',()=>{snd=snd==='off'?'all':'off';audioInit();applySnd();try{localStorage.setItem('kamoteSnd',snd)}catch(e){}if(running&&typeof sayC==='function')sayC(SND_LABEL[snd],'good');syncSoundBtns()});
 applySnd();
 setTimeout(syncSoundBtns,0);
@@ -1452,7 +1480,7 @@ function tmapLevel(seg,n,me,slot){let h=Math.sin(seg*12.9898+slot*78.233)*43758.
   let v=.18+.42*h*.6+.3*h2*.6+RUSH*.32;if(WX==='rainy')v+=.12;
   const ahead=(seg-me+n)%n;if(ahead<=2){let slow=0,cnt=0;for(const o of S.obs)if(o.ai&&!o.nocol&&o.z<0&&o.z>-140){cnt++;if(o.v<4)slow++}const meas=Math.min(1,slow/5+cnt/30+(S.spd<2&&cnt>3?.35:0));v=ahead===0?meas:(v+meas)/2}
   return Math.max(0,Math.min(1,v))}
-function tmapTick(){const c=$('tmap'),box=$('navm');const on=realOn()&&!!OSM&&!S.drill&&running;if(box.hidden===on)box.hidden=!on;if(!on)return;
+function tmapTick(){const c=$('tmap'),box=$('navm');const map=realOn()&&!!OSM&&!S.drill&&running,on=map||(!!S.phone&&running);if(box.hidden===on)box.hidden=!on;if(!map)return;
   if(S.t-TM.t<.5&&TM.t)return;TM.t=S.t;const P=tmapShape();if(!P){box.hidden=true;return}
   const g=c.getContext('2d'),W=c.width,HH=c.height,f=(((S.dist+OSM_START)%OSM.L)+OSM.L)%OSM.L/OSM.L,n=48,me=Math.floor(f*n),slot=Math.floor(Date.now()/120000);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
@@ -1564,7 +1592,7 @@ const MISSIONS=[
   {id:'amb',title:'Give way to the ambulance',brief:'An ambulance will come up behind you. Check your mirrors, signal and move out of its lane.',rule:'ambulance',ev:{amb:7},ev0:'amb'},
   {id:'stalled',title:'Stalled car ahead',brief:'A car has broken down ahead. Spot its red warning triangle, signal and pass it in another lane.',rule:'stalled',ev:{stalled:2},ev0:'stalled'},
     {id:'enf',title:'Obey the traffic enforcer',brief:'An enforcer will stop traffic for people crossing. Stop before the white line and wait for the go signal.',rule:'enforcer',ev:{enf:2},ev0:'enf'},
-  {id:'phone',title:'Phone down',brief:'Your phone will buzz while you drive. Do not reply.',rule:'phone',ev:{phone:6},ev0:'phone'},
+  {id:'phone',title:'Phone down',brief:'Your phone on the dashboard will buzz with a message while you drive. Do not touch it: let it go away on its own.',rule:'phone',ev:{phone:6},ev0:'phone'},
   {id:'gap',title:'Keep your distance',brief:'Heavy traffic ahead. Drive 800 m and stay 2–3 seconds behind the car in front. No tailgating.',rule:'tail',dist:800},
   {id:'d_estop',drill:1,wx:'sunny',title:'Drill: Emergency stop',brief:'Get up to 40 km/h. Somewhere ahead, a ball will roll into your lane. Brake hard and straight and stop before it. Don\'t swerve. Do it 2 times.',rule:'estop'},
   {id:'horn',title:'Easy on the horn',brief:'1) A jeepney will stop in your lane to load passengers. Be patient: wait or change lanes with a signal. Don\'t honk! 2) Then a car will swerve into your lane. That IS real danger: tap the horn to warn it.',rule:'horn',ev:{jeepstop:3,merge:24}},
@@ -1755,9 +1783,9 @@ function buckle(){if(!S||S.belt)return;S.belt=true;S.beltAt=performance.now();be
 for(const [id,d] of[['sigL',-1],['sigR',1]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();audioInit();setSig(d)});
 {const b=$('belt');b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}beltDown()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,beltUp));b.addEventListener('contextmenu',e=>e.preventDefault())}
 const MSGS=[['Nanay','Anak, nasaan ka na? Pauwi ka na ba?'],['Boss','Can you hop on a quick call?'],['Barkada','G ka mamaya? Reply ASAP!'],['Delivery','Your parcel is out for delivery.'],['Ate','Pasabuy naman ng milk tea!']];
-function phoneEvent(){if(S.phone)return;const m=pick(MSGS);$('phFrom').textContent=m[0];$('phMsg').textContent=m[1];$('phone').hidden=false;S.phone={t:6};
+function phoneEvent(){if(S.phone)return;const m=pick(MSGS);$('noteFrom').textContent=m[0];$('noteMsg').textContent=m[1];$('note').hidden=false;$('navm').hidden=false;$('navm').classList.add('msg');S.phone={t:6};
   tone({f0:880,dur:.12,gain:.12});tone({f0:1320,dur:.15,gain:.12,delay:.14});if(navigator.vibrate)try{navigator.vibrate([80,60,80])}catch(e){}}
-function phoneAnswer(reply){if(!S.phone)return;S.phone=null;$('phone').hidden=true;if(reply)viol('phone');else good('Phone can wait. Good!','phone')}
+function phoneAnswer(reply){if(!S.phone)return;S.phone=null;$('phone').hidden=true;$('note').hidden=true;$('navm').classList.remove('msg');if(reply){sayC('📵 Bawal mag-cellphone habang nagda-drive!','warn');viol('phone')}else good('Phone can wait. Good!','phone')}
 $('phReply').addEventListener('click',()=>phoneAnswer(true));$('phIgnore').addEventListener('click',()=>phoneAnswer(false));
 function hornRule(){let ok=false;for(const o of S.obs){if(o.merging===1&&o.drift&&Math.abs(o.z)<30){ok=true;o.merging=2;o.lane=o.home;good('Good honk! That was real danger.','merge')}else if(!(o.jeepstop&&o.stopped)&&(o.ai||o.t==='stalled')&&Math.abs(o.x-S.x)<2.2&&o.z<-1&&o.z>-28&&(o.v<S.spd||o.stopped))ok=true}
   if(!ok&&S.hornCD<=0){S.hornCD=4;viol('horn')}}
@@ -1981,7 +2009,7 @@ function eduTick(dt){if(S)S.blinkF=0;
       const ph=an?S.t*14+o.cv*9:(o.wph=(o.wph||0)+dt*o.cv*(o.spook?1.8:1)*(o.age==='child'?4.6:o.age==='adult'?4.6:6)),mv=o.cross===1;
       if(an){const L=o.m.userData.legs;L.forEach((g,i)=>{const a=mv?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0)):0;g.rotation.x=a*.55;g.userData.kn.rotation.x=(i>1?-1:1)*Math.max(0,a)*.6});o.m.userData.tail.rotation.z=Math.sin(S.t*12)*.5}
       else{const st=o.h.up.rotation.x;walkPose(o.h,mv?ph:0,mv?(o.age==='lola'||o.age==='lolo'?.24:o.age==='child'?.6:.42):0);o.h.up.rotation.x=st;if(o.age==='child'&&mv){const r=o.dir>0,arm=r?o.h.armR:o.h.armL;arm.rotation.x=-.15;arm.rotation.z=(r?1:-1)*(1.75+Math.sin(S.t*3)*.08);arm.userData.el.rotation.x=0}else if(o.h){o.h.armR.rotation.z=o.h.armL.rotation.z=0}}
-      if(o.pz<0&&o.z>=0&&!o.okd&&!o.hitd&&o.cross===1){o.okd=1;good(o.t==='dog'?'Nakaiwas ka sa aso':o.t==='cat'?'Nakaiwas ka sa pusa':'You let the kid cross',o.t==='cat'?'dog':o.t)}}
+      if(o.pz<0&&o.z>=0&&!o.okd&&!o.hitd&&o.cross===1){o.okd=1;good(o.t==='dog'?'Nakaiwas ka sa aso':o.t==='cat'?'Nakaiwas ka sa pusa':o.age==='child'?'You let the kid cross':'You let the pedestrian cross',o.t==='cat'?'dog':o.t)}}
     if(o.t==='wrong'){let blk=null;for(const q of S.obs)if(q!==o&&!q.nocol&&!q.dead&&q.t!=='coin'&&q.t!=='flood'&&q.z>o.z-1&&q.z-q.l/2-o.z<13&&Math.abs(q.x-o.x)<(q.w+o.w)/2+.5&&(!blk||q.z<blk.z))blk=q;
       const fitsL=blk&&(blk.x-blk.w/2)-(-7.05)>o.w+.15,tx=!blk?-5.75:fitsL?Math.max(-6.65,blk.x-blk.w/2-o.w/2-.2):blk.x+blk.w/2+o.w/2+.25;
       const free=x=>!S.obs.some(q=>q!==o&&q!==blk&&!q.nocol&&q.t!=='coin'&&q.t!=='flood'&&Math.abs(q.z-o.z)<(q.l+o.l)/2+1.5&&Math.abs(q.x-x)<(q.w+o.w)/2+.1);
@@ -2007,7 +2035,8 @@ function eduTick(dt){if(S)S.blinkF=0;
       if(o.walk&&(o.z<-280))o.dead=1;if(o.sp){o.bubT-=dt;if(o.bubT<=0){o.sp.visible=!o.sp.visible;o.bubT=o.sp.visible?2.2:rnd(1,2.5)}if(!o.walk&&S.spd>2.5&&!o.leave){o.leave=1;o.sp.visible=false}}}
     if(o.t==='alight'){const h=o.h;o.age+=dt;
       if(o.age<0){h.g.visible=false}
-      else if(o.ph===0){h.g.visible=true;const k=Math.min(1,o.age/.55);h.g.position.y=.5*(1-k);o.x=o.x0;o.zo=-.1-k*.7;h.g.rotation.y=Math.PI;walkPose(h,o.age*9,.35);h.up.rotation.x=.25*(1-k);if(k>=1){o.ph=1;o.cx=o.x}}
+      else if(o.ph===0){h.g.visible=true;const k=Math.min(1,o.age/.55);h.g.position.y=.5*(1-k);o.x=o.x0;o.zo=-.1-k*.7;h.g.rotation.y=Math.PI;walkPose(h,o.age*9,.35);h.up.rotation.x=.25*(1-k);if(k>=1){// off the jeep: now a real pedestrian crossing to the curb (traffic stops, you can hit them)
+        Object.assign(o,{t:'ped',age:'adult',dir:1,cv:rnd(1.15,1.4),cross:1,nocol:0,w:.55,l:.5,wph:0});h.g.rotation.y=0;o.m.rotation.y=-Math.PI/2}}
       else if(o.ph===1){h.g.rotation.y=-Math.PI/2;o.wk+=dt;o.x+=1.25*dt;walkPose(h,o.wk*6.5,.42);if(o.x>=o.curb){o.x=o.curb;o.ph=2;h.g.rotation.y=Math.PI*(Math.random()<.5?.15:-.85)}}
       else walkPose(h,0,0);
       if(o.ph<2)o.z=o.j&&S.obs.includes(o.j)&&o.ph===0?o.j.z+o.j.l/2+.25-o.zo:o.z;h.g.position.x=0}
@@ -2185,7 +2214,7 @@ $('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=sha
 
 function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:XWAY?{amb:rnd(50,80),stalled:rnd(35,60),phone:rnd(40,70)}:{amb:rnd(50,80),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
-  $('belt').hidden=false;$('phone').hidden=true;$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
+  $('belt').hidden=false;$('phone').hidden=true;$('note').hidden=true;$('navm').classList.remove('msg');$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);
   [RUSH,RUSHL]=gmode==='kamote'?rushNow():[0,''];if(gmode==='kamote'&&!XWAY&&SEASON.simba&&NIGHT)S.ev.simba=rnd(30,55);
   if(gmode==='kamote'){const sm=SEASON.nye?'🎆 Manigong Bagong Taon! Ingat sa paputok.':SEASON.uwian?'🧳 Uwian sa probinsya: puno ang mga bus at kalsada':SEASON.xmas?'🎄 Maligayang Pasko! Christmas rush sa kalsada':'';if(sm)setTimeout(()=>sayC(sm,'good'),4200)}if(RUSHL)setTimeout(()=>sayC(RUSH>=1?'🚦 Rush hour sa Maynila ngayon: siksikan ang traffic!':'🚗 Medyo busy ang kalsada ngayon','warn'),2200);W.next=gmode==='school'?1e9:rnd(100,200);applyWeather(gmode==='school'&&MISSIONS[mi].wx?MISSIONS[mi].wx:gmode==='school'&&MISSIONS[mi].dist?'sunny':wxPref==='random'?(Math.random()<.15?'rainy':'sunny'):wxPref);if(WX==='rainy'&&gmode!=='school')W.next=rnd(30,50);if(WX==='rainy')setTimeout(()=>running&&sayC('Rain: slow down, keep a bigger gap','warn'),1800);$('mis').hidden=gmode!=='school';setSig(0);
@@ -2232,7 +2261,7 @@ addEventListener('keydown',e=>{const kl=e.key.length===1?e.key.toLowerCase():e.k
 addEventListener('keyup',e=>{const kl=e.key.length===1?e.key.toLowerCase():e.key;if(kl==='a'||kl==='d')adUp(kl==='a'?-1:1);if(KM[e.key])keys[KM[e.key]]=0;if(e.key==='b'||e.key==='B')beltUp()});
 $('btnRecap').onclick=yrShow;$('rcBack').onclick=()=>{hideAll();$('ovStart').hidden=false;recapBtn()};
 function recapBtn(){$('btnRecap').hidden=!(SEASON.recap&&yrGet().runs>0)}recapBtn();new MutationObserver(recapBtn).observe($('ovStart'),{attributes:true,attributeFilter:['hidden']});
-$('navm').addEventListener('click',e=>{e.stopPropagation();$('navm').classList.toggle('big')});
+$('navm').addEventListener('click',e=>{e.stopPropagation();if(S&&S.phone&&running){phoneAnswer(true);return}$('navm').classList.toggle('big')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);if(A)A.ctx.suspend()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;adUp(-1);adUp(1)});
 
