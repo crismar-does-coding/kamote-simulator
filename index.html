@@ -129,7 +129,11 @@ body:has(#navm:not([hidden])):has(#belt:not([hidden])) .toasts{bottom:calc(var(-
 .homefoot .info{position:static;flex:none;max-width:none}
 .homefoot .hmus{flex:none;width:46px;min-height:46px;border-radius:16px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font:700 19px Rubik,sans-serif;cursor:pointer;position:relative}
 .homefoot .hmus.off{opacity:.55}.homefoot .hmus.off::after{content:'';position:absolute;left:11px;right:11px;top:50%;height:2px;background:#fff;transform:rotate(-40deg)}
-.homefoot .hmus.on{animation:hbeat .9s ease-in-out infinite alternate}@keyframes hbeat{from{box-shadow:0 0 0 0 #ffd84a00}to{box-shadow:0 0 0 4px #ffd84a33}}
+.homefoot .hmus.on{animation:hbeat .9s ease-in-out infinite alternate}@keyframes hbeat{from{box-shadow:inset 0 0 0 1px #ffd84a00;color:#fff}to{box-shadow:inset 0 0 0 2px #ffd84a99;color:#ffd84a}}
+.homefoot .hmus,.homefoot .info summary{width:50px!important;height:50px!important;min-height:0!important;padding:0;border-radius:15px!important;border:1px solid #ffffff2e!important;background:#ffffff14;font-size:19px!important;box-sizing:border-box;margin:0}
+.homefoot .hmus,.homefoot .info{align-self:center}
+.homefoot .info{display:flex;height:50px;gap:0}
+.homefoot .info summary{display:grid;place-items:center}
 .homefoot .info summary{width:46px;height:100%;min-height:46px;box-sizing:border-box;border-radius:16px;border:1px solid #ffffff2e;background:#ffffff14;font-size:17px}
 .homefoot .info[open] summary{visibility:hidden}
 .infx{position:absolute;top:-14px;right:-6px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:#111;font:700 16px/1 Rubik,sans-serif;box-shadow:0 4px 10px #0008;cursor:pointer;z-index:2}
