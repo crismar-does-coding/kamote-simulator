@@ -866,7 +866,7 @@ function rearTexJeep(c){return texs['jr'+c]||(texs['jr'+c]=cvs(256,212,(g,w,h)=>
 const bc=document.createElement('canvas');bc.width=256;bc.height=96;{const b=bc.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#111';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Para po!',128,40)}
 const BUB=new T.SpriteMaterial({map:new T.CanvasTexture(bc),fog:false});
 const bubMat=t=>{const c=document.createElement('canvas');c.width=256;c.height=96;const b=c.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#111';b.font='bold 38px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText(t,128,40);return new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false})};
-const BUBS={bantay:bubMat('Bantay! Balik!'),namamasko:bubMat('Namamasko po! 🎶'),sampaguita:bubMat('Sampaguita po!'),tubig:bubMat('Tubig! Tubig!'),mani:bubMat('Mani, mani!'),para:BUB,bayad:bubMat('Bayad po!'),sukli:bubMat('Sukli po?'),lugar:bubMat('Sa tabi lang!')};
+const BUBS={ay:bubMat('Ay kabayo! 😳'),grabe:bubMat('Grabe naman! 😒'),busina:bubMat('Busina pa more! 🙄'),bantay:bubMat('Bantay! Balik!'),namamasko:bubMat('Namamasko po! 🎶'),sampaguita:bubMat('Sampaguita po!'),tubig:bubMat('Tubig! Tubig!'),mani:bubMat('Mani, mani!'),para:BUB,bayad:bubMat('Bayad po!'),sukli:bubMat('Sukli po?'),lugar:bubMat('Sa tabi lang!')};
 const ARAY=(()=>{const c=document.createElement('canvas');c.width=256;c.height=96;const b=c.getContext('2d');b.fillStyle='#fff';b.beginPath();b.roundRect?b.roundRect(4,4,248,70,30):b.rect(4,4,248,70);b.fill();b.beginPath();b.moveTo(110,72);b.lineTo(128,94);b.lineTo(146,72);b.fill();b.fillStyle='#d62828';b.font='bold 40px Rubik,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('Aray ko!',128,40);return new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false,depthTest:false})})();
 // push vertices of a vehicle model inward around an impact point (local coords): a visible dent
 function dentModel(m,ix,iz,dir,R=.95,D=.3){m.traverse(c=>{if(!c.isMesh||c.geometry===PLANE||!c.geometry.attributes.position)return;
@@ -1396,9 +1396,11 @@ function sideHit(left){S.lives--;S.inv=1.8;S.spd*=.35;S.shake=.45;S.x=left?-5.3:
   $('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60);if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}
   if(S.lives<=0)endRun(left?'barrier':'curb')}
 function horn(){if(!running||paused)return;honk(.16,0,.42,false,false);hornRule();if(S.horn>0)return;S.horn=2;
-  for(const o of S.obs){if(o.z<-70||o.z>0)continue;
-    if(o.t==='jeep'&&o.stopped){o.stopped=0;o.stopT=rnd(5,9);o.v=11}
-    if(o.ai&&o.t!=='jeep'&&o.t!=='amb'&&o.lane===laneOf(S.x)){const nl=o.lane+(o.lane<3&&(o.lane===0||Math.random()<.5)?1:-1);if(!S.obs.some(q=>q!==o&&q.lane===nl&&Math.abs(q.z-o.z)<10))o.tl=nl;o.brk=0}}}
+  // real drivers rarely move over for a horn: sometimes they honk back; people nearby react
+  let back=false;for(const o of S.obs){if(o.z<-70||o.z>4)continue;
+    if(o.ai&&o.t!=='amb'&&o.lane===laneOf(S.x)&&o.z<0&&!back&&Math.random()<.3){back=true;setTimeout(()=>{if(A)honk(.09,clamp((o.x-S.x)/8,-1,1),.28,true,true);if(running)sayC(pick(['Beep beep! 😤','Ano ba?! 🙄','Saan ka pupunta? 😒']),'warn')},rnd(350,800))}
+    if((o.t==='ped'||o.t==='dog'||o.t==='cat')&&o.cross===1&&o.z<0&&o.z>-40)o.hurry=1;
+    if(o.t==='npc'&&o.z>-30&&o.z<3)npcStartle(o)}}
 
 function update(dt){
   S.t+=dt;
@@ -1902,9 +1904,13 @@ function dogBolt(o){o.bolted=1;const d=o.dog;o.m.remove(d);o.m.remove(o.leash);o
   setTimeout(()=>{if(!S.obs.includes(o)||o.dead)return;// owner dashes into the road after the dog: a real pedestrian now
     Object.assign(o,{t:'ped',age:'adult',dir:-1,cv:rnd(2.4,2.9),cross:1,nocol:0,w:.55,l:.5,wph:0,x:7.0,side:0,walk:0});o.h.g.rotation.y=0;o.m.rotation.y=Math.PI/2;if(o.sp){o.sp.visible=true}},700);return c}
 // crossing pedestrians (and dogs) walk around vehicles in their way instead of through them
+function toSidewalk(o){const toward=Math.random()<.5;o.t='npc';o.cross=2;o.nocol=1;o.side=1;o.walk=true;o.hurry=0;o.x=rnd(7.9,9.1);o.v=toward?-rnd(1,1.3):rnd(1,1.3);o.ph=0;
+  o.m.rotation.y=0;o.h.g.rotation.y=toward?Math.PI:0;o.h.g.position.set(0,0,0);if(!('sp' in o))o.sp=null;o.bubT=1e9}
+function npcStartle(o){if(o.look>0)return;o.look=rnd(1,1.6);o.v0=o.v0??o.v;o.v=0;
+  if(Math.random()<.55){if(!o.sp){o.sp=new T.Sprite(BUBS.ay);o.sp.scale.set(1.5,.56,1);o.sp.position.set(0,2.65,0);o.m.add(o.sp)}o.sp.material=pick([BUBS.ay,BUBS.grabe,BUBS.busina]);o.sp.visible=true;o.bubT=1.8;o.once=1}}
 function pedBlock(o,x){const pad=.25;if(S.spd<1.5&&Math.abs(S.x-x)<(1.8+o.w)/2+pad&&o.z>-2.3-o.l/2-pad&&o.z<2.4+o.l/2+pad)return{x:S.x,z:.05,w:1.8,l:4.7};
   for(const q of S.obs)if(q!==o&&!q.nocol&&(q.ai||q.t==='stalled'||q.t==='works'||q.split)&&q.w>0&&Math.abs(q.x-x)<(q.w+o.w)/2+pad&&Math.abs(q.z-o.z)<(q.l+o.l)/2+pad)return q;return null}
-function pedStep(o,dt){const sp=o.cv*(o.spook?1.8:1)*dt,nx=o.x+o.dir*sp,b=pedBlock(o,nx);
+function pedStep(o,dt){const sp=o.cv*(o.spook?1.8:o.hurry?1.6:1)*dt,nx=o.x+o.dir*sp,b=pedBlock(o,nx);
   if(!b||o.spook){o.x=nx;o.det=0;o.m.rotation.y=o.dir>0?-Math.PI/2:Math.PI/2;return}
   if(!o.det)o.det=o.z>b.z?1:-1;  // go round the nearer end
   o.z+=o.det*sp;o.m.rotation.y=o.det>0?Math.PI:0}
@@ -2055,7 +2061,7 @@ function eduTick(dt){if(S)S.blinkF=0;
         if(o.h)walkPose(o.h,0,0);continue}
       const go=o.cross===1||(o.cross===0&&o.z>-200&&-o.z/Math.max(S.spd,4)<(o.t==='dog'?2.6:o.t==='cat'?2.2:4.2));
       if(go&&o.cross===0){o.cross=1;if(o.t==='dog'&&A)tone({type:'square',f0:520,f1:380,dur:.12,gain:.05,lp:1500});}
-      if(o.cross===1){pedStep(o,dt);if(Math.abs(o.x)>7.2){o.cross=2;o.m.visible=false;o.nocol=1}}
+      if(o.cross===1){pedStep(o,dt);if(o.fromJeep&&o.x>7.2){toSidewalk(o)}else if(Math.abs(o.x)>7.2){o.cross=2;o.m.visible=false;o.nocol=1}}
       const ph=an?S.t*14+o.cv*9:(o.wph=(o.wph||0)+dt*o.cv*(o.spook?1.8:1)*(o.age==='child'?4.6:o.age==='adult'?4.6:6)),mv=o.cross===1;
       if(an){const L=o.m.userData.legs;L.forEach((g,i)=>{const a=mv?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0)):0;g.rotation.x=a*.55;g.userData.kn.rotation.x=(i>1?-1:1)*Math.max(0,a)*.6});o.m.userData.tail.rotation.z=Math.sin(S.t*12)*.5}
       else{const st=o.h.up.rotation.x;walkPose(o.h,mv?ph:0,mv?(o.age==='lola'||o.age==='lolo'?.24:o.age==='child'?.6:.42):0);o.h.up.rotation.x=st;if(o.age==='child'&&mv){const r=o.dir>0,arm=r?o.h.armR:o.h.armL;arm.rotation.x=-.15;arm.rotation.z=(r?1:-1)*(1.75+Math.sin(S.t*3)*.08);arm.userData.el.rotation.x=0}else if(o.h){o.h.armR.rotation.z=o.h.armL.rotation.z=0}}
@@ -2081,12 +2087,13 @@ function eduTick(dt){if(S)S.blinkF=0;
         if(o.m.userData.bl)o.m.userData.bl.emissiveIntensity=.25;if(Math.abs(LX[o.home]-o.x)>2.6||o.z>4||o.z<-40){o.merging=3;o.lane=laneOf(o.x);if(!S.evDone.has('merge')&&!S.endT)good('You avoided the swerving car. A quick honk warns them too.','merge')}}}
     if(o.merging===2){o.x+=(LX[o.home]-o.x)*2.2*dt;if(Math.abs(LX[o.home]-o.x)<.1){o.x=LX[o.home];o.lane=o.home;o.merging=3}}
     if(o.t==='works'&&!S.blinkF){S.blinkF=1;const on=(S.t*2.2)%1<.5;BLINKL.emissiveIntensity=on?3.5:.15;BLINKS.opacity=on?(NIGHT?1:.35):0}
-    if(o.t==='npc'){const h=o.h;o.ph+=dt;if(o.dog){const L=o.dog.userData.legs;if(L)L.forEach((g,i)=>g.rotation.x=Math.sin(o.ph*12+(i%2?Math.PI:0))*.5);if(o.bolt&&!o.bolted&&o.z>-60&&o.z<-26&&S.spd>3&&!S.endT)dogBolt(o)}if(o.walk){if(o.jog){walkPose(h,o.ph*10.5,.75);h.up.rotation.x=-.18;h.armL.userData.el.rotation.x=h.armR.userData.el.rotation.x=-1.4}else walkPose(h,o.ph*6,.4);if(o.umb){h.armR.rotation.x=-.9;h.armR.rotation.z=.25;h.armR.userData.el.rotation.x=-.9}if(o.chase)walkPose(h,o.ph*11,.8);if(o.z>12)o.dead=1}else{h.up.position.y=.95+Math.abs(Math.sin(o.ph*5))*.04;if(o.tamb)h.armR.rotation.z=Math.sin(o.ph*14)*.25}
-      if(o.walk&&(o.z<-280))o.dead=1;if(o.sp){o.bubT-=dt;if(o.bubT<=0){o.sp.visible=!o.sp.visible;o.bubT=o.sp.visible?2.2:rnd(1,2.5)}if(!o.walk&&S.spd>2.5&&!o.leave){o.leave=1;o.sp.visible=false}}}
+    if(o.t==='npc'&&o.look>0){const h=o.h;o.look-=dt;walkPose(h,0,0);h.head.rotation.y=(o.h.g.rotation.y?-1:1)*.9;if(o.look<=0){h.head.rotation.y=0;o.v=o.v0}}
+    else if(o.t==='npc'){const h=o.h;o.ph+=dt;if(o.dog){const L=o.dog.userData.legs;if(L)L.forEach((g,i)=>g.rotation.x=Math.sin(o.ph*12+(i%2?Math.PI:0))*.5);if(o.bolt&&!o.bolted&&o.z>-60&&o.z<-26&&S.spd>3&&!S.endT)dogBolt(o)}if(o.walk){if(o.jog){walkPose(h,o.ph*10.5,.75);h.up.rotation.x=-.18;h.armL.userData.el.rotation.x=h.armR.userData.el.rotation.x=-1.4}else walkPose(h,o.ph*6,.4);if(o.umb){h.armR.rotation.x=-.9;h.armR.rotation.z=.25;h.armR.userData.el.rotation.x=-.9}if(o.chase)walkPose(h,o.ph*11,.8);if(o.z>12)o.dead=1}else{h.up.position.y=.95+Math.abs(Math.sin(o.ph*5))*.04;if(o.tamb)h.armR.rotation.z=Math.sin(o.ph*14)*.25}
+      if(o.walk&&(o.z<-280))o.dead=1;if(o.sp){o.bubT-=dt;if(o.bubT<=0){if(o.once){o.sp.visible=false;o.bubT=1e9;o.once=0}else{o.sp.visible=!o.sp.visible;o.bubT=o.sp.visible?2.2:rnd(1,2.5)}}if(!o.walk&&S.spd>2.5&&!o.leave){o.leave=1;o.sp.visible=false}}}
     if(o.t==='alight'){const h=o.h;o.age+=dt;
       if(o.age<0){h.g.visible=false}
       else if(o.ph===0){h.g.visible=true;const k=Math.min(1,o.age/.55);h.g.position.y=.5*(1-k);o.x=o.x0;o.zo=-.1-k*.7;h.g.rotation.y=Math.PI;walkPose(h,o.age*9,.35);h.up.rotation.x=.25*(1-k);if(k>=1){// off the jeep: now a real pedestrian crossing to the curb (traffic stops, you can hit them)
-        Object.assign(o,{t:'ped',age:'adult',dir:1,cv:rnd(1.15,1.4),cross:1,nocol:0,w:.55,l:.5,wph:0});h.g.rotation.y=0;o.m.rotation.y=-Math.PI/2}}
+        Object.assign(o,{t:'ped',age:'adult',dir:1,cv:rnd(1.15,1.4),cross:1,nocol:0,w:.55,l:.5,wph:0,fromJeep:1});h.g.rotation.y=0;o.m.rotation.y=-Math.PI/2}}
       else if(o.ph===1){h.g.rotation.y=-Math.PI/2;o.wk+=dt;o.x+=1.25*dt;walkPose(h,o.wk*6.5,.42);if(o.x>=o.curb){o.x=o.curb;o.ph=2;h.g.rotation.y=Math.PI*(Math.random()<.5?.15:-.85)}}
       else walkPose(h,0,0);
       if(o.ph<2)o.z=o.j&&S.obs.includes(o.j)&&o.ph===0?o.j.z+o.j.l/2+.25-o.zo:o.z;h.g.position.x=0}
