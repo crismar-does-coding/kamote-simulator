@@ -86,7 +86,7 @@ module.exports = async (req, res) => {
     const flat = r[0] || [], ids = [], scores = [];
     for (let i = 0; i < flat.length; i += 2) { ids.push(flat[i]); scores.push(+flat[i + 1]); }
     const names = ids.length ? (await redis([['HMGET', 'ks:names', ...ids]]))[0] : [];
-    const top = ids.map((x, i) => ({ n: names[i] || 'Driver-' + x.slice(-4), s: scores[i], me: x === id }));
+    const top = ids.map((x, i) => ({ n: names[i] || 'Kamote-' + x.slice(-4), s: scores[i], me: x === id }));
     res.setHeader('Cache-Control', id ? 'no-store' : 'public, s-maxage=15, stale-while-revalidate=60');
     return res.status(200).json({ top, me: id && r[1] != null ? { r: r[1] + 1, s: +r[2] } : null, week: wk });
   } catch (e) {
