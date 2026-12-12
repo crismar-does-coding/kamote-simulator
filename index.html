@@ -2702,11 +2702,14 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;let id=nul
   b.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();id=e.pointerId;try{b.setPointerCapture(id)}catch(_){}keys[k]=1;b.classList.add('on')});
   const off=e=>{if(id!==null&&e.pointerId!==id)return;id=null;keys[k]=0;b.classList.remove('on')};
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
-document.querySelectorAll('.ped').forEach(el=>{const k=el.dataset.p,pc=$('pGpct');let id=null,y0=0,v0=0,H=1;
+document.querySelectorAll('.ped').forEach(el=>{const k=el.dataset.p,pc=$('pGpct');let id=null,y0=0,H=1;
   const set=v=>{v=clamp(v,0,1);keys[k]=v;el.style.setProperty('--p',v);el.classList.toggle('on',v>0);el.setAttribute('aria-valuenow',Math.round(v*100));if(k==='G')pc.textContent=v?Math.round(v*100)+'%':''};
-  el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}const r=el.getBoundingClientRect();H=r.height*.55;y0=e.clientY;v0=.4+.6*clamp((r.bottom-e.clientY)/r.height,0,1);set(v0)});
-  el.addEventListener('pointermove',e=>{if(id===null||e.pointerId!==id)return;set(Math.max(.08,v0+(y0-e.clientY)/H))});
-  const off=e=>{if(id!==null&&e.pointerId!==id)return;id=null;set(0)};
+  // hold longer = pressed deeper (gas builds over ~1.5 s, brake over ~0.5 s); drag up to press deeper right away
+  const B0=k==='G'?.2:.5,RATE=k==='G'?.55:1;let t0=0,dy=0,raf=0;
+  const tick=()=>{if(id===null)return;set(Math.max(.08,B0+(performance.now()-t0)/1000*RATE+dy));raf=requestAnimationFrame(tick)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();id=e.pointerId;try{el.setPointerCapture(id)}catch(_){}H=el.getBoundingClientRect().height*.55;y0=e.clientY;dy=0;t0=performance.now();cancelAnimationFrame(raf);tick()});
+  el.addEventListener('pointermove',e=>{if(id===null||e.pointerId!==id)return;dy=(y0-e.clientY)/H});
+  const off=e=>{if(id!==null&&e.pointerId!==id)return;id=null;cancelAnimationFrame(raf);set(0)};
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off));el.addEventListener('contextmenu',e=>e.preventDefault())});
 const hb=$('horn');hb.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();hb.classList.add('on');horn()});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>hb.addEventListener(ev,()=>hb.classList.remove('on')));
