@@ -38,14 +38,16 @@ module.exports = async (req, res) => {
     const now = Date.now();
     if (req.method === 'POST') {
       // Writes only: 1 command per ping, 3 per new drive. Counts are read by the cached GET.
-      const { id, ev } = await readBody(req);
-      if (typeof id !== 'string' || !/^[a-z0-9]{8,32}$/.test(id) || !['start', 'ping', 'school', 'grad', 'exam', 'pass'].includes(ev)) {
+      const { id, ev, n } = await readBody(req);
+      if (typeof id !== 'string' || !/^[a-z0-9]{8,32}$/.test(id) || !['start', 'ping', 'school', 'grad', 'exam', 'pass', 'lesson'].includes(ev) || (ev === 'lesson' && !(Number.isInteger(n) && n >= 1 && n <= 30))) {
         return res.status(400).json({ error: 'bad request' });
       }
       const cmds = [];
       if (ev === 'start') cmds.push(['PFADD', 'ks:players', id], ['INCR', 'ks:plays']);
       if (ev === 'school') cmds.push(['PFADD', 'ks:school', id]);
       if (ev === 'grad') cmds.push(['PFADD', 'ks:grad', id]);
+      // Driving School funnel: how many players have passed lesson n
+      if (ev === 'lesson') cmds.push(['PFADD', 'ks:lesson:' + n, id]);
       if (ev === 'exam') cmds.push(['PFADD', 'ks:exam', id]);
       if (ev === 'pass') cmds.push(['PFADD', 'ks:exam', id], ['PFADD', 'ks:pass', id]);
       if (ev === 'start' || ev === 'ping') cmds.push(['ZADD', 'ks:online', String(now), id]);
@@ -54,6 +56,12 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
     if (req.method !== 'GET') return res.status(405).json({ error: 'method not allowed' });
+    // GET /api/stats?funnel=1 -> players who passed each lesson (1..18)
+    if (req.query && req.query.funnel) {
+      const r = await redis(Array.from({ length: 18 }, (_, i) => ['PFCOUNT', 'ks:lesson:' + (i + 1)]));
+      res.setHeader('Cache-Control', 'public, s-maxage=30');
+      return res.status(200).json({ funnel: r.map(Number) });
+    }
     // Cached at Vercel's CDN for 10 s, so this runs at most a few times a minute no matter how many players.
     const [, players, plays, online, school, grad, exam, pass] = await redis([
       ['ZREMRANGEBYSCORE', 'ks:online', '0', String(now - ONLINE_MS)],

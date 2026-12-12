@@ -2497,11 +2497,13 @@ function eduTick(dt){if(S)S.blinkF=0;
 function hideAll(){['ovBoard','ovName','ovQPick','ovTrail','ovStart','ovMap','ovOver','ovPause','ovBrief','ovResult','ovQuiz'].forEach(id=>$(id).hidden=true)}
 (()=>{try{if(localStorage.getItem('kamoteSchoolV')!=='2'){const OLD=['belt','signal','amb','stalled','enf','phone','gap','horn','light','lines','box','pass','final'],k=+localStorage.getItem('kamoteSchool')||0;if(k>0)localStorage.setItem('kamoteSchool',MISSIONS.findIndex(m=>m.id===OLD[Math.min(k,13)-1])+1);localStorage.setItem('kamoteSchoolV','2')}}catch(e){}})();
 function schoolSaved(){try{return Math.min(MISSIONS.length,+localStorage.getItem('kamoteSchool')||0)}catch(e){return 0}}
+// count players who finished before the graduate counter existed (the counter ignores repeats)
+setTimeout(()=>{try{if(schoolSaved()>=MISSIONS.length&&!localStorage.getItem('kamoteGradSent')){statPost('grad');localStorage.setItem('kamoteGradSent','1')}}catch(e){}},3000);
 function updateSchoolBtn(){const k=schoolSaved();$('schoolSub').textContent=k>=MISSIONS.length?`All ${MISSIONS.length} lessons passed 🎓 Replay any lesson`:k?`${k} of ${MISSIONS.length} lessons passed · keep going`:`${MISSIONS.length-MISSIONS.filter(m=>m.drill).length} lessons + ${MISSIONS.filter(m=>m.drill).length} driving drills`}
 function startSchool(i){mi=i;statPost('school');gmode='school';const m=MISSIONS[i];hideAll();$('bNum').textContent=`${m.drill?'🎯 Drill':'Lesson'} · step ${i+1} of ${MISSIONS.length}`;$('bTitle').textContent=m.title;$('bText').textContent=m.brief;ruleCard($('bRule'),'The rule',RULES[m.rule]);$('ovBrief').hidden=false}
 $('bGo').onclick=()=>{gmode='school';start();S.lives=1;S.ev={...(MISSIONS[mi].ev||{})};if(MISSIONS[mi].drill)drillStart(MISSIONS[mi]);$('misT').textContent=MISSIONS[mi].drill?'🎯 '+MISSIONS[mi].title:`Mission ${mi+1}: ${MISSIONS[mi].title}`};
 function showResult(pass,k){running=false;musicStop();for(const kk in keys)keys[kk]=0;$('phone').hidden=true;$('kam').classList.remove('on');const m=MISSIONS[mi];
-  if(pass){try{if(mi+1>schoolSaved())localStorage.setItem('kamoteSchool',mi+1)}catch(e){}sDing();if(mi+1>=MISSIONS.length)statPost('grad')}
+  if(pass){try{if(mi+1>schoolSaved())localStorage.setItem('kamoteSchool',mi+1)}catch(e){}sDing();statPost('lesson',mi+1);if(schoolSaved()>=MISSIONS.length)statPost('grad')}
   hideAll();$('rTitle').textContent=pass?'Passed!':'Failed';$('rMis').textContent=`Mission ${mi+1}/${MISSIONS.length}: ${m.title}`;
   ruleCard($('rRule'),pass?'Remember':'What went wrong: '+(RULES[k]||RULES.lane).name,pass?RULES[m.rule]:(RULES[k]||RULES.lane),pass&&mi+1>=MISSIONS.length?'You finished Driving School!':'');
   $('rNext').hidden=!pass||mi+1>=MISSIONS.length;$('rRetry').hidden=pass;$('ovResult').hidden=false;updateSchoolBtn()}
@@ -2544,7 +2546,7 @@ function showStats(j){if(!j||!j.players)return;const f=n=>n.toLocaleString('en-P
   if(j.online)add(`<i class="dot"></i><b>${f(j.online)}</b> driving now`);
   if(j.school)add(`🎓 <b>${f(j.school)}</b> enrolled`);if(j.grad)add(`🏆 <b>${f(j.grad)}</b> graduated`);if(j.pass)add(`📝 <b>${f(j.pass)}</b> exam passed`);el.hidden=false}
 function statGet(){fetch(STATS).then(r=>r.ok?r.json():null).then(showStats).catch(()=>{})}
-function statPost(ev){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev}),keepalive:true}).catch(()=>{})}catch(e){}}
+function statPost(ev,n){try{fetch(STATS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev,n}),keepalive:true}).catch(()=>{})}catch(e){}}
 statGet();setInterval(()=>{if(running&&!paused)statPost('ping');else if(!$('ovStart').hidden&&!document.hidden)statGet()},30000);
 
 // ================= game over + sharing =================
