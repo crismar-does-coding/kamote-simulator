@@ -1,9 +1,13 @@
 // Leaderboard for KamoteSimulator (same Upstash Redis as /api/stats).
 // POST /api/board {id, road, pts, km, tix, name?}  -> saves a finished Kamote Mode run, returns {ok, wk, all} ranks (1-based)
 // POST /api/board {id, name, ev:"name"}            -> sets the player's driver name
+// POST /api/board {id, ev:"ride"}                  -> starts a ride, returns {t}: a one-time ticket the score must carry
+//   A score is accepted only with a valid ticket from the same player, and only if its distance fits the real
+//   time since the ride started (at most 180 km/h on average), so a made-up request can't claim a long drive.
 // GET  /api/board?road=edsa|_&p=wk|all&id=...       -> {top:[{n,s,me}], me:{r,s}|null, week}
 // Weekly boards reset every Monday, Manila time. Road "_" is all roads combined.
 
+const crypto = require('crypto');
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const BAD = /(p+u+t+a+n*g*|g+a+g+[o0]|t+a+n+g+[i1]+n+a|b[o0]b[o0]|u+l+[o0]+l|k+u+p+a+l|p+a+k+y+u|f+u+c+k|s+h+i+t|b+i+t+c+h|n+i+g+g|k+a+n+t+[o0]+t|j+a+k+[o0]+l|t+i+t+e|p+u+k+e|b+u+r+a+t|a+s+s+h+[o0]+l+e|d+i+c+k|c+u+n+t|p+[o0]+r+n)/i;
@@ -58,10 +62,24 @@ module.exports = async (req, res) => {
         await redis([['HSET', 'ks:names', b.id, n]]);
         return res.status(200).json({ ok: true, name: n });
       }
+      if (b.ev === 'ride') {
+        const [ok] = await redis([['SET', `ks:rlr:${b.id}`, '1', 'NX', 'EX', '3']]);
+        if (!ok) return res.status(429).json({ error: 'too fast' });
+        const t = crypto.randomBytes(12).toString('hex');
+        await redis([['SET', `ks:ride:${t}`, JSON.stringify({ id: b.id, ts: Date.now() }), 'EX', String(6 * 3600)]]);
+        return res.status(200).json({ ok: true, t });
+      }
       const pts = Math.floor(+b.pts), km = +b.km, tix = Math.floor(+b.tix) || 0;
       if (!okRoad(b.road) || b.road === '_' || !(pts >= 0 && pts <= 300000) || !(km >= 0.2 && km <= 300) || pts > 2000 * km + 1500) {
         return res.status(400).json({ error: 'bad score' });
       }
+      if (typeof b.t !== 'string' || !/^[a-f0-9]{24}$/.test(b.t)) return res.status(400).json({ error: 'no ride ticket' });
+      const [rideRaw] = await redis([['GETDEL', `ks:ride:${b.t}`]]);
+      let ride = null;
+      try { ride = JSON.parse(rideRaw); } catch {}
+      if (!ride || ride.id !== b.id) return res.status(400).json({ error: 'bad ride ticket' });
+      const secs = (Date.now() - ride.ts) / 1000;
+      if (km > secs * 0.05 + 0.3) return res.status(400).json({ error: 'bad score' });
       const [fresh] = await redis([['SET', `ks:rl:${b.id}`, '1', 'NX', 'EX', '15']]);
       if (!fresh) return res.status(429).json({ error: 'too fast' });
       const kw = key('wk', b.road, wk), kwa = key('wk', '_', wk), ka = key('all', b.road), kaa = key('all', '_');

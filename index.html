@@ -1693,8 +1693,9 @@ $('nmSave').onclick=async()=>{const n=$('nmIn').value.replace(/\s+/g,' ').trim()
     if(!r.ok){$('nmErr').textContent='That name is not allowed. Try another one.';return}MYNAME=r.name;try{localStorage.setItem('kamoteName',MYNAME)}catch(e){}
     if(LB.nback==='ovBoard')lbOpen(LB.back);else{hideAll();$(LB.nback||'ovStart').hidden=false;$('goRank').querySelector('button')?.remove()}}
   catch(e){$('nmErr').textContent='Could not save. Check your connection.'}finally{$('nmSave').disabled=false}};
-function lbSubmit(){const g=$('goRank');g.hidden=true;if(gmode!=='kamote'||S.dist<200)return;
-  fetch(BOARD(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,road:ROAD||'edsa',pts:Math.floor(S.pts),km:+(S.dist/1000).toFixed(2),tix:(S.viol||[]).length,name:MYNAME||undefined})})
+let RIDE=null;
+function lbSubmit(){const g=$('goRank');g.hidden=true;if(gmode!=='kamote'||S.dist<200||!RIDE)return;const t=RIDE;RIDE=null;
+  fetch(BOARD(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,road:ROAD||'edsa',pts:Math.floor(S.pts),km:+(S.dist/1000).toFixed(2),tix:(S.viol||[]).length,name:MYNAME||undefined,t})})
     .then(x=>x.json()).then(r=>{if(!r.ok||!r.wk)return;const rn=(ROADLIST.find(q=>q.id===ROAD)||{n:ROADN}).n;g.innerHTML='';g.append(`🏆 #${r.wk} this week on ${rn}`);
       const b=document.createElement('button');b.textContent=MYNAME?'See board':'Set your driver name';b.onclick=()=>MYNAME?lbOpen('ovOver'):nameOpen('ovOver');g.append(b);g.hidden=false}).catch(()=>{})}
 function hud(){tmapTick();tripTick();calmTick();const k=Math.abs(S.spd*3.6);{const rv=S.spd<.3&&!S.revLock&&!S.endT,bb=$('bBrk');if(bb.dataset.rv!==String(rv)){bb.dataset.rv=rv;bb.textContent=rv?'Reverse':'Brake';$('pB').classList.toggle('rv',rv)}}
@@ -2686,7 +2687,7 @@ $('shBtn').addEventListener('click',async()=>{if(!shareBlob)return;const txt=sha
     catch(e){msg.textContent=e&&e.code==='declined'?'Share cancelled.':'Sharing isn\'t available here. Long-press the GIF to save it.'}}
   else if(IOS)msg.textContent='Sharing isn\'t available in this app. Open kamotesimulator.com in Safari to share your clip.';else{const a=document.createElement('a');a.href=ncapUrl;a.download='KMDA-'+S.plate.replace(/ /g,'')+'.'+shareExt;document.body.appendChild(a);a.click();a.remove();msg.textContent='GIF saved and caption copied. Paste it when you post.'}});
 
-function start(){audioInit();statPost('start');reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=TRIP&&realMode?TRIP.legs[0].from:Math.round(rnd(150,Math.max(200,OSM.L-700)));
+function start(){audioInit();statPost('start');RIDE=null;if(gmode==='kamote')try{fetch(BOARD(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:KID,ev:'ride'})}).then(x=>x.json()).then(r=>{if(r&&r.t)RIDE=r.t}).catch(()=>{})}catch(e){}reset();$('hLap').hidden=true;hideAll();running=true;paused=false;if(OSM)OSM_START=TRIP&&realMode?TRIP.legs[0].from:Math.round(rnd(150,Math.max(200,OSM.L-700)));
   S.ev=gmode==='school'?{}:XWAY?{amb:rnd(120,200),stalled:rnd(35,60),phone:rnd(40,70)}:{amb:rnd(120,200),stalled:rnd(35,60),enf:rnd(70,110),phone:rnd(40,70)};S.lane=laneOf(S.x);
   $('belt').hidden=false;$('phone').hidden=true;$('note').hidden=true;$('navm').classList.remove('msg');$('ptsRow').hidden=$('hLiv').hidden=gmode==='school';$('tixRow').hidden=gmode!=='kamote';$('hTix').textContent='0';
   {const q=new URLSearchParams(location.search).get('night');NIGHT=gmode==='school'?false:q!=null?q!=='0':isNightClock()}setNight(NIGHT);pickCharm();
